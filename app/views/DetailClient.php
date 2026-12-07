@@ -49,7 +49,8 @@
                 <?php endforeach; ?>
             </table>
         <?php else: ?>
-            <p>Ce client n’a aucune vente.</p>
+            <p>Ce client n’a encore enregistré aucune vente.</p>
+            <p><a href="/clients">Retour à la liste des clients</a></p>
         <?php endif; ?>
     </main>
 </body>

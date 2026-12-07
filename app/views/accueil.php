@@ -35,6 +35,7 @@
     </header>
 
     <main>
+        <?php require __DIR__ . '/_flash.php'; ?>
         <br>
         <h1>Accueil</h1>
     </main>

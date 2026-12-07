@@ -15,6 +15,8 @@
     <main>
         <h1>Inscription</h1>
 
+        <?php require __DIR__ . '/_flash.php'; ?>
+
         <?php if (!empty($success)): ?>
             <p>Votre compte a été créé avec succès.</p>
         <?php endif; ?>

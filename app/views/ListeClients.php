@@ -42,7 +42,8 @@
                 <?php endforeach; ?>
             </table>
         <?php else: ?>
-            <p>Aucun client trouvé.</p>
+            <p>Aucun client n’est enregistré pour le moment.</p>
+            <p><a href="/">Retour à l’accueil</a></p>
         <?php endif; ?>
 
         <?php require __DIR__ . '/_pagination.php'; ?>

@@ -134,11 +134,11 @@ Légende : **A** = ETU 1, **B** = ETU 2, **A+B** = ensemble.
 - [ ] **B** : persona (ex. : Mialy, vendeuse) et parcours « enregistrer une vente »
 - [ ] **B** : croquis ou maquettes des écrans principaux (connexion, liste clients, détail, formulaire, vente, tableau de bord), ajoutés au dépôt
 - [ ] **B** : charte graphique : 2 couleurs, 1 police, composants (bouton, champ, tableau, message), contraste et zones tactiles sourcés
-- [ ] **A** : messages de succès et d'erreur (messages « flash »)
-- [ ] **A** : état « liste vide » et retour après action (pas de message qui disparaît trop vite, pas la couleur seule pour signaler)
+- [x] **A** : messages de succès et d'erreur (messages « flash »)
+- [x] **A** : état « liste vide » et retour après action (pas de message qui disparaît trop vite, pas la couleur seule pour signaler)
 
 ### Étape 9 : Jalon de fin de séance
-- [ ] **A** : `README` (installation, création de la base, lancement, comptes de démonstration)
+- [x] **A** : `README` (installation, création de la base, lancement, comptes de démonstration)
 - [ ] **B** : vérifier le dépôt propre et l'historique de commits lisible
 - [ ] **A+B** : repartir d'un clone neuf pour vérifier que tout s'installe ; la liste des clients s'affiche depuis la base
 - [ ] **A+B** : noter l'adresse du dernier commit dans le fichier d'avancement

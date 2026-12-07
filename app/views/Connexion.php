@@ -20,6 +20,8 @@
             <p><?= htmlspecialchars($error) ?></p>
         <?php endif; ?>
 
+        <?php require __DIR__ . '/_flash.php'; ?>
+
         <form action="/connexion" method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
 

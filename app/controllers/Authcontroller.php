@@ -25,13 +25,21 @@ class Authcontroller
         }
     }
 
+    private function setFlash($type, $message)
+    {
+        $_SESSION['flash'] = [
+            'type' => $type,
+            'message' => $message,
+        ];
+    }
+
     public function formulaire()
     {
         $success = Flight::request()->query->success ?? null;
 
         Flight::render('Inscription', [
             'errors' => [],
-            'success' => $success === '1',
+            'success' => false,
             'csrf_token' => $_SESSION['csrf_token'],
         ]);
     }
@@ -86,7 +94,8 @@ class Authcontroller
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
         $this->model->inscrire($nom, strtolower($email), $passwordHash);
 
-        Flight::redirect('/inscription?success=1');
+        $this->setFlash('success', 'Votre compte a été créé avec succès.');
+        Flight::redirect('/inscription');
     }
 
     public function formulaireConnexion()
@@ -116,8 +125,9 @@ class Authcontroller
 
         if ($_SESSION['login_locked_until'] > $maintenant) {
             $minutes = (int) (($_SESSION['login_locked_until'] - $maintenant + 59) / 60);
+            $this->setFlash('error', 'Trop de tentatives. Réessayez dans ' . $minutes . ' minute(s).');
             Flight::render('Connexion', [
-                'error' => 'Trop de tentatives. Réessayez dans ' . $minutes . ' minute(s).',
+                'error' => '',
                 'csrf_token' => $_SESSION['csrf_token'],
             ]);
             return;
@@ -129,8 +139,9 @@ class Authcontroller
         }
 
         if (!hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+            $this->setFlash('error', 'Votre session a expiré. Rechargez la page.');
             Flight::render('Connexion', [
-                'error' => 'Votre session a expiré. Rechargez la page.',
+                'error' => '',
                 'csrf_token' => $_SESSION['csrf_token'],
             ]);
             return;
@@ -146,8 +157,9 @@ class Authcontroller
                 $_SESSION['login_locked_until'] = time() + (15 * 60);
             }
 
+            $this->setFlash('error', 'Identifiants incorrects.');
             Flight::render('Connexion', [
-                'error' => 'Identifiants incorrects.',
+                'error' => '',
                 'csrf_token' => $_SESSION['csrf_token'],
             ]);
             return;
@@ -162,6 +174,7 @@ class Authcontroller
             'role' => $user['role'],
         ];
 
+        $this->setFlash('success', 'Connexion réussie. Bienvenue ' . $user['nom'] . '.');
         Flight::redirect('/');
     }
 
