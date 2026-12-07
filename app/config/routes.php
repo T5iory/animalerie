@@ -98,4 +98,29 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
 	}); */
 
+	$router->get('/inscription', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->formulaire();
+	});
+
+	$router->post('/inscription', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->inscrire();
+	});
+
+	$router->get('/connexion', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->formulaireConnexion();
+	});
+
+	$router->post('/connexion', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->connecter();
+	});
+
+	$router->get('/deconnexion', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->deconnecter();
+	});
+
 }, [SecurityHeadersMiddleware::class]);

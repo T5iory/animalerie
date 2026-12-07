@@ -18,6 +18,12 @@
                     <li><a href="/insert">inserer donnees</a></li>
                     <li><a href="/produit">Liste des Produits</a></li>
                     <li><a href="/clients">Liste des Clients</a></li>
+                    <?php if (!empty($user)): ?>
+                        <li><a href="/deconnexion">Déconnexion</a></li>
+                    <?php else: ?>
+                        <li><a href="/connexion">Connexion</a></li>
+                        <li><a href="/inscription">Inscription</a></li>
+                    <?php endif; ?>
                     <?php if (isset($categories) && !empty($categories)): ?>
                         <?php foreach ($categories as $category): ?>
                             <li><a href="/categorie/<?= htmlspecialchars($category['id']) ?>"><?= htmlspecialchars($category['nom']) ?></a></li>

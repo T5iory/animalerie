@@ -122,9 +122,9 @@ Légende : **A** = ETU 1, **B** = ETU 2, **A+B** = ensemble.
 - [ ] **A+B** : justifier l'organisation du code (routes, accès base, validation) et la gestion des erreurs
 
 ### Étape 7 : Authentification et rôles (Niveau 1)
-- [ ] **A** : inscription (e-mail unique, mot de passe haché)
-- [ ] **A** : connexion (message d'erreur **générique**, jamais « e-mail inconnu »), limite de tentatives simple
-- [ ] **A** : déconnexion (destruction de la session)
+- [x] **A** : inscription (e-mail unique, mot de passe haché)
+- [x] **A** : connexion (message d'erreur **générique**, jamais « e-mail inconnu »), limite de tentatives simple
+- [x] **A** : déconnexion (destruction de la session)
 - [ ] **B** : protection des pages selon le rôle (middleware ou fonction `exigerRole()`)
 - [ ] **B** : contrôle des droits sur **chaque** route, y compris les routes POST (supprimer, modifier)
 - [ ] **B** : menu différent selon le rôle

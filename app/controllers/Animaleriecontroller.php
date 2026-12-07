@@ -98,6 +98,7 @@ class Animaleriecontroller
         $categories = $this->model->Allcategories();
         Flight::render('accueil', [
             'categories' => $categories,
+            'user' => $_SESSION['user'] ?? null,
         ]);
     }
 
