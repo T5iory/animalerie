@@ -32,9 +32,20 @@ $router->group('', function (Router $router) use ($app) {
 		$controller->insertdonnees();
 	});
 
+	$router->get('/produit', function () use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getAllproduct();
+	});
+
+	$router->get('/categorie/@id:[0-9]+', function ($id) use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getProductByCategory($id);
+	});
+
 
 	$router->get('/', function () use ($app) {
-		$app->render('accueil', ['message' => 'Bienvenue sur la page d’accueil']);
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getAllcategories();
 	});
 
 	$router->get('/trajetrentable', function () use ($app) {
@@ -60,6 +71,16 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/BeneficeJour', function () use ($app) {
 		$controller = new app\controllers\Cooperativecontroller($app);
 		$controller->BeneficeJournaliere();
+	});
+
+	$router->get('/clients', function () use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getClients();
+	});
+
+	$router->get('/client/@id:[0-9]+', function ($id) use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getClientDetail($id);
 	});
 
 

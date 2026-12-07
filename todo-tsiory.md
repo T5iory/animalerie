@@ -59,12 +59,12 @@
 
 ## 3. Règles de travail du binôme (étape 1)
 
-- [ ] Branche `main` protégée par convention : on ne pousse jamais dessus directement.
-- [ ] Une branche par tâche : `feat/a-auth`, `feat/b-liste-clients`, etc.
-- [ ] Messages de commit : `type: description courte` (`feat:`, `fix:`, `docs:`).
-- [ ] Revue croisée : chacun relit et fusionne la branche de l'autre (garantit que **chacun sait présenter l'ensemble**).
-- [ ] Point de 10 minutes au début et à la fin de chaque séance, avec une ligne dans le journal de séance.
-- [ ] `.gitignore` : `vendor/`, `*.sqlite` (la base est recréée par script).
+- [x] Branche `main` protégée par convention : on ne pousse jamais dessus directement.
+- [x] Une branche par tâche : `feat/a-auth`, `feat/b-liste-clients`, etc.
+- [x] Messages de commit : `type: description courte` (`feat:`, `fix:`, `docs:`).
+- [x] Revue croisée : chacun relit et fusionne la branche de l'autre (garantit que **chacun sait présenter l'ensemble**).
+- [x] Point de 10 minutes au début et à la fin de chaque séance, avec une ligne dans le journal de séance.
+- [x] `.gitignore` : `vendor/`, `*.sqlite` (la base est recréée par script).
 
 ---
 
@@ -73,38 +73,38 @@
 Légende : **A** = ETU 1, **B** = ETU 2, **A+B** = ensemble.
 
 ### Étape 1 : Organisation du binôme (A+B)
-- [ ] **A+B** : valider le contexte (animalerie) et choisir le nom du projet
-- [ ] **A** : créer le dépôt Git et inviter B
-- [ ] **B** : écrire le `.gitignore` et les règles de travail (section 3)
-- [ ] **A+B** : remplir l'identité du binôme dans le fichier d'avancement
+- [x] **A+B** : valider le contexte (animalerie) et choisir le nom du projet
+- [x] **A** : créer le dépôt Git et inviter B
+- [] **B** : écrire le `.gitignore` et les règles de travail (section 3)
+- [x] **A+B** : remplir l'identité du binôme dans le fichier d'avancement
 
 ### Étape 2 : Environnement (chacun sur sa machine)
-- [ ] **A** : installer PHP, Composer, vérifier `pdo_sqlite` avec `php -m`
+- [x] **A** : installer PHP, Composer, vérifier `pdo_sqlite` avec `php -m`
 - [ ] **B** : idem, puis comparer les versions avec A (environnement comparable)
 - [ ] **A+B** : noter les difficultés et les solutions
 
 ### Étape 3 : Premier « Hello » avec Flight
-- [ ] **A** : installer FlightPHP, créer la première route
+- [x] **A** : installer FlightPHP, créer la première route
 - [ ] **B** : cloner, lancer chez soi, ajouter une deuxième route `/bonjour/@nom`
-- [ ] **A+B** : choisir minimal ou squelette, comprendre le rôle de chaque dossier
-- [ ] **A+B** : rédiger les 3 lignes « chemin d'une requête : navigateur, route, réponse »
+- [x] **A+B** : choisir minimal ou squelette, comprendre le rôle de chaque dossier
+- [x] **A+B** : rédiger les 3 lignes « chemin d'une requête : navigateur, route, réponse »
 
 ### Étape 4 : Cahier des charges et note de recherche
-- [ ] **A+B** : lire le cahier des charges et le support « Besoins fondamentaux »
-- [ ] **A** : tableau des droits par rôle (voir proposition en section 6)
-- [ ] **A** : pistes **sécurité** : stockage du mot de passe, session ou jeton, authentification ou autorisation, où vérifier les droits, suppression logique ou définitive, que devient une donnée liée
+- [x] **A+B** : lire le cahier des charges et le support « Besoins fondamentaux »
+- [x] **A** : tableau des droits par rôle (voir proposition en section 6)
+- [x] **A** : pistes **sécurité** : stockage du mot de passe, session ou jeton, authentification ou autorisation, où vérifier les droits, suppression logique ou définitive, que devient une donnée liée
 - [ ] **B** : pistes **données et écrans** : route et adresse inexistante, pagination côté client ou serveur, tri et filtres sans tout charger, problème N+1, où valider, double envoi, indicateurs et graphique, modifications demandant une vérification, états par écran
 - [ ] **B** : pistes **design** (8 lignes de la section 6 du cahier : persona, parcours, menu, charte, grille, contraste minimal et zone tactile, design system, états, outils de maquette)
 - [ ] **A+B** : chaque piste = 3 à 5 lignes + au moins une source fiable ; toute valeur chiffrée (contraste, taille) est sourcée ; signaler les points laissés ouverts
 
 ### Étape 5 : Modèle de données et base SQLite
-- [ ] **A** : attributs, types, clés et contraintes (`NOT NULL`, `UNIQUE` sur e-mail, `CHECK` sur quantité > 0, prix >= 0 et stock >= 0, clés étrangères)
-- [ ] **A** : écrire `schema.sql` (User, Customer, Category, Product, Order, OrderLine)
-- [ ] **A** : connexion PDO (`PRAGMA foreign_keys = ON`, mode exceptions)
-- [ ] **B** : dessiner le schéma du modèle (image ou fichier dans `docs/`)
-- [ ] **B** : écrire `seed.sql` (4 comptes un par rôle, 4 catégories, ~20 articles avec stock, ~10 clients, ~20 ventes réparties sur 7 jours pour alimenter le graphique)
-- [ ] **B** : script `init_db` qui crée la base à partir des deux fichiers SQL
-- [ ] **A+B** : documenter les choix (clés, contraintes, suppression logique ou non, gestion du stock)
+- [x] **A** : attributs, types, clés et contraintes (`NOT NULL`, `UNIQUE` sur e-mail, `CHECK` sur quantité > 0, prix >= 0 et stock >= 0, clés étrangères)
+- [x] **A** : écrire `schema.sql` (User, Customer, Category, Product, Order, OrderLine)
+- [x] **A** : connexion PDO (`PRAGMA foreign_keys = ON`, mode exceptions)
+- [x] **B** : dessiner le schéma du modèle (image ou fichier dans `docs/`)
+- [x] **B** : écrire `seed.sql` (4 comptes un par rôle, 4 catégories, ~20 articles avec stock, ~10 clients, ~20 ventes réparties sur 7 jours pour alimenter le graphique)
+- [x] **B** : script `init_db` qui crée la base à partir des deux fichiers SQL
+- [x] **A+B** : documenter les choix (clés, contraintes, suppression logique ou non, gestion du stock)
 
 ### Étape 6 : Clients de bout en bout (Niveau 1)
 
@@ -117,7 +117,7 @@ Légende : **A** = ETU 1, **B** = ETU 2, **A+B** = ensemble.
 | Modification | **B** | Mêmes règles de validation que la création |
 | Suppression avec confirmation | **B** | Confirmation, suppression logique, contrôle du droit côté serveur |
 
-- [ ] **A** : liste, pagination, détail, 404
+- [x] **A** : liste, pagination, détail, 404
 - [ ] **B** : création, modification, suppression avec confirmation
 - [ ] **A+B** : justifier l'organisation du code (routes, accès base, validation) et la gestion des erreurs
 

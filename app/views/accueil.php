@@ -16,11 +16,13 @@
                 <ul class="menu">
                     <li><a href="/">Accueil</a></li>
                     <li><a href="/insert">inserer donnees</a></li>
-                    <li><a href="/ListevoitureParJ">Liste/j vehicule&chauffeur</a></li>
-                    <li><a href="/BeneficeVoiture">total benefice/vehicule</a></li>
-                    <li><a href="/BeneficeJour">total benefice/j</a></li>
-                    <li><a href="/trajetrentable">trajet le plus rentable/j</a></li>
-                    <li><a href="/VoitureDispo">Vehicule disponible</a></li>
+                    <li><a href="/produit">Liste des Produits</a></li>
+                    <li><a href="/clients">Liste des Clients</a></li>
+                    <?php if (isset($categories) && !empty($categories)): ?>
+                        <?php foreach ($categories as $category): ?>
+                            <li><a href="/categorie/<?= htmlspecialchars($category['id']) ?>"><?= htmlspecialchars($category['nom']) ?></a></li>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </ul>
             </nav>
         </div>
