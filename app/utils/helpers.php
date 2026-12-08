@@ -321,6 +321,20 @@ function dateFr(?string $date, bool $avecHeure = false): string
 }
 
 /**
+ * Photo d'un article : la sienne si elle existe, sinon celle de sa catégorie.
+ * Le nom de fichier est filtré : jamais de chemin fourni tel quel.
+ */
+function imageArticle(array $article): string
+{
+	$fichier = basename((string)($article['image'] ?? ''));
+	if ($fichier !== '' && is_file(__DIR__ . '/../../public/images/produits/' . $fichier)) {
+		return '/images/produits/' . rawurlencode($fichier);
+	}
+	$parCategorie = ['Nourriture' => 'nourriture', 'Accessoires' => 'accessoires', 'Soins' => 'soins', 'Animaux' => 'animaux'];
+	return '/images/' . ($parCategorie[$article['categorie'] ?? ''] ?? 'chiot') . '.jpg';
+}
+
+/**
  * Rend une page complète dans le layout (menu + contenu).
  */
 function rendrePage(string $titre, string $contenu, ?array $user = null): void

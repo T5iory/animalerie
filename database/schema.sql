@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS products (
     stock        INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     disponible   INTEGER NOT NULL DEFAULT 1 CHECK (disponible IN (0,1)),
     category_id  INTEGER NOT NULL REFERENCES categories(id),
+    -- Nom du fichier photo dans public/images/produits/ (facultatif : sinon photo de la catégorie)
+    image        TEXT,
     created_at   TEXT NOT NULL DEFAULT (datetime('now','localtime')),
     deleted_at   TEXT
 );

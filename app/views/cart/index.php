@@ -8,6 +8,7 @@
 		<div class="panier-articles">
 			<?php foreach ($produits as $p): ?>
 				<div class="carte panier-article slide-up">
+					<img class="vignette panier-vignette" src="<?= e(imageArticle($p)) ?>" alt="" width="96" height="96">
 					<div>
 						<p class="muted petit"><?= e($p['categorie']) ?></p>
 						<h3><?= e($p['nom']) ?></h3>

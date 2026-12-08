@@ -82,7 +82,7 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 				<?php foreach ($articles as $a): ?>
 					<?php $bas = (int)$a['stock'] <= ProductModel::SEUIL_STOCK_BAS; ?>
 					<tr>
-						<td><a href="/articles/<?= (int)$a['id'] ?>"><?= e($a['nom']) ?></a></td>
+						<td><a href="/articles/<?= (int)$a['id'] ?>"><img class="vignette" src="<?= e(imageArticle($a)) ?>" alt="" width="48" height="48" loading="lazy"><?= e($a['nom']) ?></a></td>
 						<td><?= e($a['categorie']) ?></td>
 						<td class="nombre"><?= ariary($a['prix']) ?></td>
 						<td class="nombre"><?= (int)$a['stock'] ?></td>

@@ -2,7 +2,7 @@
 /** @var array $article @var array $ventes @var array $user @var string $urlListe */
 use app\models\ProductModel;
 
-$statuts = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulée'];
+$statuts = STATUTS_VENTE;
 $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 ?>
 <nav class="fil-ariane" aria-label="Fil d'Ariane"><a href="<?= e($urlListe) ?>">Articles</a> › <?= e($article['nom']) ?></nav>
@@ -20,6 +20,7 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 
 <div class="grille-2">
 	<div class="carte">
+		<img class="photo-article" src="<?= e(imageArticle($article)) ?>" alt="<?= e($article['nom']) ?>" width="600" height="450">
 		<h2>Informations</h2>
 		<dl class="details">
 			<dt>Catégorie</dt><dd><a href="/articles?categorie=<?= (int)$article['category_id'] ?>"><?= e($article['categorie']) ?></a></dd>

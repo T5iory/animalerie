@@ -45,20 +45,8 @@ $nombreArticlesPanier = nombreArticlesPanier();
 		<div class="conteneur entete-interieur">
 			<a class="logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"> Patte &amp; Compagnie</a>
 
-			<!-- Navigation panier (toujours visible sauf pour staff connecté) -->
-			<?php if ($user === null): ?>
-				<nav class="menu" aria-label="Panier">
-					<a href="/panier" class="panier-lien" title="Mon panier">
-						🛒
-						<?php if ($nombreArticlesPanier > 0): ?>
-							<span class="panier-compteur"><?= (int)$nombreArticlesPanier ?></span>
-						<?php endif; ?>
-					</a>
-				</nav>
-			<?php endif; ?>
-
 			<?php if ($user !== null): ?>
-				<!-- Menu staff -->
+				<!-- Équipe connectée : menu construit depuis la matrice des droits -->
 				<nav class="menu" aria-label="Menu principal">
 					<?php foreach ($menu as [$url, $libelle]): ?>
 						<?php $actif = $chemin === $url || str_starts_with($chemin, $url . '/'); ?>
@@ -66,31 +54,34 @@ $nombreArticlesPanier = nombreArticlesPanier();
 					<?php endforeach; ?>
 				</nav>
 				<div class="compte">
-					<a href="/profil" class="lien-compte" title="Mon profil">👤 <?= e($user['nom']) ?> <span
-							class="role">(<?= e(ROLES[$user['role']] ?? $user['role']) ?>)</span></a>
+					<a href="/profil" class="lien-compte" title="Mon profil">👤 <?= e($user['nom']) ?>&nbsp;<span class="role">(<?= e(ROLES[$user['role']] ?? $user['role']) ?>)</span></a>
 					<form method="POST" action="/deconnexion" class="formulaire-inline">
 						<?= champCsrf() ?>
 						<button type="submit" class="lien-bouton">Déconnexion</button>
 					</form>
 				</div>
-			<?php elseif ($client !== null): ?>
-				<!-- Menu client connecté -->
-				<nav class="menu" aria-label="Menu client">
-					<a href="/client/mon-compte" class="<?= $chemin === '/client/mon-compte' || str_starts_with($chemin, '/client/') ? 'menu-actif' : '' ?>" <?= $chemin === '/client/mon-compte' || str_starts_with($chemin, '/client/') ? 'aria-current="page"' : '' ?>>Mon compte</a>
-				</nav>
-				<div class="compte">
-					<span class="lien-compte">👤 <?= e($client['prenom']) ?> <?= e($client['nom']) ?></span>
-					<form method="POST" action="/client/deconnexion" class="formulaire-inline">
-						<?= champCsrf() ?>
-						<button type="submit" class="lien-bouton">Déconnexion</button>
-					</form>
-				</div>
 			<?php else: ?>
-				<!-- Visiteur non connecté -->
+				<!-- Site public : catalogue, panier, compte client, accès équipe -->
 				<nav class="menu" aria-label="Menu principal">
-					<a href="/client/connexion" class="bouton-lien">Connexion</a>
-					<a href="/client/inscription" class="bouton-lien">Inscription</a>
+					<a href="/#catalogue">Nos articles</a>
+					<a href="/#comment-acheter">Comment acheter</a>
 				</nav>
+				<div class="actions-entete">
+					<a href="/panier" class="panier-pastille <?= $chemin === '/panier' ? 'menu-actif' : '' ?>">
+						🛒 Panier<?php if ($nombreArticlesPanier > 0): ?> <span class="panier-compteur" aria-label="<?= (int)$nombreArticlesPanier ?> article(s)"><?= (int)$nombreArticlesPanier ?></span><?php endif; ?>
+					</a>
+					<?php if ($client !== null): ?>
+						<a href="/client/mon-compte" class="bouton-lien">👤 <?= e($client['prenom']) ?></a>
+						<form method="POST" action="/client/deconnexion" class="formulaire-inline">
+							<?= champCsrf() ?>
+							<button type="submit" class="lien-bouton">Déconnexion</button>
+						</form>
+					<?php else: ?>
+						<a href="/client/connexion" class="bouton-lien">Connexion</a>
+						<a href="/client/inscription" class="bouton-lien">Inscription</a>
+					<?php endif; ?>
+					<a href="/connexion" class="lien-equipe" title="Connexion des vendeurs, gestionnaires et administrateurs">Espace équipe</a>
+				</div>
 			<?php endif; ?>
 		</div>
 	</header>
@@ -107,7 +98,32 @@ $nombreArticlesPanier = nombreArticlesPanier();
 	</main>
 
 	<footer class="pied">
-		<p>Patte &amp; Compagnie — startup animalerie : accessoires, animaux, nourriture &amp; soins</p>
+		<div class="conteneur">
+			<div class="pied-grille">
+				<div>
+					<h2>🐾 Patte &amp; Compagnie</h2>
+					<p>Accessoires, animaux, nourriture et soins : tout pour le bien-être de vos compagnons, avec les conseils d'une équipe passionnée.</p>
+				</div>
+				<div>
+					<h2>La boutique</h2>
+					<ul>
+						<li>Antananarivo, Analakely</li>
+						<li>Lundi – samedi, 8 h – 18 h</li>
+						<li>Retrait et paiement en boutique</li>
+					</ul>
+				</div>
+				<div>
+					<h2>Liens utiles</h2>
+					<ul>
+						<li><a href="/#catalogue">Nos articles</a></li>
+						<li><a href="/client/mon-compte">Mon compte client</a></li>
+						<li><a href="/connexion">Espace équipe</a></li>
+						<li><a href="/credits-photos">Crédits des photos</a></li>
+					</ul>
+				</div>
+			</div>
+			<p class="pied-bas petit">© <?= date('Y') ?> Patte &amp; Compagnie — photos réelles issues de Wikimedia Commons, sous licences libres.</p>
+		</div>
 	</footer>
 	<script src="/app.js" nonce="<?= e($nonce ?? '') ?>"></script>
 </body>

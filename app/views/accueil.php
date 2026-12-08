@@ -9,15 +9,27 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 ?>
 <section class="hero hero-photo slide-up">
 	<div class="hero-texte">
-		<h1>🐾 Bienvenue chez Patte &amp; Compagnie</h1>
-		<p class="hero-sous-titre">Tout pour vos animaux : accessoires, animaux, nourriture et soins. Parcourez nos articles, sans créer de compte.</p>
-		<div class="groupe-boutons" style="justify-content: center; margin-top: var(--e5);">
+		<span class="hero-surtitre">Animalerie à Antananarivo</span>
+		<h1>Tout pour le bonheur de vos compagnons</h1>
+		<p class="hero-sous-titre">Nourriture, accessoires, soins et animaux : parcourez nos articles, réservez en ligne et retirez votre commande en boutique.</p>
+		<div class="groupe-boutons" style="margin-top: var(--e5);">
 			<a class="bouton accent" href="#catalogue">Voir les articles</a>
-			<a class="bouton bouton-principal" href="/client/inscription">Créer un compte</a>
+			<?php if (clientConnecte() === null): ?>
+				<a class="bouton bouton-principal" href="/client/inscription">Créer un compte</a>
+			<?php else: ?>
+				<a class="bouton bouton-principal" href="/client/mon-compte">Mon compte</a>
+			<?php endif; ?>
 		</div>
 	</div>
 	<img src="/images/chiot.jpg" alt="Chiot couché dans l'herbe" width="1000" height="667">
 </section>
+
+<ul class="atouts" aria-label="Nos engagements">
+	<li><span class="atout-icone" aria-hidden="true">🏪</span><div><strong>Retrait en boutique</strong><span class="muted">Commande prête en 24 h</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true">💬</span><div><strong>Conseils d'experts</strong><span class="muted">Une équipe passionnée</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true">🩺</span><div><strong>Animaux suivis</strong><span class="muted">Vaccinés et en bonne santé</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true">💳</span><div><strong>Paiement au retrait</strong><span class="muted">Aucun paiement en ligne</span></div></li>
+</ul>
 
 <section class="section" id="catalogue">
 	<h2>Nos articles <span class="badge"><?= (int)$total ?></span></h2>
@@ -63,23 +75,32 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 		</div>
 	<?php else: ?>
 		<ul class="grille-articles">
-			<?php foreach ($articles as $a): ?>
-				<li class="carte article slide-up">
-					<p class="muted petit"><?= e($a['categorie']) ?></p>
-					<h3><?= e($a['nom']) ?></h3>
-					<p class="muted"><?= e($a['description']) ?></p>
-					<p class="article-prix"><?= ariary($a['prix']) ?></p>
-					<?php if ((int)$a['stock'] > 0): ?>
-						<span class="etiquette etiquette-ok">✔ Disponible</span>
-						<form method="POST" action="/panier/ajouter" class="ajouter-panier">
-							<?= champCsrf() ?>
-							<input type="hidden" name="product_id" value="<?= (int)$a['id'] ?>">
-							<input type="hidden" name="quantite" value="1">
-							<button type="submit" class="bouton accent">🛒 Ajouter au panier</button>
-						</form>
-					<?php else: ?>
-						<span class="etiquette etiquette-danger">✖ Épuisé</span>
-					<?php endif; ?>
+			<?php foreach ($articles as $a): $stock = (int)$a['stock']; ?>
+				<li class="carte article slide-up <?= $stock === 0 ? 'article-epuise' : '' ?>">
+					<div class="article-photo">
+						<img src="<?= e(imageArticle($a)) ?>" alt="" width="600" height="450" loading="lazy">
+						<span class="article-categorie"><?= e($a['categorie']) ?></span>
+						<?php if ($stock === 0): ?>
+							<span class="article-stock etiquette etiquette-danger">✖ Épuisé</span>
+						<?php elseif ($stock <= 3): ?>
+							<span class="article-stock etiquette etiquette-alerte">Plus que <?= $stock ?></span>
+						<?php endif; ?>
+					</div>
+					<div class="article-corps">
+						<h3><?= e($a['nom']) ?></h3>
+						<p class="muted"><?= e($a['description']) ?></p>
+						<div class="article-bas">
+							<p class="article-prix"><?= ariary($a['prix']) ?></p>
+							<?php if ($stock > 0): ?>
+								<form method="POST" action="/panier/ajouter" class="ajouter-panier">
+									<?= champCsrf() ?>
+									<input type="hidden" name="product_id" value="<?= (int)$a['id'] ?>">
+									<input type="hidden" name="quantite" value="1">
+									<button type="submit" class="bouton accent" aria-label="Ajouter « <?= e($a['nom']) ?> » au panier">🛒 Ajouter</button>
+								</form>
+							<?php endif; ?>
+						</div>
+					</div>
 				</li>
 			<?php endforeach; ?>
 		</ul>
@@ -95,24 +116,20 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 	<?php endif; ?>
 </section>
 
-<section class="section">
-	<div class="carte bloc-photo">
-		<img src="/images/chaton.jpg" alt="Chaton tigré" width="800" height="533" loading="lazy">
-		<div>
-			<h2>Comment acheter ?</h2>
-			<p>Ajoutez les articles à votre panier, puis passez commande en ligne. Vous pouvez créer un compte pour suivre l'historique de vos commandes.</p>
-		</div>
-	</div>
+<section class="section" id="comment-acheter">
+	<h2>Comment acheter ?</h2>
+	<ol class="etapes">
+		<li>
+			<img src="/images/nourriture.jpg" alt="" width="600" height="375" loading="lazy">
+			<div><h3>Choisissez</h3><p class="muted">Parcourez le catalogue et ajoutez vos articles au panier, sans créer de compte.</p></div>
+		</li>
+		<li>
+			<img src="/images/chaton.jpg" alt="" width="600" height="375" loading="lazy">
+			<div><h3>Réservez</h3><p class="muted">Connectez-vous ou créez votre compte client, puis confirmez la commande.</p></div>
+		</li>
+		<li>
+			<img src="/images/accessoires.jpg" alt="" width="600" height="375" loading="lazy">
+			<div><h3>Retirez</h3><p class="muted">Votre commande vous attend en boutique : vous payez sur place.</p></div>
+		</li>
+	</ol>
 </section>
-
-<details class="credits petit muted">
-	<summary>Crédits des photos (Wikimedia Commons, images redimensionnées et recadrées à l'affichage)</summary>
-	<ul>
-		<li><a href="https://commons.wikimedia.org/wiki/File:2017-07-06_Hunde_Berlin-Karow_06.jpg" rel="noopener">chiot</a> : Meine Mutter (Erlaubnis liegt vor), <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-		<li><a href="https://commons.wikimedia.org/wiki/File:A_seemingly_innocent_kitten_(Pixabay).jpg" rel="noopener">chaton</a> : ksphotofive, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="noopener">CC0</a></li>
-		<li><a href="https://commons.wikimedia.org/wiki/File:Feral_mother_cat_and_kittens.JPG" rel="noopener">nourriture</a> : Jeff the Obscure, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="noopener">CC0</a></li>
-		<li><a href="https://commons.wikimedia.org/wiki/File:K%C3%B6-Hund_mit_Nerz,_Januar_2012.jpg" rel="noopener">accessoires</a> : Kürschner, Public domain</li>
-		<li><a href="https://commons.wikimedia.org/wiki/File:Cute_bath_dog.jpg" rel="noopener">soins</a> : Kjeldgaardcameron, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-		<li><a href="https://commons.wikimedia.org/wiki/File:Mini_rex_bunny.jpg" rel="noopener">animaux</a> : Padaguan, <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="noopener">CC BY-SA 4.0</a></li>
-	</ul>
-</details>

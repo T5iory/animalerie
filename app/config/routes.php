@@ -35,6 +35,10 @@ $router->group('', function (Router $router) use ($app) {
 
 	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
 	$router->get('/', [new CatalogueController($app), 'index']);
+	$router->get('/credits-photos', function () {
+		$photos = require __DIR__ . '/../utils/credits_photos.php';
+		rendrePage('Crédits des photos', rendreVue('credits', ['photos' => $photos]));
+	});
 
 	// ---------- Clients (vendeur, gestionnaire, admin) ----------
 	$router->get('/clients', [new CustomerController($app), 'index']);

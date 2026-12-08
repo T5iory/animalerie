@@ -18,6 +18,11 @@ $periode = DashboardController::PERIODES[$jours];
 	</form>
 </div>
 
+<div class="bienvenue">
+	<img src="/images/chaton.jpg" alt="" width="64" height="64">
+	<p><strong>Bonjour <?= e(utilisateurConnecte()['nom'] ?? '') ?> !</strong><br><span class="muted">Voici l'activité du magasin. Les chiffres renvoient aux listes détaillées pour vérification.</span></p>
+</div>
+
 <?php if ($donnees === null): ?>
 	<div class="carte etat-vide">
 		<p class="etat-vide-icone" aria-hidden="true">📊</p>
