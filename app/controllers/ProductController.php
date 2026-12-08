@@ -37,7 +37,7 @@ class ProductController
 		$tri   = array_key_exists((string)$q->tri, ProductModel::COLONNES_TRI) ? (string)$q->tri : 'nom';
 		$ordre = strtoupper((string)($q->ordre ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
-		$resultat = $this->model->lister((int)($q->page ?? 1), 10, $filtres, $tri, $ordre);
+		$resultat = $this->model->lister(pageDemandee(), PAR_PAGE, $filtres, $tri, $ordre);
 
 		rendrePage('Articles', rendreVue('products/list', $resultat + [
 			'filtres'    => $filtres,
@@ -55,7 +55,7 @@ class ProductController
 
 		rendrePage($article['nom'], rendreVue('products/show', [
 			'article'  => $article,
-			'ventes'   => $this->model->dernieresVentes((int)$id),
+			'ventes'   => $this->model->dernieresVentes((int)$id, pageDemandee()),
 			'user'     => $user,
 			'urlListe' => urlListe('articles', '/articles'),
 		]));

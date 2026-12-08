@@ -137,10 +137,8 @@ class CustomerAuthController
 	public function monCompte(): void
 	{
 		$client = $this->clientEnBase();
-		rendrePage('Mon compte', rendreVue('customer_auth/account', [
-			'client'    => $client,
-			'commandes' => (new OrderModel(Flight::db()))->historiqueClient((int)$client['id']),
-		]));
+		rendrePage('Mon compte', rendreVue('customer_auth/account',
+			(new OrderModel(Flight::db()))->historiqueClient((int)$client['id'], pageDemandee()) + ['client' => $client]));
 	}
 
 	public function detailsCommande(string $orderId): void

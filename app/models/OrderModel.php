@@ -250,17 +250,21 @@ class OrderModel
 	/**
 	 * Historique des commandes d'un client (espace client), avec le nombre d'articles.
 	 */
-	public function historiqueClient(int $customerId): array
+	public function historiqueClient(int $customerId, int $page = 1): array
 	{
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ? AND deleted_at IS NULL');
+		$stmt->execute([$customerId]);
+		$bornes = bornesPage((int)$stmt->fetchColumn(), $page);
 		$stmt = $this->db->prepare(
 			'SELECT o.id, o.statut, o.total, o.created_at, COALESCE(SUM(l.quantite), 0) AS nombre_articles
 			 FROM orders o
 			 LEFT JOIN order_lines l ON l.order_id = o.id
 			 WHERE o.customer_id = ? AND o.deleted_at IS NULL
 			 GROUP BY o.id
-			 ORDER BY o.created_at DESC, o.id DESC'
+			 ORDER BY o.created_at DESC, o.id DESC
+			 LIMIT ? OFFSET ?'
 		);
-		$stmt->execute([$customerId]);
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$stmt->execute([$customerId, PAR_PAGE, $bornes['offset']]);
+		return ['commandes' => $stmt->fetchAll(PDO::FETCH_ASSOC)] + $bornes;
 	}
 }

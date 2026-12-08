@@ -110,12 +110,5 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 		</table>
 	</div>
 
-	<?php if ($pages > 1): ?>
-		<nav class="pagination" aria-label="Pagination">
-			<?php for ($p = 1; $p <= $pages; $p++): ?>
-				<a class="page <?= $p === $page ? 'page-active' : '' ?>" href="<?= e($url(['page' => $p])) ?>" <?= $p === $page ? 'aria-current="page"' : '' ?>><?= $p ?></a>
-			<?php endfor; ?>
-			<span class="muted">Page <?= (int)$page ?> / <?= (int)$pages ?> — <?= (int)$total ?> article(s)</span>
-		</nav>
-	<?php endif; ?>
+	<?= pagination(['page' => $page, 'pages' => $pages, 'total' => $total], 'page', 'article(s)', '') ?>
 <?php endif; ?>

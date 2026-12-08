@@ -37,14 +37,14 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 	</div>
 
 	<div class="carte">
-		<h2>Dernières ventes</h2>
-		<?php if (empty($ventes)): ?>
+		<h2>Ventes de l'article (<?= (int)$ventes['total'] ?>)</h2>
+		<?php if (empty($ventes['ventes'])): ?>
 			<p class="muted">Cet article n'a pas encore été vendu.</p>
 		<?php else: ?>
 			<table class="tableau">
 				<thead><tr><th>Date</th><th>Client</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire</th><th>Statut</th></tr></thead>
 				<tbody>
-					<?php foreach ($ventes as $v): ?>
+					<?php foreach ($ventes['ventes'] as $v): ?>
 						<tr>
 							<td><?= e(dateFr($v['created_at'])) ?></td>
 							<td><?= e($v['client']) ?></td>
@@ -55,6 +55,7 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?= pagination($ventes, 'page', 'vente(s)') ?>
 			<p class="muted petit">Le prix unitaire est celui figé au moment de la vente.</p>
 		<?php endif; ?>
 	</div>

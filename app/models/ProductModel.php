@@ -116,8 +116,9 @@ class ProductModel
 	/**
 	 * Dernières ventes de l'article (une requête jointe).
 	 */
-	public function dernieresVentes(int $productId, int $limite = 10): array
+	public function dernieresVentes(int $productId, int $page = 1): array
 	{
+		$bornes = bornesPage($this->nombreVentes($productId), $page);
 		$stmt = $this->db->prepare(
 			"SELECT o.id, o.created_at, o.statut, l.quantite, l.prix_unitaire,
 			        cu.prenom || ' ' || cu.nom AS client
@@ -125,18 +126,22 @@ class ProductModel
 			 JOIN orders o ON o.id = l.order_id
 			 JOIN customers cu ON cu.id = o.customer_id
 			 WHERE l.product_id = ? AND o.deleted_at IS NULL
-			 ORDER BY o.created_at DESC
-			 LIMIT ?"
+			 ORDER BY o.created_at DESC, o.id DESC
+			 LIMIT ? OFFSET ?"
 		);
 		$stmt->bindValue(1, $productId, PDO::PARAM_INT);
-		$stmt->bindValue(2, $limite, PDO::PARAM_INT);
+		$stmt->bindValue(2, PAR_PAGE, PDO::PARAM_INT);
+		$stmt->bindValue(3, $bornes['offset'], PDO::PARAM_INT);
 		$stmt->execute();
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		return ['ventes' => $stmt->fetchAll(PDO::FETCH_ASSOC)] + $bornes;
 	}
 
 	public function nombreVentes(int $productId): int
 	{
-		$stmt = $this->db->prepare('SELECT COUNT(*) FROM order_lines WHERE product_id = ?');
+		// Même périmètre que dernieresVentes() : les ventes supprimées ne comptent pas
+		$stmt = $this->db->prepare(
+			'SELECT COUNT(*) FROM order_lines l JOIN orders o ON o.id = l.order_id WHERE l.product_id = ? AND o.deleted_at IS NULL'
+		);
 		$stmt->execute([$productId]);
 		return (int)$stmt->fetchColumn();
 	}
@@ -219,12 +224,15 @@ class ProductModel
 		return $stmt->execute([$id]);
 	}
 
-	public function listerSupprimes(): array
+	public function listerSupprimes(int $page = 1): array
 	{
-		return $this->db->query(
+		$bornes = bornesPage((int)$this->db->query('SELECT COUNT(*) FROM products WHERE deleted_at IS NOT NULL')->fetchColumn(), $page);
+		$elements = $this->db->query(
 			'SELECT p.*, c.nom AS categorie FROM products p JOIN categories c ON c.id = p.category_id
-			 WHERE p.deleted_at IS NOT NULL ORDER BY p.deleted_at DESC'
+			 WHERE p.deleted_at IS NOT NULL ORDER BY p.deleted_at DESC, p.id DESC
+			 LIMIT ' . PAR_PAGE . ' OFFSET ' . $bornes['offset']
 		)->fetchAll(PDO::FETCH_ASSOC);
+		return ['elements' => $elements] + $bornes;
 	}
 
 	public function restaurer(int $id): bool

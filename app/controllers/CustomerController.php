@@ -34,7 +34,7 @@ class CustomerController
 		$ordre     = (string)($q->ordre ?? 'ASC');
 		$activite  = in_array($q->activite, ['actifs', 'inactifs'], true) ? (string)$q->activite : '';
 
-		$resultat = $this->model->lister($page, 10, $recherche, $tri, $ordre, $activite);
+		$resultat = $this->model->lister($page, PAR_PAGE, $recherche, $tri, $ordre, $activite);
 
 		rendrePage('Clients', rendreVue('customers/list', [
 			'clients'   => $resultat['clients'],
@@ -56,7 +56,7 @@ class CustomerController
 
 		rendrePage('Client : ' . $client['prenom'] . ' ' . $client['nom'], rendreVue('customers/show', [
 			'client'   => $client,
-			'ventes'   => $this->model->ventesDuClient((int)$id),
+			'ventes'   => $this->model->ventesDuClient((int)$id, pageDemandee()),
 			'user'     => $user,
 			'urlListe' => urlListe('clients', '/clients'),
 		]));
@@ -157,7 +157,7 @@ class CustomerController
 
 		rendrePage('Supprimer le client', rendreVue('customers/delete', [
 			'client'  => $client,
-			'nbVentes'=> count($this->model->ventesDuClient((int)$id)),
+			'nbVentes'=> $this->model->nombreVentes((int)$id),
 			'user'    => $user,
 		]));
 	}

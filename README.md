@@ -119,6 +119,7 @@ Les comptes de l’équipe (`users`) et les comptes clients du site (`customers`
 - **Statuts** : `en cours → payée`, `en cours → annulée`, `payée → annulée`. Une vente annulée ne change plus.
 - **Commande en ligne** : créée par le client depuis le panier, statut « en cours » (payée au retrait), sans vendeur (`user_id` vide).
 - **Chiffre d’affaires** : ventes « payée » uniquement. Nombre de ventes et article le plus vendu : toutes sauf « annulée ».
+- **Pagination** : toutes les listes affichent 10 éléments par page (`PAR_PAGE` dans `app/utils/helpers.php`), calculés par la base (`LIMIT` / `OFFSET`) ; les filtres et le tri sont conservés en changeant de page, et une page hors limites est ramenée à la dernière.
 - **Suppression** : logique (`deleted_at`) pour les clients et les articles, afin de garder l’historique des ventes ; une catégorie n’est supprimable que si aucun article n’y est rattaché.
 
 ## Structure

@@ -92,12 +92,5 @@ $url = fn(array $changements) => '/clients?' . http_build_query(array_filter(arr
 		</table>
 	</div>
 
-	<?php if ($pages > 1): ?>
-		<nav class="pagination" aria-label="Pagination">
-			<?php for ($p = 1; $p <= $pages; $p++): ?>
-				<a class="page <?= $p === $page ? 'page-active' : '' ?>" href="<?= e($url(['page' => $p])) ?>" <?= $p === $page ? 'aria-current="page"' : '' ?>><?= $p ?></a>
-			<?php endfor; ?>
-			<span class="muted">Page <?= (int)$page ?> / <?= (int)$pages ?> — <?= (int)$total ?> client(s)</span>
-		</nav>
-	<?php endif; ?>
+	<?= pagination(['page' => $page, 'pages' => $pages, 'total' => $total], 'page', 'client(s)', '') ?>
 <?php endif; ?>

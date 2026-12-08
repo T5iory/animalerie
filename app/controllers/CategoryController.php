@@ -24,10 +24,7 @@ class CategoryController
 	public function index(): void
 	{
 		$user = exigerDroit('categories.gerer');
-		rendrePage('Catégories', rendreVue('categories/list', [
-			'categories' => $this->model->listerAvecCompte(),
-			'user'       => $user,
-		]));
+		rendrePage('Catégories', rendreVue('categories/list', $this->model->listerAvecCompte(pageDemandee()) + ['user' => $user]));
 	}
 
 	public function createForm(): void

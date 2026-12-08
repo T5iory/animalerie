@@ -21,17 +21,21 @@ class CategoryModel
 	/**
 	 * Catégories avec le nombre d'articles actifs (une seule requête groupée).
 	 */
-	public function listerAvecCompte(): array
+	public function listerAvecCompte(int $page = 1): array
 	{
-		return $this->db->query(
+		$bornes = bornesPage((int)$this->db->query('SELECT COUNT(*) FROM categories')->fetchColumn(), $page);
+		$stmt = $this->db->prepare(
 			'SELECT c.id, c.nom,
 			        COUNT(p.id) AS nb_articles,
 			        COALESCE(SUM(CASE WHEN p.stock <= ' . ProductModel::SEUIL_STOCK_BAS . ' THEN 1 ELSE 0 END), 0) AS nb_stock_bas
 			 FROM categories c
 			 LEFT JOIN products p ON p.category_id = c.id AND p.deleted_at IS NULL
 			 GROUP BY c.id, c.nom
-			 ORDER BY c.nom'
-		)->fetchAll(PDO::FETCH_ASSOC);
+			 ORDER BY c.nom
+			 LIMIT ' . PAR_PAGE . ' OFFSET ' . $bornes['offset']
+		);
+		$stmt->execute();
+		return ['categories' => $stmt->fetchAll(PDO::FETCH_ASSOC)] + $bornes;
 	}
 
 	public function listerSimple(): array

@@ -24,10 +24,7 @@ class AccountController
 	public function index(): void
 	{
 		$user = exigerDroit('comptes.gerer');
-		rendrePage('Comptes', rendreVue('comptes/list', [
-			'comptes' => $this->model->lister(),
-			'user'    => $user,
-		]));
+		rendrePage('Comptes', rendreVue('comptes/list', $this->model->lister(pageDemandee()) + ['user' => $user]));
 	}
 
 	public function updateRole(string $id): void

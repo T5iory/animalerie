@@ -20,7 +20,7 @@ $periode = DashboardController::PERIODES[$jours];
 
 <div class="bienvenue">
 	<img src="/images/chaton.jpg" alt="" width="64" height="64">
-	<p><strong>Bonjour <?= e(utilisateurConnecte()['nom'] ?? '') ?> !</strong><br><span class="muted">Voici l'activité du magasin. Les chiffres renvoient aux listes détaillées pour vérification.</span></p>
+	<p><strong>Activité du magasin</strong><br><span class="muted">Chaque chiffre renvoie à la liste détaillée qui permet de le vérifier.</span></p>
 </div>
 
 <?php if ($donnees === null): ?>
@@ -83,7 +83,9 @@ $periode = DashboardController::PERIODES[$jours];
 						</li>
 					<?php endforeach; ?>
 				</ul>
-				<a class="lien" href="/articles?stock_bas=1">Voir la liste filtrée →</a>
+				<a class="lien" href="/articles?stock_bas=1"><?= (int)$donnees['nb_stock_bas'] > count($donnees['stock_bas'])
+					? 'Voir les ' . (int)$donnees['nb_stock_bas'] . ' articles en stock bas →'
+					: 'Voir la liste filtrée →' ?></a>
 			<?php endif; ?>
 		</section>
 	</div>

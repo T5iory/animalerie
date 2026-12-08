@@ -43,8 +43,8 @@ $peutSupprimer = peut('clients.supprimer', $user);
 	</div>
 
 	<div class="carte">
-		<h2>Ventes (<?= count($ventes) ?>)</h2>
-		<?php if (empty($ventes)): ?>
+		<h2>Ventes (<?= (int)$ventes['total'] ?>)</h2>
+		<?php if (empty($ventes['ventes'])): ?>
 			<p class="muted">Ce client n'a encore aucune vente.</p>
 		<?php else: ?>
 			<table class="tableau">
@@ -52,7 +52,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 					<tr><th>N°</th><th>Date</th><th>Statut</th><th>Articles</th><th class="nombre">Total</th><th>Vendeur</th></tr>
 				</thead>
 				<tbody>
-					<?php foreach ($ventes as $v): ?>
+					<?php foreach ($ventes['ventes'] as $v): ?>
 						<tr>
 							<td><a href="/ventes/<?= (int)$v['id'] ?>">#<?= (int)$v['id'] ?></a></td>
 							<td><?= e(dateFr($v['created_at'], true)) ?></td>
@@ -68,6 +68,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?= pagination($ventes, 'page', 'vente(s)') ?>
 		<?php endif; ?>
 	</div>
 </div>

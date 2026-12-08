@@ -1,8 +1,8 @@
 <?php
-/** @var array $comptes @var array $user */
+/** @var array $comptes @var int $page @var int $pages @var int $total @var array $user */
 ?>
 <div class="barre-actions">
-	<h1>Comptes de l'équipe <span class="badge"><?= count($comptes) ?></span></h1>
+	<h1>Comptes de l'équipe <span class="badge"><?= (int)$total ?></span></h1>
 </div>
 <p class="muted petit">Les nouveaux comptes créés par la page d'inscription ont le rôle « Vendeur ». Seul l'administrateur peut changer un rôle.</p>
 
@@ -40,3 +40,4 @@
 		</tbody>
 	</table>
 </div>
+<?= pagination(['page' => $page, 'pages' => $pages, 'total' => $total], 'page', 'compte(s)') ?>

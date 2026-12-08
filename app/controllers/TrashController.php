@@ -30,8 +30,9 @@ class TrashController
 		}
 
 		rendrePage('Corbeille', rendreVue('trash/index', [
-			'clients'  => $voitClients ? (new CustomerModel(Flight::db()))->listerSupprimes() : null,
-			'articles' => $voitArticles ? (new ProductModel(Flight::db()))->listerSupprimes() : null,
+			// Deux listes sur la même page : chacune a son propre numéro de page
+			'clients'  => $voitClients ? (new CustomerModel(Flight::db()))->listerSupprimes(pageDemandee('page_clients')) : null,
+			'articles' => $voitArticles ? (new ProductModel(Flight::db()))->listerSupprimes(pageDemandee('page_articles')) : null,
 		]));
 	}
 }

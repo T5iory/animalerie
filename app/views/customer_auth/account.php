@@ -1,5 +1,5 @@
 <?php
-/** @var array $client @var array $commandes */
+/** @var array $client @var array $commandes @var int $page @var int $pages @var int $total */
 ?>
 <section class="section">
 	<h2>👤 Mon compte</h2>
@@ -49,6 +49,7 @@
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?= pagination(['page' => $page, 'pages' => $pages, 'total' => $total], 'page', 'commande(s)') ?>
 		<?php endif; ?>
 	</div>
 </section>

@@ -289,6 +289,71 @@ function cheminInterne(mixed $url, string $defaut): string
 	return $url;
 }
 
+/* ============================================================
+ * Pagination : 10 éléments par page sur TOUTES les listes.
+ * La base ne renvoie que la page demandée (LIMIT / OFFSET).
+ * ============================================================ */
+const PAR_PAGE = 10;
+
+/**
+ * Bornes d'une page : une page hors limites (?page=99 ou ?page=-3) est ramenée dans [1, pages].
+ *
+ * @return array{page:int, pages:int, offset:int, total:int}
+ */
+function bornesPage(int $total, int $page, int $parPage = PAR_PAGE): array
+{
+	$pages = max(1, (int)ceil($total / $parPage));
+	$page = min(max(1, $page), $pages);
+	return ['page' => $page, 'pages' => $pages, 'offset' => ($page - 1) * $parPage, 'total' => $total];
+}
+
+/** Numéro de page lu dans l'adresse (paramètre $param). */
+function pageDemandee(string $param = 'page'): int
+{
+	return max(1, (int)(Flight::request()->query->$param ?? 1));
+}
+
+/**
+ * Barre de pagination. Garde tous les autres paramètres de l'adresse (filtres, tri),
+ * et n'affiche que les numéros proches de la page courante (1 … 4 5 [6] 7 8 … 20).
+ */
+function pagination(array $bornes, string $param = 'page', string $libelle = 'élément(s)', string $ancre = ''): string
+{
+	['page' => $page, 'pages' => $pages, 'total' => $total] = $bornes + ['total' => 0];
+	if ($pages <= 1) {
+		return '';
+	}
+	$chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
+	parse_str((string)parse_url(Flight::request()->url, PHP_URL_QUERY), $query);
+	$lien = function (int $p) use ($chemin, $query, $param, $ancre): string {
+		$query[$param] = $p;
+		return e($chemin . '?' . http_build_query($query) . $ancre);
+	};
+
+	$numeros = array_unique(array_merge([1, $pages], range(max(1, $page - 2), min($pages, $page + 2))));
+	sort($numeros);
+
+	$html = '<nav class="pagination" aria-label="Pagination">';
+	$html .= $page > 1
+		? '<a class="page" href="' . $lien($page - 1) . '" rel="prev">‹ Précédent</a>'
+		: '<span class="page page-inactive" aria-hidden="true">‹ Précédent</span>';
+	$precedent = 0;
+	foreach ($numeros as $n) {
+		if ($n - $precedent > 1) {
+			$html .= '<span class="page-ellipse" aria-hidden="true">…</span>';
+		}
+		$html .= $n === $page
+			? '<a class="page page-active" href="' . $lien($n) . '" aria-current="page">' . $n . '</a>'
+			: '<a class="page" href="' . $lien($n) . '" aria-label="Page ' . $n . '">' . $n . '</a>';
+		$precedent = $n;
+	}
+	$html .= $page < $pages
+		? '<a class="page" href="' . $lien($page + 1) . '" rel="next">Suivant ›</a>'
+		: '<span class="page page-inactive" aria-hidden="true">Suivant ›</span>';
+	$html .= '<span class="muted petit">Page ' . $page . ' / ' . $pages . ' — ' . $total . ' ' . e($libelle) . '</span>';
+	return $html . '</nav>';
+}
+
 /**
  * Échappe une valeur pour l'affichage HTML.
  */

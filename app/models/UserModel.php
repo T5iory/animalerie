@@ -65,13 +65,16 @@ class UserModel
 	 * Administration des comptes (A, niveau 2)
 	 * ============================================================ */
 
-	public function lister(): array
+	public function lister(int $page = 1): array
 	{
-		return $this->db->query(
+		$bornes = bornesPage((int)$this->db->query('SELECT COUNT(*) FROM users')->fetchColumn(), $page);
+		$comptes = $this->db->query(
 			'SELECT u.id, u.nom, u.email, u.role, u.created_at, COUNT(o.id) AS nb_ventes
 			 FROM users u LEFT JOIN orders o ON o.user_id = u.id AND o.deleted_at IS NULL
-			 GROUP BY u.id ORDER BY u.role, u.nom'
+			 GROUP BY u.id ORDER BY u.role, u.nom, u.id
+			 LIMIT ' . PAR_PAGE . ' OFFSET ' . $bornes['offset']
 		)->fetchAll(PDO::FETCH_ASSOC);
+		return ['comptes' => $comptes] + $bornes;
 	}
 
 	/**

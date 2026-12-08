@@ -37,7 +37,7 @@ class SaleController
 			'au'     => self::date((string)($q->au ?? '')),
 			'q'      => trim((string)($q->q ?? '')),
 		];
-		$resultat = $this->model->lister((int)($q->page ?? 1), 15, $filtres);
+		$resultat = $this->model->lister(pageDemandee(), PAR_PAGE, $filtres);
 
 		rendrePage('Ventes', rendreVue('ventes/list', $resultat + ['filtres' => $filtres, 'user' => $user]));
 	}

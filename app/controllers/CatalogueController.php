@@ -33,7 +33,7 @@ class CatalogueController
 			'categorie' => max(0, (int)($q->categorie ?? 0)),
 			'en_vente'  => true,
 		];
-		$resultat = (new ProductModel(Flight::db()))->lister((int)($q->page ?? 1), 12, $filtres);
+		$resultat = (new ProductModel(Flight::db()))->lister(pageDemandee(), PAR_PAGE, $filtres);
 
 		rendrePage('Accueil', rendreVue('accueil', $resultat + [
 			'filtres'    => $filtres,

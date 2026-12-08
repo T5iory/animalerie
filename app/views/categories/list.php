@@ -1,8 +1,8 @@
 <?php
-/** @var array $categories @var array $user */
+/** @var array $categories @var int $page @var int $pages @var int $total @var array $user */
 ?>
 <div class="barre-actions">
-	<h1>Catégories <span class="badge"><?= count($categories) ?></span></h1>
+	<h1>Catégories <span class="badge"><?= (int)$total ?></span></h1>
 	<a class="bouton" href="/categories/nouvelle">+ Nouvelle catégorie</a>
 </div>
 
@@ -34,4 +34,5 @@
 			</tbody>
 		</table>
 	</div>
+	<?= pagination(['page' => $page, 'pages' => $pages, 'total' => $total], 'page', 'catégorie(s)') ?>
 <?php endif; ?>

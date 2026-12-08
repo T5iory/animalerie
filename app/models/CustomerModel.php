@@ -84,8 +84,9 @@ class CustomerModel
 	 * Ventes du client avec leurs lignes (A) : UNE seule requête jointe,
 	 * pas de N+1. Les lignes sont ensuite regroupées par vente en PHP.
 	 */
-	public function ventesDuClient(int $customerId): array
+	public function ventesDuClient(int $customerId, int $page = 1): array
 	{
+		$bornes = bornesPage($this->nombreVentes($customerId), $page);
 		$stmt = $this->db->prepare(
 			'SELECT o.id, o.statut, o.total, o.created_at, u.nom AS vendeur,
 			        p.nom AS produit, l.quantite, l.prix_unitaire
@@ -93,10 +94,12 @@ class CustomerModel
 			 LEFT JOIN users u ON u.id = o.user_id
 			 LEFT JOIN order_lines l ON l.order_id = o.id
 			 LEFT JOIN products p ON p.id = l.product_id
-			 WHERE o.customer_id = ? AND o.deleted_at IS NULL
+			 WHERE o.id IN (
+			     SELECT id FROM orders WHERE customer_id = ? AND deleted_at IS NULL
+			     ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?)
 			 ORDER BY o.created_at DESC, o.id DESC, l.id ASC'
 		);
-		$stmt->execute([$customerId]);
+		$stmt->execute([$customerId, PAR_PAGE, $bornes['offset']]);
 
 		$ventes = [];
 		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -119,7 +122,14 @@ class CustomerModel
 				];
 			}
 		}
-		return array_values($ventes);
+		return ['ventes' => array_values($ventes)] + $bornes;
+	}
+
+	public function nombreVentes(int $customerId): int
+	{
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ? AND deleted_at IS NULL');
+		$stmt->execute([$customerId]);
+		return (int)$stmt->fetchColumn();
 	}
 
 	/**
@@ -194,11 +204,14 @@ class CustomerModel
 	/**
 	 * Clients supprimés (corbeille), les plus récents d'abord.
 	 */
-	public function listerSupprimes(): array
+	public function listerSupprimes(int $page = 1): array
 	{
-		return $this->db->query(
-			'SELECT * FROM customers WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC'
+		$bornes = bornesPage((int)$this->db->query('SELECT COUNT(*) FROM customers WHERE deleted_at IS NOT NULL')->fetchColumn(), $page);
+		$elements = $this->db->query(
+			'SELECT * FROM customers WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC, id DESC
+			 LIMIT ' . PAR_PAGE . ' OFFSET ' . $bornes['offset']
 		)->fetchAll(PDO::FETCH_ASSOC);
+		return ['elements' => $elements] + $bornes;
 	}
 
 	public function trouverSupprime(int $id): ?array

@@ -67,12 +67,5 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 		</table>
 	</div>
 
-	<?php if ($pages > 1): ?>
-		<nav class="pagination" aria-label="Pagination">
-			<?php for ($p = 1; $p <= $pages; $p++): ?>
-				<a class="page <?= $p === $page ? 'page-active' : '' ?>" href="<?= e($url(['page' => $p])) ?>" <?= $p === $page ? 'aria-current="page"' : '' ?>><?= $p ?></a>
-			<?php endfor; ?>
-			<span class="muted">Page <?= (int)$page ?> / <?= (int)$pages ?> — <?= (int)$total ?> vente(s)</span>
-		</nav>
-	<?php endif; ?>
+	<?= pagination(['page' => $page, 'pages' => $pages, 'total' => $total], 'page', 'vente(s)', '') ?>
 <?php endif; ?>

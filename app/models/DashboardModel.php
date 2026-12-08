@@ -64,10 +64,14 @@ class DashboardModel
 		$stmt = $this->db->prepare(
 			'SELECT id, nom, stock FROM products
 			 WHERE deleted_at IS NULL AND stock <= ?
-			 ORDER BY stock ASC, nom ASC'
+			 ORDER BY stock ASC, nom ASC
+			 LIMIT ' . PAR_PAGE
 		);
 		$stmt->execute([ProductModel::SEUIL_STOCK_BAS]);
 		$stockBas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND stock <= ?');
+		$stmt->execute([ProductModel::SEUIL_STOCK_BAS]);
+		$nbStockBas = (int)$stmt->fetchColumn();
 
 		return [
 			'ca_jour'        => (float)$jour['ca'],
@@ -79,6 +83,7 @@ class DashboardModel
 			],
 			'ca_par_jour'    => $caParJour,
 			'stock_bas'      => $stockBas,
+			'nb_stock_bas'   => $nbStockBas,
 			'debut'          => $debut,
 		];
 	}
