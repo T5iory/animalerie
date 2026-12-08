@@ -22,7 +22,11 @@ if ($user !== null) {
 	}
 	// Lien « Comptes » (admin) : à ajouter par A quand la page /comptes existera.
 }
+
+// Client connecté
+$client = clientConnecte();
 $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
+$nombreArticlesPanier = nombreArticlesPanier();
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -40,7 +44,21 @@ $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
 	<header class="entete">
 		<div class="conteneur entete-interieur">
 			<a class="logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"> Patte &amp; Compagnie</a>
+
+			<!-- Navigation panier (toujours visible sauf pour staff connecté) -->
+			<?php if ($user === null): ?>
+				<nav class="menu" aria-label="Panier">
+					<a href="/panier" class="panier-lien" title="Mon panier">
+						🛒
+						<?php if ($nombreArticlesPanier > 0): ?>
+							<span class="panier-compteur"><?= (int)$nombreArticlesPanier ?></span>
+						<?php endif; ?>
+					</a>
+				</nav>
+			<?php endif; ?>
+
 			<?php if ($user !== null): ?>
+				<!-- Menu staff -->
 				<nav class="menu" aria-label="Menu principal">
 					<?php foreach ($menu as [$url, $libelle]): ?>
 						<?php $actif = $chemin === $url || str_starts_with($chemin, $url . '/'); ?>
@@ -55,9 +73,23 @@ $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
 						<button type="submit" class="lien-bouton">Déconnexion</button>
 					</form>
 				</div>
+			<?php elseif ($client !== null): ?>
+				<!-- Menu client connecté -->
+				<nav class="menu" aria-label="Menu client">
+					<a href="/client/mon-compte" class="<?= $chemin === '/client/mon-compte' || str_starts_with($chemin, '/client/') ? 'menu-actif' : '' ?>" <?= $chemin === '/client/mon-compte' || str_starts_with($chemin, '/client/') ? 'aria-current="page"' : '' ?>>Mon compte</a>
+				</nav>
+				<div class="compte">
+					<span class="lien-compte">👤 <?= e($client['prenom']) ?> <?= e($client['nom']) ?></span>
+					<form method="POST" action="/client/deconnexion" class="formulaire-inline">
+						<?= champCsrf() ?>
+						<button type="submit" class="lien-bouton">Déconnexion</button>
+					</form>
+				</div>
 			<?php else: ?>
+				<!-- Visiteur non connecté -->
 				<nav class="menu" aria-label="Menu principal">
-					<a href="/connexion" class="bouton-lien">Connexion</a>
+					<a href="/client/connexion" class="bouton-lien">Connexion</a>
+					<a href="/client/inscription" class="bouton-lien">Inscription</a>
 				</nav>
 			<?php endif; ?>
 		</div>

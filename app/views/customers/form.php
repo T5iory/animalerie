@@ -50,6 +50,24 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 			<?= $erreur('adresse') ?>
 		</div>
 
+		<?php if ($estCreation): ?>
+			<div class="alerte">
+				<p><strong>ℹ Info :</strong> Vous pouvez créer un mot de passe pour permettre au client de se connecter sur le site web. Laissez vide pour créer un client sans accès web.</p>
+			</div>
+
+			<div class="champ">
+				<label for="password">Mot de passe (optionnel, min. 8 caractères)</label>
+				<input type="password" id="password" name="password" minlength="8" autocomplete="new-password" <?= $aria('password') ?>>
+				<?= $erreur('password') ?>
+			</div>
+
+			<div class="champ">
+				<label for="password_confirm">Confirmer le mot de passe</label>
+				<input type="password" id="password_confirm" name="password_confirm" minlength="8" autocomplete="new-password" <?= $aria('password_confirm') ?>>
+				<?= $erreur('password_confirm') ?>
+			</div>
+		<?php endif; ?>
+
 		<div class="actions-formulaire">
 			<button type="submit" class="bouton" data-chargement="Enregistrement…"><?= $estCreation ? 'Créer le client' : 'Enregistrer' ?></button>
 			<a class="bouton secondaire" href="<?= e($estCreation ? $urlListe : '/clients/' . (int)$client['id']) ?>">Annuler</a>

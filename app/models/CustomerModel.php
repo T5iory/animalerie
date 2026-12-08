@@ -208,4 +208,110 @@ class CustomerModel
 		);
 		return $stmt->execute([$id]);
 	}
+
+	/* ============================================================
+	 * Méthodes pour l'authentification web des clients
+	 * ============================================================ */
+
+	/**
+	 * Trouve un client par son email.
+	 */
+	public function trouverParEmail(string $email): ?array
+	{
+		$stmt = $this->db->prepare('SELECT * FROM customers WHERE email = ? AND deleted_at IS NULL');
+		$stmt->execute([$email]);
+		$row = $stmt->fetch(PDO::FETCH_ASSOC);
+		return $row === false ? null : $row;
+	}
+
+	/**
+	 * Crée un client avec un mot de passe hashé.
+	 */
+	public function creerAvecMotDePasse(array $donnees, string $password): int
+	{
+		$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+		$stmt = $this->db->prepare(
+			'INSERT INTO customers (nom, prenom, telephone, email, adresse, password_hash) VALUES (?, ?, ?, ?, ?, ?)'
+		);
+		$stmt->execute([
+			$donnees['nom'], $donnees['prenom'], $donnees['telephone'],
+			$donnees['email'] !== '' ? $donnees['email'] : null,
+			$donnees['adresse'] !== '' ? $donnees['adresse'] : null,
+			$passwordHash,
+		]);
+		return (int)$this->db->lastInsertId();
+	}
+
+	/**
+	 * Vérifie les identifiants de connexion.
+	 * Retourne le client si valide, null sinon.
+	 */
+	public function verifierMotDePasse(string $email, string $password): ?array
+	{
+		$client = $this->trouverParEmail($email);
+		if ($client === null || !isset($client['password_hash'])) {
+			return null;
+		}
+		if (password_verify($password, $client['password_hash'])) {
+			return $client;
+		}
+		return null;
+	}
+
+	/**
+	 * Met à jour le mot de passe d'un client.
+	 */
+	public function mettreAJourMotDePasse(int $id, string $password): bool
+	{
+		$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+		$stmt = $this->db->prepare(
+			'UPDATE customers SET password_hash = ? WHERE id = ? AND deleted_at IS NULL'
+		);
+		return $stmt->execute([$passwordHash, $id]);
+	}
+
+	/**
+	 * Récupère l'historique des commandes d'un client.
+	 */
+	public function historiqueCommandes(int $customerId): array
+	{
+		$stmt = $this->db->prepare(
+			'SELECT o.*, COUNT(ol.id) AS nombre_articles
+			 FROM orders o
+			 LEFT JOIN order_lines ol ON ol.order_id = o.id
+			 WHERE o.customer_id = ? AND o.deleted_at IS NULL
+			 GROUP BY o.id
+			 ORDER BY o.created_at DESC'
+		);
+		$stmt->execute([$customerId]);
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	/**
+	 * Récupère les détails d'une commande d'un client.
+	 */
+	public function detailsCommande(int $orderId, int $customerId): ?array
+	{
+		$stmt = $this->db->prepare(
+			'SELECT o.*, ol.quantite, ol.prix_unitaire, p.nom AS produit_nom, p.description AS produit_description
+			 FROM orders o
+			 JOIN order_lines ol ON ol.order_id = o.id
+			 JOIN products p ON p.id = ol.product_id
+			 WHERE o.id = ? AND o.customer_id = ? AND o.deleted_at IS NULL'
+		);
+		$stmt->execute([$orderId, $customerId]);
+		$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		if (empty($rows)) {
+			return null;
+		}
+		return [
+			'commande' => [
+				'id' => $rows[0]['id'],
+				'created_at' => $rows[0]['created_at'],
+				'statut' => $rows[0]['statut'],
+				'total' => $rows[0]['total'],
+			],
+			'lignes' => $rows,
+		];
+	}
 }

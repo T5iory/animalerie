@@ -7,11 +7,14 @@ $url = fn(array $changements) => '/?' . http_build_query(array_filter(array_merg
 ), fn($v) => $v !== '' && $v !== null)) . '#catalogue';
 $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 ?>
-<section class="hero hero-photo">
+<section class="hero hero-photo slide-up">
 	<div class="hero-texte">
 		<h1>🐾 Bienvenue chez Patte &amp; Compagnie</h1>
 		<p class="hero-sous-titre">Tout pour vos animaux : accessoires, animaux, nourriture et soins. Parcourez nos articles, sans créer de compte.</p>
-		<a class="bouton accent" href="#catalogue">Voir les articles</a>
+		<div class="groupe-boutons" style="justify-content: center; margin-top: var(--e5);">
+			<a class="bouton accent" href="#catalogue">Voir les articles</a>
+			<a class="bouton bouton-principal" href="/client/inscription">Créer un compte</a>
+		</div>
 	</div>
 	<img src="/images/chiot.jpg" alt="Chiot couché dans l'herbe" width="1000" height="667">
 </section>
@@ -61,13 +64,20 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 	<?php else: ?>
 		<ul class="grille-articles">
 			<?php foreach ($articles as $a): ?>
-				<li class="carte article">
+				<li class="carte article slide-up">
 					<p class="muted petit"><?= e($a['categorie']) ?></p>
 					<h3><?= e($a['nom']) ?></h3>
 					<p class="muted"><?= e($a['description']) ?></p>
 					<p class="article-prix"><?= ariary($a['prix']) ?></p>
 					<?php if ((int)$a['stock'] > 0): ?>
 						<span class="etiquette etiquette-ok">✔ Disponible</span>
+						<form method="POST" action="/panier/ajouter" class="ajouter-panier">
+							<?= champCsrf() ?>
+							<?= champEnvoiUnique() ?>
+							<input type="hidden" name="product_id" value="<?= (int)$a['id'] ?>">
+							<input type="hidden" name="quantite" value="1">
+							<button type="submit" class="bouton accent">🛒 Ajouter au panier</button>
+						</form>
 					<?php else: ?>
 						<span class="etiquette etiquette-danger">✖ Épuisé</span>
 					<?php endif; ?>
@@ -91,7 +101,7 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 		<img src="/images/chaton.jpg" alt="Chaton tigré" width="800" height="533" loading="lazy">
 		<div>
 			<h2>Comment acheter ?</h2>
-			<p>Les achats se font en boutique : choisissez vos articles ici, puis un membre de l'équipe enregistre votre vente sur place. Il n'y a pas de paiement en ligne.</p>
+			<p>Ajoutez les articles à votre panier, puis passez commande en ligne. Vous pouvez créer un compte pour suivre l'historique de vos commandes.</p>
 		</div>
 	</div>
 </section>

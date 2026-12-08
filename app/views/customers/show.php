@@ -7,6 +7,9 @@ $statuts = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulé
 	<h1><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
 	<div>
 		<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier">Modifier</a>
+		<?php if (peut('clients.modifier', $user)): ?>
+			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/mot-de-passe">Mot de passe</a>
+		<?php endif; ?>
 		<?php if ($peutSupprimer): ?>
 			<a class="bouton danger" href="/clients/<?= (int)$client['id'] ?>/supprimer">Supprimer</a>
 		<?php endif; ?>
@@ -24,6 +27,14 @@ $statuts = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulé
 			<dt>E-mail</dt><dd><?= e($client['email']) ?></dd>
 			<dt>Adresse</dt><dd><?= e($client['adresse']) ?></dd>
 			<dt>Client depuis</dt><dd><?= e(dateFr($client['created_at'])) ?></dd>
+			<dt>Accès web</dt>
+			<dd>
+				<?php if (!empty($client['password_hash'])): ?>
+					<span class="etiquette etiquette-ok">✔ Oui</span>
+				<?php else: ?>
+					<span class="etiquette">Non</span>
+				<?php endif; ?>
+			</dd>
 		</dl>
 	</div>
 

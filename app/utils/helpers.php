@@ -297,3 +297,125 @@ function rendreVue(string $vue, array $data = []): string
 	require $chemin;
 	return (string)ob_get_clean();
 }
+
+/* ============================================================
+ * Panier d'achat (session-based)
+ * ============================================================ */
+
+/**
+ * Récupère ou initialise le panier en session.
+ */
+function panier(): array
+{
+	demarrerSession();
+	if (!isset($_SESSION['panier'])) {
+		$_SESSION['panier'] = [];
+	}
+	return $_SESSION['panier'];
+}
+
+/**
+ * Ajoute un produit au panier.
+ */
+function ajouterAuPanier(int $productId, int $quantite = 1): void
+{
+	demarrerSession();
+	$panier = panier();
+	if (isset($panier[$productId])) {
+		$panier[$productId] += $quantite;
+	} else {
+		$panier[$productId] = $quantite;
+	}
+	$_SESSION['panier'] = $panier;
+}
+
+/**
+ * Modifie la quantité d'un produit dans le panier.
+ */
+function modifierQuantite(int $productId, int $quantite): void
+{
+	demarrerSession();
+	$panier = panier();
+	if ($quantite <= 0) {
+		unset($panier[$productId]);
+	} else {
+		$panier[$productId] = $quantite;
+	}
+	$_SESSION['panier'] = $panier;
+}
+
+/**
+ * Supprime un produit du panier.
+ */
+function supprimerDuPanier(int $productId): void
+{
+	demarrerSession();
+	$panier = panier();
+	unset($panier[$productId]);
+	$_SESSION['panier'] = $panier;
+}
+
+/**
+ * Vide le panier.
+ */
+function viderPanier(): void
+{
+	demarrerSession();
+	$_SESSION['panier'] = [];
+}
+
+/**
+ * Retourne le nombre total d'articles dans le panier.
+ */
+function nombreArticlesPanier(): int
+{
+	$panier = panier();
+	return array_sum($panier);
+}
+
+/* ============================================================
+ * Authentification des clients (séparée du staff)
+ * ============================================================ */
+
+/**
+ * Client connecté (tableau) ou null.
+ */
+function clientConnecte(): ?array
+{
+	demarrerSession();
+	return $_SESSION['client'] ?? null;
+}
+
+/**
+ * Vérifie si un client est connecté.
+ */
+function estClientConnecte(): bool
+{
+	return clientConnecte() !== null;
+}
+
+/**
+ * Exige qu'un client soit connecté, sinon redirige vers /client/connexion avec info retour.
+ */
+function exigerClientConnectePourCommande(): array
+{
+	$client = clientConnecte();
+	if ($client === null) {
+		flash('info', 'Connectez-vous ou créez un compte pour passer commande.');
+		rediriger('/client/connexion?retour=/panier/checkout');
+	}
+	return $client;
+}
+
+/**
+ * Exige qu'un client soit connecté, sinon redirige vers /client/connexion.
+ */
+function exigerClientConnecte(): array
+{
+	$client = clientConnecte();
+	if ($client === null) {
+		flash('erreur', 'Connectez-vous pour accéder à cette page.');
+		rediriger('/client/connexion?retour=' . urlencode(Flight::request()->url));
+	}
+	return $client;
+}

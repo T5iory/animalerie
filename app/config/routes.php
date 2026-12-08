@@ -3,11 +3,13 @@
 use app\controllers\AuthController;
 use app\controllers\CatalogueController;
 use app\controllers\CategoryController;
+use app\controllers\CustomerAuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\TrashController;
+use app\controllers\CartController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -41,6 +43,9 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/clients/@id:[0-9]+/supprimer', [new CustomerController($app), 'confirmDelete']);
 	$router->post('/clients/@id:[0-9]+/supprimer', [new CustomerController($app), 'destroy']);
 	$router->post('/clients/@id:[0-9]+/restaurer', [new CustomerController($app), 'restore']);
+	// Mot de passe (gestionnaire et admin)
+	$router->get('/clients/@id:[0-9]+/mot-de-passe', [new CustomerController($app), 'passwordForm']);
+	$router->post('/clients/@id:[0-9]+/mot-de-passe', [new CustomerController($app), 'updatePassword']);
 
 	// ================================================================
 	// Routes ajoutées par B. Chaque méthode appelée commence par
@@ -84,6 +89,24 @@ $router->group('', function (Router $router) use ($app) {
 
 	// ---------- Corbeille (gestionnaire, admin pour les clients) ----------
 	$router->get('/corbeille', [new TrashController($app), 'index']);
+
+	// ---------- Panier d'achat (public) ----------
+	$router->get('/panier', [new CartController($app), 'index']);
+	$router->post('/panier/ajouter', [new CartController($app), 'ajouter']);
+	$router->post('/panier/modifier', [new CartController($app), 'modifier']);
+	$router->post('/panier/supprimer', [new CartController($app), 'supprimer']);
+	$router->post('/panier/vider', [new CartController($app), 'vider']);
+	$router->get('/panier/checkout', [new CartController($app), 'checkout']);
+	$router->post('/panier/valider', [new CartController($app), 'valider']);
+
+	// ---------- Authentification client (public) ----------
+	$router->get('/client/connexion', [new CustomerAuthController($app), 'formulaireConnexion']);
+	$router->post('/client/connexion', [new CustomerAuthController($app), 'connecter']);
+	$router->post('/client/deconnexion', [new CustomerAuthController($app), 'deconnecter']);
+	$router->get('/client/inscription', [new CustomerAuthController($app), 'formulaireInscription']);
+	$router->post('/client/inscription', [new CustomerAuthController($app), 'inscrire']);
+	$router->get('/client/mon-compte', [new CustomerAuthController($app), 'monCompte']);
+	$router->get('/client/commande/@id:[0-9]+', [new CustomerAuthController($app), 'detailsCommande']);
 
 }, [SecurityHeadersMiddleware::class]);
 

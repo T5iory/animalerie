@@ -81,6 +81,21 @@ class CustomerController
 
 		[$donnees, $erreurs] = $this->model->valider(Flight::request()->data->getData());
 
+		// Validation du mot de passe si fourni
+		$password = (string)(Flight::request()->data->password ?? '');
+		$passwordConfirm = (string)(Flight::request()->data->password_confirm ?? '');
+
+		if ($password !== '' || $passwordConfirm !== '') {
+			if ($password === '') {
+				$erreurs['password'] = 'Le mot de passe est obligatoire si vous souhaitez créer un compte web.';
+			} elseif (strlen($password) < 8) {
+				$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+			}
+			if ($password !== $passwordConfirm) {
+				$erreurs['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+			}
+		}
+
 		if ($erreurs !== []) {
 			// Saisie conservée : on réaffiche le formulaire avec les valeurs saisies
 			$this->app->response()->status(422);
@@ -89,7 +104,14 @@ class CustomerController
 		}
 
 		consommerJetonEnvoi();
-		$id = $this->model->creer($donnees);
+
+		// Créer le client avec ou sans mot de passe
+		if ($password !== '') {
+			$id = $this->model->creerAvecMotDePasse($donnees, $password);
+		} else {
+			$id = $this->model->creer($donnees);
+		}
+
 		flash('succes', 'Client « ' . $donnees['prenom'] . ' ' . $donnees['nom'] . ' » créé.');
 		rediriger('/clients/' . $id); // redirection après POST (Post/Redirect/Get)
 	}
@@ -166,6 +188,64 @@ class CustomerController
 			rediriger('/corbeille');
 		}
 		flash('succes', 'Client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » restauré.');
+		rediriger('/clients/' . (int)$id);
+	}
+
+	/**
+	 * Affiche le formulaire de changement de mot de passe pour un client.
+	 */
+	public function passwordForm(string $id): void
+	{
+		$user = exigerDroit('clients.modifier');
+		$client = $this->trouverOu404($id);
+
+		rendrePage('Modifier le mot de passe', rendreVue('customers/password', [
+			'client'   => $client,
+			'user'     => $user,
+			'urlListe' => urlListe('clients', '/clients'),
+		]));
+	}
+
+	/**
+	 * Traite le changement de mot de passe d'un client.
+	 */
+	public function updatePassword(string $id): void
+	{
+		$user = exigerDroit('clients.modifier');
+		verifierCsrf();
+		$client = $this->trouverOu404($id);
+
+		if (!jetonEnvoiValide()) {
+			flash('succes', 'Ce formulaire a déjà été envoyé : modification déjà prise en compte.');
+			rediriger('/clients/' . (int)$id);
+		}
+
+		$password = (string)(Flight::request()->data->password ?? '');
+		$passwordConfirm = (string)(Flight::request()->data->password_confirm ?? '');
+
+		$erreurs = [];
+		if ($password === '') {
+			$erreurs['password'] = 'Le mot de passe est obligatoire.';
+		} elseif (strlen($password) < 8) {
+			$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+		}
+		if ($password !== $passwordConfirm) {
+			$erreurs['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+		}
+
+		if (!empty($erreurs)) {
+			rendrePage('Modifier le mot de passe', rendreVue('customers/password', [
+				'client'   => $client,
+				'erreurs'  => $erreurs,
+				'user'     => $user,
+				'urlListe' => urlListe('clients', '/clients'),
+			]));
+			return;
+		}
+
+		consommerJetonEnvoi();
+		$this->model->mettreAJourMotDePasse((int)$id, $password);
+		flash('succes', 'Mot de passe du client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » mis à jour.');
 		rediriger('/clients/' . (int)$id);
 	}
 
