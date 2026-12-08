@@ -73,7 +73,6 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 						<span class="etiquette etiquette-ok">✔ Disponible</span>
 						<form method="POST" action="/panier/ajouter" class="ajouter-panier">
 							<?= champCsrf() ?>
-							<?= champEnvoiUnique() ?>
 							<input type="hidden" name="product_id" value="<?= (int)$a['id'] ?>">
 							<input type="hidden" name="quantite" value="1">
 							<button type="submit" class="bouton accent">🛒 Ajouter au panier</button>

@@ -1,8 +1,9 @@
 -- ============================================================
 -- Animalerie « Patte & Compagnie » — Données de démonstration
 -- ============================================================
--- Comptes : mot de passe « motdepasse » pour vendeur/gestionnaire/admin
---           mot de passe « test1234 »   pour le compte visiteur de test
+-- Comptes équipe : mot de passe « motdepasse » (vendeur, gestionnaire, admin)
+--                  mot de passe « test1234 »   (compte vendeur de test)
+-- Compte client du site : mialy.rabe@mail.mg / « motdepasse »
 -- ============================================================
 
 -- ---------- Utilisateurs ----------
@@ -116,3 +117,7 @@ UPDATE orders SET total = (
 INSERT INTO customers (nom, prenom, telephone, email, adresse, deleted_at) VALUES
 ('Rakotobe','Jean','034 11 222 33','jean.rakotobe@mail.mg','Antananarivo, Ampefiloha', datetime('now','localtime','-2 days'));
 UPDATE products SET deleted_at = datetime('now','localtime','-1 days') WHERE nom = 'Collier anti-puces';
+
+-- ---------- Compte client du site (panier / commandes en ligne) ----------
+UPDATE customers SET password_hash = '$2y$10$3PzGxn3D2I345bmJEdbncOAYlKiP3D.3Of0NEZCgEBM7vcc4QNjWq'
+WHERE email = 'mialy.rabe@mail.mg';

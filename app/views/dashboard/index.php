@@ -26,8 +26,7 @@ $periode = DashboardController::PERIODES[$jours];
 			<p class="muted">Réessayez dans un instant. Si le problème continue, prévenez l'administrateur.</p>
 			<a class="bouton secondaire" href="/tableau-de-bord?jours=<?= (int)$jours ?>">Réessayer</a>
 		<?php else: ?>
-			<p><strong>Indicateurs bientôt disponibles.</strong></p>
-			<p class="muted">Le calcul des chiffres (chiffre d'affaires, ventes, article le plus vendu) n'est pas encore branché.</p>
+			<p><strong>Aucune donnée à afficher.</strong></p>
 		<?php endif; ?>
 	</div>
 <?php else: ?>
@@ -37,12 +36,12 @@ $periode = DashboardController::PERIODES[$jours];
 		<div class="carte indicateur">
 			<p class="indicateur-libelle">Chiffre d'affaires du jour</p>
 			<p class="indicateur-valeur"><?= ariary($donnees['ca_jour']) ?></p>
-			<p class="indicateur-date muted">Aujourd'hui, <?= e(date('d/m/Y')) ?></p>
+			<p class="indicateur-date muted">Aujourd'hui, <?= e(date('d/m/Y')) ?> · <a href="/ventes?statut=payee&amp;du=<?= e(date('Y-m-d')) ?>&amp;au=<?= e(date('Y-m-d')) ?>">vérifier</a></p>
 		</div>
 		<div class="carte indicateur">
 			<p class="indicateur-libelle">Ventes du jour</p>
 			<p class="indicateur-valeur"><?= (int)$donnees['nb_ventes_jour'] ?></p>
-			<p class="indicateur-date muted">Aujourd'hui, hors ventes annulées</p>
+			<p class="indicateur-date muted">Aujourd'hui, hors ventes annulées · <a href="/ventes?du=<?= e(date('Y-m-d')) ?>&amp;au=<?= e(date('Y-m-d')) ?>">voir</a></p>
 		</div>
 		<div class="carte indicateur">
 			<p class="indicateur-libelle">Article le plus vendu</p>

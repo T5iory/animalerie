@@ -40,7 +40,33 @@ function rediriger(string $url): never
 function utilisateurConnecte(): ?array
 {
 	demarrerSession();
-	return $_SESSION['user'] ?? null;
+	if (!isset($_SESSION['user'])) {
+		return null;
+	}
+	// Le rôle est relu en base une fois par requête : un changement de rôle ou une
+	// suppression de compte par l'administrateur s'applique immédiatement.
+	static $verifie = false;
+	if (!$verifie) {
+		$verifie = true;
+		$stmt = Flight::db()->prepare('SELECT id, nom, email, role FROM users WHERE id = ?');
+		$stmt->execute([(int)$_SESSION['user']['id']]);
+		$compte = $stmt->fetch(PDO::FETCH_ASSOC);
+		if ($compte === false) {
+			unset($_SESSION['user']);
+			return null;
+		}
+		$_SESSION['user'] = ['id' => (int)$compte['id']] + $compte;
+	}
+	return $_SESSION['user'];
+}
+
+/**
+ * Page d'arrivée d'un membre de l'équipe : le tableau de bord s'il y a droit,
+ * sinon la liste des ventes (vendeur).
+ */
+function accueilEquipe(?array $user = null): string
+{
+	return peut('tableau.voir', $user) ? '/tableau-de-bord' : '/ventes';
 }
 
 /**
@@ -68,12 +94,25 @@ const DROITS = [
 	'clients.modifier'  => ['vendeur', 'gestionnaire', 'admin'],
 	'clients.supprimer' => ['gestionnaire', 'admin'],
 	'clients.restaurer' => ['gestionnaire', 'admin'],
-	'articles.voir'     => ['vendeur', 'gestionnaire'],
+	// Mot de passe du compte web d'un client : action sensible, pas pour le vendeur
+	'clients.mot_de_passe' => ['gestionnaire', 'admin'],
+	'articles.voir'     => ['vendeur', 'gestionnaire', 'admin'],
 	'articles.gerer'    => ['gestionnaire'],
 	'categories.gerer'  => ['gestionnaire'],
-	'tableau.voir'      => ['gestionnaire'],
+	'ventes.voir'       => ['vendeur', 'gestionnaire', 'admin'],
+	'ventes.creer'      => ['vendeur', 'gestionnaire'],
+	// Changer le statut (payée / annulée) : l'annulation remet le stock
+	'ventes.statut'     => ['gestionnaire'],
+	'tableau.voir'      => ['gestionnaire', 'admin'],
+	'comptes.gerer'     => ['admin'],
 	'profil.modifier'   => ['vendeur', 'gestionnaire', 'admin'],
 ];
+
+/** Libellés des statuts de vente (une seule source pour toutes les vues). */
+const STATUTS_VENTE = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulée'];
+
+/** Libellés des rôles. */
+const ROLES = ['vendeur' => 'Vendeur', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
 
 /**
  * L'utilisateur connecté a-t-il le droit $action ?
@@ -235,9 +274,19 @@ function memoriserListe(string $cle): void
 function urlListe(string $cle, string $defaut): string
 {
 	demarrerSession();
-	$url = $_SESSION['listes'][$cle] ?? $defaut;
-	// Sécurité : uniquement un chemin interne (pas de redirection vers un autre site)
-	return (is_string($url) && str_starts_with($url, '/') && !str_starts_with($url, '//')) ? $url : $defaut;
+	return cheminInterne($_SESSION['listes'][$cle] ?? null, $defaut);
+}
+
+/**
+ * Sécurité : n'accepte qu'un chemin interne au site (« /panier »), jamais une
+ * adresse externe (« //site.com », « https://… », « /\\site.com ») : pas de redirection ouverte.
+ */
+function cheminInterne(mixed $url, string $defaut): string
+{
+	if (!is_string($url) || !preg_match('#^/(?![/\\\\])#', $url) || preg_match('/[\x00-\x1f]/', $url)) {
+		return $defaut;
+	}
+	return $url;
 }
 
 /**
@@ -384,6 +433,21 @@ function clientConnecte(): ?array
 {
 	demarrerSession();
 	return $_SESSION['client'] ?? null;
+}
+
+/**
+ * Ouvre la session d'un client du site. On ne garde que l'identifiant et le
+ * nécessaire à l'affichage : jamais le hachage du mot de passe en session.
+ */
+function connecterClient(array $client): void
+{
+	demarrerSession();
+	session_regenerate_id(true);
+	$_SESSION['client'] = [
+		'id'     => (int)$client['id'],
+		'nom'    => $client['nom'],
+		'prenom' => $client['prenom'],
+	];
 }
 
 /**

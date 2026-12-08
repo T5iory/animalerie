@@ -33,7 +33,7 @@ class ProfileModel
 	{
 		$d = [
 			'nom'   => trim((string)($data['nom'] ?? '')),
-			'email' => trim((string)($data['email'] ?? '')),
+			'email' => strtolower(trim((string)($data['email'] ?? ''))),
 		];
 		$erreurs = [];
 		if ($d['nom'] === '') {

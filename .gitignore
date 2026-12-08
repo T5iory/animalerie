@@ -6,3 +6,5 @@ composer.lock
 .runway-creds.json
 *.sqlite
 todo.md
+app/log/
+*.sqlite.bak

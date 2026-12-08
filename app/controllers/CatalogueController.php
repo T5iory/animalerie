@@ -24,7 +24,7 @@ class CatalogueController
 	{
 		// Un membre de l'équipe connecté garde son point d'entrée habituel
 		if (utilisateurConnecte() !== null) {
-			rediriger('/clients');
+			rediriger(accueilEquipe());
 		}
 
 		$q = Flight::request()->query;

@@ -1,5 +1,6 @@
 <?php
 
+use app\controllers\AccountController;
 use app\controllers\AuthController;
 use app\controllers\CatalogueController;
 use app\controllers\CategoryController;
@@ -8,6 +9,7 @@ use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
+use app\controllers\SaleController;
 use app\controllers\TrashController;
 use app\controllers\CartController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -28,6 +30,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/connexion', [new AuthController($app), 'formulaireConnexion']);
 	$router->post('/connexion', [new AuthController($app), 'connecter']);
 	$router->post('/deconnexion', [new AuthController($app), 'deconnecter']);
+	$router->get('/inscription', [new AuthController($app), 'formulaireInscription']);
+	$router->post('/inscription', [new AuthController($app), 'inscrire']);
 
 	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
 	$router->get('/', [new CatalogueController($app), 'index']);
@@ -43,7 +47,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/clients/@id:[0-9]+/supprimer', [new CustomerController($app), 'confirmDelete']);
 	$router->post('/clients/@id:[0-9]+/supprimer', [new CustomerController($app), 'destroy']);
 	$router->post('/clients/@id:[0-9]+/restaurer', [new CustomerController($app), 'restore']);
-	// Mot de passe (gestionnaire et admin)
+	// Mot de passe du compte web du client (gestionnaire et admin)
 	$router->get('/clients/@id:[0-9]+/mot-de-passe', [new CustomerController($app), 'passwordForm']);
 	$router->post('/clients/@id:[0-9]+/mot-de-passe', [new CustomerController($app), 'updatePassword']);
 
@@ -78,6 +82,17 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/categories/@id:[0-9]+', [new CategoryController($app), 'update']);
 	$router->get('/categories/@id:[0-9]+/supprimer', [new CategoryController($app), 'confirmDelete']);
 	$router->post('/categories/@id:[0-9]+/supprimer', [new CategoryController($app), 'destroy']);
+
+	// ---------- Ventes en boutique (A) : voir (tous), saisir (vendeur, gestionnaire), statut (gestionnaire) ----------
+	$router->get('/ventes', [new SaleController($app), 'index']);
+	$router->get('/ventes/nouvelle', [new SaleController($app), 'createForm']);
+	$router->post('/ventes', [new SaleController($app), 'store']);
+	$router->get('/ventes/@id:[0-9]+', [new SaleController($app), 'show']);
+	$router->post('/ventes/@id:[0-9]+/statut', [new SaleController($app), 'updateStatus']);
+
+	// ---------- Administration des comptes (admin) ----------
+	$router->get('/comptes', [new AccountController($app), 'index']);
+	$router->post('/comptes/@id:[0-9]+/role', [new AccountController($app), 'updateRole']);
 
 	// ---------- Tableau de bord (gestionnaire) : affichage B, requêtes A ----------
 	$router->get('/tableau-de-bord', [new DashboardController($app), 'index']);

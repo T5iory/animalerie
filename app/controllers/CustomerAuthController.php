@@ -3,111 +3,79 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
+use app\models\OrderModel;
 use Flight;
 use flight\Engine;
 
 /**
- * Authentification des clients sur le site web (séparée du staff).
+ * Comptes clients du site web (panier, commandes en ligne).
+ * Totalement séparés des comptes de l'équipe : un client se connecte avec la table
+ * customers, l'équipe avec la table users (/connexion). On ne mélange jamais les deux.
  */
 class CustomerAuthController
 {
+	private const MAX_TENTATIVES = 5;
+	private const DUREE_BLOCAGE  = 15 * 60;
+
 	private Engine $app;
+	private CustomerModel $model;
 
 	public function __construct(Engine $app)
 	{
 		$this->app = $app;
+		$this->model = new CustomerModel(Flight::db());
 	}
 
-	/**
-	 * Affiche le formulaire de connexion client.
-	 */
 	public function formulaireConnexion(): void
 	{
-		// Si déjà connecté, rediriger vers le compte
 		if (estClientConnecte()) {
 			rediriger('/client/mon-compte');
 		}
-
-		// Récupérer les comptes clients avec mot de passe
-		$customerModel = new CustomerModel(Flight::db());
-		$stmt = Flight::db()->query(
-			"SELECT nom, prenom, email FROM customers WHERE password_hash IS NOT NULL AND deleted_at IS NULL LIMIT 5"
-		);
-		$demoClients = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-		// Récupérer les comptes staff
-		$stmt = Flight::db()->query('SELECT nom, email, role FROM users LIMIT 5');
-		$demoStaff = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-		$contenu = rendreVue('customer_auth/login', [
-			'demoClients' => $demoClients,
-			'demoStaff' => $demoStaff,
-		]);
-		rendrePage('Connexion client', $contenu);
+		$retour = cheminInterne(Flight::request()->query->retour ?? null, '/client/mon-compte');
+		rendrePage('Connexion client', rendreVue('customer_auth/login', ['retour' => $retour, 'email' => '']));
 	}
 
-	/**
-	 * Traite la connexion client.
-	 */
 	public function connecter(): void
 	{
 		verifierCsrf();
-		consommerJetonEnvoi();
 
-		$email = trim((string)(Flight::request()->data->email ?? ''));
-		$password = (string)(Flight::request()->data->password ?? '');
-		$retour = (string)(Flight::request()->data->retour ?? '/client/mon-compte');
+		$data = Flight::request()->data;
+		$email = strtolower(trim((string)($data->email ?? '')));
+		$password = (string)($data->password ?? '');
+		// Seul un chemin interne est accepté (pas de redirection vers un autre site)
+		$retour = cheminInterne($data->retour ?? null, '/client/mon-compte');
+		$pageConnexion = '/client/connexion?retour=' . urlencode($retour);
 
-		if ($email === '' || $password === '') {
-			flash('erreur', 'Veuillez remplir tous les champs.');
-			rediriger('/client/connexion?retour=' . urlencode($retour));
+		// Limite simple de tentatives (même règle que pour l'équipe)
+		$maintenant = time();
+		$bloqueJusqua = (int)($_SESSION['client_locked_until'] ?? 0);
+		if ($bloqueJusqua > $maintenant) {
+			flash('erreur', 'Trop de tentatives. Réessayez dans ' . (int)ceil(($bloqueJusqua - $maintenant) / 60) . ' minute(s).');
+			rediriger($pageConnexion);
+		}
+		if ($bloqueJusqua > 0) {
+			$_SESSION['client_attempts'] = 0;
+			$_SESSION['client_locked_until'] = 0;
 		}
 
-		// Essayer d'abord dans customers
-		$customerModel = new CustomerModel(Flight::db());
-		$client = $customerModel->verifierMotDePasse($email, $password);
-
-		// Si pas trouvé dans customers, essayer dans users (staff)
+		$client = ($email !== '' && $password !== '') ? $this->model->verifierMotDePasse($email, $password) : null;
 		if ($client === null) {
-			$stmt = Flight::db()->prepare('SELECT * FROM users WHERE email = ?');
-			$stmt->execute([$email]);
-			$user = $stmt->fetch(\PDO::FETCH_ASSOC);
-
-			if ($user !== null && password_verify($password, $user['password_hash'])) {
-				// Staff trouvé - connecter comme client mais avec rôle staff
-				demarrerSession();
-				$_SESSION['client'] = [
-					'id' => $user['id'],
-					'nom' => $user['nom'],
-					'prenom' => '',
-					'telephone' => '',
-					'email' => $user['email'],
-					'adresse' => '',
-					'role' => $user['role'],
-					'is_staff' => true,
-				];
-
-				flash('succes', 'Bienvenue ' . e($user['nom']) . ' !');
-				rediriger($retour);
+			$_SESSION['client_attempts'] = (int)($_SESSION['client_attempts'] ?? 0) + 1;
+			if ($_SESSION['client_attempts'] >= self::MAX_TENTATIVES) {
+				$_SESSION['client_locked_until'] = $maintenant + self::DUREE_BLOCAGE;
 			}
+			// Message générique : on ne dit jamais si l'e-mail existe
+			flash('erreur', 'E-mail ou mot de passe incorrect.');
+			rediriger($pageConnexion);
 		}
 
-		if ($client === null) {
-			flash('erreur', 'Email ou mot de passe incorrect.');
-			rediriger('/client/connexion?retour=' . urlencode($retour));
-		}
-
-		// Connecter le client en session
-		demarrerSession();
-		$_SESSION['client'] = $client;
-
-		flash('succes', 'Bienvenue ' . e($client['prenom']) . ' !');
+		$_SESSION['client_attempts'] = 0;
+		$_SESSION['client_locked_until'] = 0;
+		connecterClient($client);
+		flash('succes', 'Bienvenue ' . $client['prenom'] . ' !');
 		rediriger($retour);
 	}
 
-	/**
-	 * Déconnecte le client.
-	 */
 	public function deconnecter(): void
 	{
 		verifierCsrf();
@@ -117,140 +85,87 @@ class CustomerAuthController
 		rediriger('/');
 	}
 
-	/**
-	 * Affiche le formulaire d'inscription client.
-	 */
 	public function formulaireInscription(): void
 	{
-		// Si déjà connecté, rediriger vers le compte
 		if (estClientConnecte()) {
 			rediriger('/client/mon-compte');
 		}
-
-		$contenu = rendreVue('customer_auth/register');
-		rendrePage('Inscription client', $contenu);
+		rendrePage('Inscription client', rendreVue('customer_auth/register', ['donnees' => [], 'erreurs' => []]));
 	}
 
-	/**
-	 * Traite l'inscription client.
-	 */
 	public function inscrire(): void
 	{
 		verifierCsrf();
-		consommerJetonEnvoi();
+		if (!jetonEnvoiValide()) {
+			rediriger(estClientConnecte() ? '/client/mon-compte' : '/client/connexion');
+		}
 
-		$data = [
-			'nom' => trim((string)(Flight::request()->data->nom ?? '')),
-			'prenom' => trim((string)(Flight::request()->data->prenom ?? '')),
-			'telephone' => trim((string)(Flight::request()->data->telephone ?? '')),
-			'email' => trim((string)(Flight::request()->data->email ?? '')),
-			'adresse' => trim((string)(Flight::request()->data->adresse ?? '')),
-		];
-		$password = (string)(Flight::request()->data->password ?? '');
-		$passwordConfirm = (string)(Flight::request()->data->password_confirm ?? '');
+		$data = Flight::request()->data->getData();
+		$data['email'] = strtolower(trim((string)($data['email'] ?? '')));
+		$password = (string)($data['password'] ?? '');
+		$passwordConfirm = (string)($data['password_confirm'] ?? '');
 
-		// Validation
-		$erreurs = [];
-		if ($data['nom'] === '') {
-			$erreurs['nom'] = 'Le nom est obligatoire.';
+		// Mêmes règles que la fiche client saisie par l'équipe (une seule méthode valider())
+		[$donnees, $erreurs] = $this->model->valider($data);
+		if ($donnees['email'] === '') {
+			$erreurs['email'] = 'L\'e-mail est obligatoire : il sert à vous connecter.';
 		}
-		if ($data['prenom'] === '') {
-			$erreurs['prenom'] = 'Le prénom est obligatoire.';
-		}
-		if ($data['telephone'] === '') {
-			$erreurs['telephone'] = 'Le téléphone est obligatoire.';
-		}
-		if ($data['email'] === '') {
-			$erreurs['email'] = 'L\'email est obligatoire.';
-		}
-		if ($password === '') {
-			$erreurs['password'] = 'Le mot de passe est obligatoire.';
-		} elseif (strlen($password) < 8) {
+		if (strlen($password) < 8) {
 			$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+		} elseif (strlen($password) > 72) {
+			$erreurs['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
 		}
 		if ($password !== $passwordConfirm) {
 			$erreurs['password_confirm'] = 'Les mots de passe ne correspondent pas.';
 		}
 
-		if (!empty($erreurs)) {
-			$contenu = rendreVue('customer_auth/register', [
-				'donnees' => $data,
-				'erreurs' => $erreurs,
-			]);
-			rendrePage('Inscription client', $contenu);
+		if ($erreurs !== []) {
+			// Saisie conservée (sauf les mots de passe)
+			$this->app->response()->status(422);
+			rendrePage('Inscription client', rendreVue('customer_auth/register', ['donnees' => $donnees, 'erreurs' => $erreurs]));
 			return;
 		}
 
-		$customerModel = new CustomerModel(Flight::db());
+		consommerJetonEnvoi();
+		$id = $this->model->creerAvecMotDePasse($donnees, $password);
+		connecterClient(['id' => $id] + $donnees);
 
-		// Vérifier si l'email est déjà utilisé
-		$existingClient = $customerModel->trouverParEmail($data['email']);
-		if ($existingClient !== null) {
-			flash('erreur', 'Cet email est déjà utilisé.');
-			rediriger('/client/inscription');
-		}
-
-		// Validation supplémentaire via le modèle
-		[$donneesValidees, $erreursModele] = $customerModel->valider($data);
-		if (!empty($erreursModele)) {
-			$contenu = rendreVue('customer_auth/register', [
-				'donnees' => $data,
-				'erreurs' => $erreursModele,
-			]);
-			rendrePage('Inscription client', $contenu);
-			return;
-		}
-
-		// Créer le client avec mot de passe
-		$clientId = $customerModel->creerAvecMotDePasse($donneesValidees, $password);
-
-		// Connecter automatiquement le client
-		$client = $customerModel->trouver($clientId);
-		demarrerSession();
-		$_SESSION['client'] = $client;
-
-		flash('succes', 'Votre compte a été créé avec succès. Bienvenue ' . e($client['prenom']) . ' !');
-		rediriger('/client/mon-compte');
+		flash('succes', 'Votre compte a été créé. Bienvenue ' . $donnees['prenom'] . ' !');
+		rediriger(nombreArticlesPanier() > 0 ? '/panier' : '/client/mon-compte');
 	}
 
-	/**
-	 * Affiche le compte client avec l'historique des commandes.
-	 */
 	public function monCompte(): void
 	{
-		$client = exigerClientConnecte();
+		$client = $this->clientEnBase();
+		rendrePage('Mon compte', rendreVue('customer_auth/account', [
+			'client'    => $client,
+			'commandes' => (new OrderModel(Flight::db()))->historiqueClient((int)$client['id']),
+		]));
+	}
 
-		$customerModel = new CustomerModel(Flight::db());
-		$commandes = $customerModel->historiqueCommandes($client['id']);
-
-		$contenu = rendreVue('customer_auth/account', [
-			'client' => $client,
-			'commandes' => $commandes,
-		]);
-
-		rendrePage('Mon compte', $contenu);
+	public function detailsCommande(string $orderId): void
+	{
+		$client = $this->clientEnBase();
+		// La vente est cherchée PARMI celles du client : changer l'id dans l'URL ne montre rien d'autre
+		$commande = (new OrderModel(Flight::db()))->trouver((int)$orderId, (int)$client['id']);
+		if ($commande === null) {
+			pageErreur(404, 'Cette commande n\'existe pas dans votre compte.', '/client/mon-compte', 'Retour à mon compte');
+		}
+		rendrePage('Commande #' . (int)$orderId, rendreVue('customer_auth/order_details', ['commande' => $commande]));
 	}
 
 	/**
-	 * Affiche les détails d'une commande.
+	 * Client connecté, relu en base (si la fiche a été supprimée entre-temps, on ferme la session).
 	 */
-	public function detailsCommande(int $orderId): void
+	private function clientEnBase(): array
 	{
-		$client = exigerClientConnecte();
-
-		$customerModel = new CustomerModel(Flight::db());
-		$details = $customerModel->detailsCommande($orderId, $client['id']);
-
-		if ($details === null) {
-			flash('erreur', 'Commande introuvable.');
-			rediriger('/client/mon-compte');
+		$session = exigerClientConnecte();
+		$client = $this->model->trouver((int)$session['id']);
+		if ($client === null) {
+			unset($_SESSION['client']);
+			flash('erreur', 'Votre compte n\'est plus actif.');
+			rediriger('/client/connexion');
 		}
-
-		$contenu = rendreVue('customer_auth/order_details', [
-			'client' => $client,
-			'details' => $details,
-		]);
-
-		rendrePage('Détails de la commande #' . $orderId, $contenu);
+		return $client;
 	}
 }

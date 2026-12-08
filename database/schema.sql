@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS customers (
     telephone  TEXT NOT NULL,
     email      TEXT,
     adresse    TEXT,
+    -- Mot de passe du compte client sur le site (facultatif : panier / commandes en ligne)
+    password_hash TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
     deleted_at TEXT
 );
@@ -55,7 +57,8 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS orders (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL REFERENCES customers(id),
-    user_id    INTEGER NOT NULL REFERENCES users(id),
+    -- Vendeur qui a saisi la vente ; NULL = commande passée en ligne par le client
+    user_id    INTEGER REFERENCES users(id),
     statut     TEXT NOT NULL DEFAULT 'en_cours'
                CHECK (statut IN ('en_cours','payee','annulee')),
     total      REAL NOT NULL DEFAULT 0 CHECK (total >= 0),

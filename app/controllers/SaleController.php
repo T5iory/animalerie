@@ -1,0 +1,167 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\OrderModel;
+use app\models\VenteException;
+use Flight;
+use flight\Engine;
+use PDO;
+
+/**
+ * Ventes saisies en boutique (A, niveau 2) : liste filtrée, détail, création, statut.
+ */
+class SaleController
+{
+	/** Nombre de lignes proposées dans le formulaire de vente. */
+	private const NB_LIGNES = 5;
+
+	private Engine $app;
+	private OrderModel $model;
+
+	public function __construct(Engine $app)
+	{
+		$this->app = $app;
+		$this->model = new OrderModel(Flight::db());
+	}
+
+	public function index(): void
+	{
+		$user = exigerDroit('ventes.voir');
+		memoriserListe('ventes');
+
+		$q = Flight::request()->query;
+		$filtres = [
+			'statut' => isset(STATUTS_VENTE[(string)$q->statut]) ? (string)$q->statut : '',
+			'du'     => self::date((string)($q->du ?? '')),
+			'au'     => self::date((string)($q->au ?? '')),
+			'q'      => trim((string)($q->q ?? '')),
+		];
+		$resultat = $this->model->lister((int)($q->page ?? 1), 15, $filtres);
+
+		rendrePage('Ventes', rendreVue('ventes/list', $resultat + ['filtres' => $filtres, 'user' => $user]));
+	}
+
+	public function show(string $id): void
+	{
+		$user = exigerDroit('ventes.voir');
+		$vente = $this->model->trouver((int)$id);
+		if ($vente === null) {
+			pageErreur(404, 'La vente n° ' . (int)$id . ' n\'existe pas.', urlListe('ventes', '/ventes'), 'Retour aux ventes');
+		}
+		rendrePage('Vente #' . (int)$id, rendreVue('ventes/show', [
+			'vente'       => $vente,
+			'transitions' => OrderModel::TRANSITIONS[$vente['statut']] ?? [],
+			'user'        => $user,
+			'urlListe'    => urlListe('ventes', '/ventes'),
+		]));
+	}
+
+	public function createForm(): void
+	{
+		$user = exigerDroit('ventes.creer');
+		$client = (int)(Flight::request()->query->client ?? 0);
+		$this->afficherFormulaire(['customer_id' => $client, 'statut' => 'payee', 'lignes' => []], [], $user);
+	}
+
+	public function store(): void
+	{
+		$user = exigerDroit('ventes.creer');
+		verifierCsrf();
+		if (!jetonEnvoiValide()) {
+			flash('succes', 'Ce formulaire a déjà été envoyé : la vente n\'a pas été enregistrée une deuxième fois.');
+			rediriger(urlListe('ventes', '/ventes'));
+		}
+
+		$data = Flight::request()->data;
+		$saisie = [
+			'customer_id' => (int)($data->customer_id ?? 0),
+			'statut'      => in_array($data->statut, ['en_cours', 'payee'], true) ? (string)$data->statut : 'payee',
+			'lignes'      => [],
+		];
+		$erreurs = [];
+
+		// Lignes : on additionne si le même article est choisi deux fois
+		$produits = (array)($data->produit ?? []);
+		$quantitesSaisies = (array)($data->quantite ?? []);
+		$quantites = [];
+		foreach ($produits as $i => $productId) {
+			$productId = (int)$productId;
+			$brut = trim((string)($quantitesSaisies[$i] ?? ''));
+			if ($productId <= 0) {
+				continue;
+			}
+			$saisie['lignes'][] = ['produit' => $productId, 'quantite' => $brut];
+			if (!preg_match('/^[1-9]\d{0,3}$/', $brut)) {
+				$erreurs['lignes'] = 'Chaque quantité doit être un nombre entier supérieur à 0.';
+				continue;
+			}
+			$quantites[$productId] = ($quantites[$productId] ?? 0) + (int)$brut;
+		}
+		if ($saisie['customer_id'] <= 0) {
+			$erreurs['customer_id'] = 'Choisissez le client.';
+		}
+		if ($quantites === [] && !isset($erreurs['lignes'])) {
+			$erreurs['lignes'] = 'Ajoutez au moins un article.';
+		}
+
+		if ($erreurs === []) {
+			try {
+				consommerJetonEnvoi();
+				$id = $this->model->creer($saisie['customer_id'], (int)$user['id'], $quantites, $saisie['statut']);
+				flash('succes', 'Vente n° ' . $id . ' enregistrée. Le stock a été mis à jour.');
+				rediriger('/ventes/' . $id);
+			} catch (VenteException $e) {
+				$erreurs['lignes'] = $e->getMessage();
+			}
+		}
+
+		$this->app->response()->status(422);
+		$this->afficherFormulaire($saisie, $erreurs, $user);
+	}
+
+	public function updateStatus(string $id): void
+	{
+		exigerDroit('ventes.statut');
+		verifierCsrf();
+		$statut = (string)(Flight::request()->data->statut ?? '');
+		try {
+			$this->model->changerStatut((int)$id, $statut);
+			flash('succes', $statut === 'annulee'
+				? 'Vente n° ' . (int)$id . ' annulée : les articles ont été remis en stock.'
+				: 'Vente n° ' . (int)$id . ' marquée « ' . (STATUTS_VENTE[$statut] ?? $statut) . ' ».');
+		} catch (VenteException $e) {
+			flash('erreur', $e->getMessage());
+		}
+		rediriger('/ventes/' . (int)$id);
+	}
+
+	private function afficherFormulaire(array $saisie, array $erreurs, array $user): void
+	{
+		$db = Flight::db();
+		rendrePage('Nouvelle vente', rendreVue('ventes/form', [
+			'saisie'   => $saisie,
+			'erreurs'  => $erreurs,
+			'nbLignes' => max(self::NB_LIGNES, count($saisie['lignes'])),
+			'clients'  => $db->query(
+				"SELECT id, prenom || ' ' || nom AS libelle, telephone FROM customers WHERE deleted_at IS NULL ORDER BY nom, prenom"
+			)->fetchAll(PDO::FETCH_ASSOC),
+			// Seuls les articles vendables sont proposés (en vente et en stock)
+			'produits' => $db->query(
+				'SELECT p.id, p.nom, p.prix, p.stock, c.nom AS categorie FROM products p
+				 JOIN categories c ON c.id = p.category_id
+				 WHERE p.deleted_at IS NULL AND p.disponible = 1 AND p.stock > 0
+				 ORDER BY c.nom, p.nom'
+			)->fetchAll(PDO::FETCH_ASSOC),
+			'urlListe' => urlListe('ventes', '/ventes'),
+			'user'     => $user,
+		]));
+	}
+
+	/** Date AAAA-MM-JJ valide, sinon chaîne vide (le filtre est ignoré). */
+	private static function date(string $valeur): string
+	{
+		$d = \DateTime::createFromFormat('!Y-m-d', $valeur);
+		return ($d !== false && $d->format('Y-m-d') === $valeur) ? $valeur : '';
+	}
+}

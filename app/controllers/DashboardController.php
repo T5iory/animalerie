@@ -2,22 +2,14 @@
 
 namespace app\controllers;
 
+use app\models\DashboardModel;
 use Flight;
 use flight\Engine;
 
 /**
- * Tableau de bord — partie AFFICHAGE et GRAPHIQUE (B).
- * Les requêtes sont fournies par A dans app\models\DashboardModel (contrat ci-dessous).
- *
- * Contrat attendu de A :
- *   new DashboardModel(PDO $db)
- *   ->donnees(int $jours): array{
- *       ca_jour: float,              // CA du jour, ventes « payée » uniquement
- *       nb_ventes_jour: int,         // ventes du jour hors « annulée »
- *       top_article: ?array{nom: string, quantite: int},  // sur la période
- *       ca_par_jour: list<array{jour: string 'AAAA-MM-JJ', total: float}>,  // période, ventes payées
- *       stock_bas: list<array{id: int, nom: string, stock: int}>,          // stock <= ProductModel::SEUIL_STOCK_BAS
- *   }
+ * Tableau de bord — affichage et graphique (B), requêtes dans DashboardModel (A).
+ * Les chiffres sont recalculés à chaque ouverture : 4 petites requêtes agrégées
+ * (indexées sur orders.created_at), donc sans coût notable pour la taille du magasin.
  */
 class DashboardController
 {
@@ -40,16 +32,10 @@ class DashboardController
 			$jours = 7;
 		}
 
-		$classe = 'app\\models\\DashboardModel';
-		if (!class_exists($classe)) {
-			// État « données indisponibles » : on n'affiche ni page blanche ni erreur technique
-			rendrePage('Tableau de bord', rendreVue('dashboard/index', ['donnees' => null, 'jours' => $jours]));
-			return;
-		}
-
 		try {
-			$donnees = (new $classe(Flight::db()))->donnees($jours);
+			$donnees = (new DashboardModel(Flight::db()))->donnees($jours);
 		} catch (\Throwable $e) {
+			// Pas de détail technique à l'écran : il part dans le journal
 			error_log('Tableau de bord : ' . $e->getMessage());
 			rendrePage('Tableau de bord', rendreVue('dashboard/index', ['donnees' => null, 'jours' => $jours, 'erreur' => true]));
 			return;

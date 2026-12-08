@@ -1,13 +1,17 @@
 <?php
 /** @var array $client @var array $ventes @var array $user @var string $urlListe */
 $peutSupprimer = peut('clients.supprimer', $user);
-$statuts = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulée'];
 ?>
 <div class="barre-actions">
 	<h1><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
 	<div>
-		<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier">Modifier</a>
+		<?php if (peut('ventes.creer', $user)): ?>
+			<a class="bouton" href="/ventes/nouvelle?client=<?= (int)$client['id'] ?>">+ Nouvelle vente</a>
+		<?php endif; ?>
 		<?php if (peut('clients.modifier', $user)): ?>
+			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier">Modifier</a>
+		<?php endif; ?>
+		<?php if (peut('clients.mot_de_passe', $user)): ?>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/mot-de-passe">Mot de passe</a>
 		<?php endif; ?>
 		<?php if ($peutSupprimer): ?>
@@ -41,19 +45,25 @@ $statuts = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulé
 	<div class="carte">
 		<h2>Ventes (<?= count($ventes) ?>)</h2>
 		<?php if (empty($ventes)): ?>
-			<p class="muted">Aucune vente pour ce client.</p>
+			<p class="muted">Ce client n'a encore aucune vente.</p>
 		<?php else: ?>
 			<table class="tableau">
 				<thead>
-					<tr><th>Date</th><th>Statut</th><th class="nombre">Total</th><th>Vendeur</th></tr>
+					<tr><th>N°</th><th>Date</th><th>Statut</th><th>Articles</th><th class="nombre">Total</th><th>Vendeur</th></tr>
 				</thead>
 				<tbody>
 					<?php foreach ($ventes as $v): ?>
 						<tr>
+							<td><a href="/ventes/<?= (int)$v['id'] ?>">#<?= (int)$v['id'] ?></a></td>
 							<td><?= e(dateFr($v['created_at'], true)) ?></td>
-							<td><?= e($statuts[$v['statut']] ?? $v['statut']) ?></td>
+							<td><?= e(STATUTS_VENTE[$v['statut']] ?? $v['statut']) ?></td>
+							<td>
+								<?php foreach ($v['lignes'] as $l): ?>
+									<?= (int)$l['quantite'] ?> × <?= e($l['produit']) ?> <span class="muted petit">(<?= ariary($l['prix_unitaire']) ?>)</span><br>
+								<?php endforeach; ?>
+							</td>
 							<td class="nombre"><?= ariary($v['total']) ?></td>
-							<td><?= e($v['vendeur']) ?></td>
+							<td><?= $v['vendeur'] !== null ? e($v['vendeur']) : '<span class="muted">En ligne</span>' ?></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

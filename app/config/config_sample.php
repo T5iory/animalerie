@@ -17,7 +17,8 @@
  *         Application Environment            *
  **********************************************/
 // Set your timezone (e.g., 'America/New_York', 'UTC')
-date_default_timezone_set('UTC');
+// Même fuseau que SQLite (datetime('now','localtime')) : sinon « aujourd'hui » diffère entre PHP et la base
+date_default_timezone_set('Indian/Antananarivo');
 
 // Error reporting level (E_ALL recommended for development)
 error_reporting(E_ALL);
@@ -41,6 +42,7 @@ if (empty($app) === true) {
 	$app = Flight::app();
 }
 
+$ds = DIRECTORY_SEPARATOR;
 // This autoloads your code in the app directory so you don't have to require_once everything
 // You'll need to namespace your classes with "app\folder\" to include them properly
 $app->path(__DIR__ . $ds . '..' . $ds . '..');
@@ -73,7 +75,7 @@ return [
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'database' . $ds . 'database.sqlite', // Path to SQLite file
 	],
 
 	// Google OAuth Credentials

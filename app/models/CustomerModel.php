@@ -47,6 +47,10 @@ class CustomerModel
 		$stmt->execute($params);
 		$total = (int)$stmt->fetchColumn();
 
+		// Page hors limites (ex. ?page=99) : on affiche la dernière page (A)
+		$pages = max(1, (int)ceil($total / $parPage));
+		$page  = min(max(1, $page), $pages);
+
 		$offset = max(0, ($page - 1) * $parPage);
 		$stmt = $this->db->prepare(
 			"SELECT * FROM customers WHERE $where ORDER BY $tri $ordre, id ASC LIMIT ? OFFSET ?"
@@ -63,7 +67,7 @@ class CustomerModel
 		return [
 			'clients' => $stmt->fetchAll(PDO::FETCH_ASSOC),
 			'total'   => $total,
-			'pages'   => max(1, (int)ceil($total / $parPage)),
+			'pages'   => $pages,
 			'page'    => $page,
 		];
 	}
@@ -77,18 +81,45 @@ class CustomerModel
 	}
 
 	/**
-	 * Ventes du client (une seule requête, pas de N+1).
+	 * Ventes du client avec leurs lignes (A) : UNE seule requête jointe,
+	 * pas de N+1. Les lignes sont ensuite regroupées par vente en PHP.
 	 */
 	public function ventesDuClient(int $customerId): array
 	{
 		$stmt = $this->db->prepare(
-			'SELECT o.*, u.nom AS vendeur
-			 FROM orders o JOIN users u ON u.id = o.user_id
+			'SELECT o.id, o.statut, o.total, o.created_at, u.nom AS vendeur,
+			        p.nom AS produit, l.quantite, l.prix_unitaire
+			 FROM orders o
+			 LEFT JOIN users u ON u.id = o.user_id
+			 LEFT JOIN order_lines l ON l.order_id = o.id
+			 LEFT JOIN products p ON p.id = l.product_id
 			 WHERE o.customer_id = ? AND o.deleted_at IS NULL
-			 ORDER BY o.created_at DESC'
+			 ORDER BY o.created_at DESC, o.id DESC, l.id ASC'
 		);
 		$stmt->execute([$customerId]);
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+		$ventes = [];
+		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+			$id = (int)$row['id'];
+			if (!isset($ventes[$id])) {
+				$ventes[$id] = [
+					'id'         => $id,
+					'statut'     => $row['statut'],
+					'total'      => $row['total'],
+					'created_at' => $row['created_at'],
+					'vendeur'    => $row['vendeur'],
+					'lignes'     => [],
+				];
+			}
+			if ($row['produit'] !== null) {
+				$ventes[$id]['lignes'][] = [
+					'produit'       => $row['produit'],
+					'quantite'      => (int)$row['quantite'],
+					'prix_unitaire' => $row['prix_unitaire'],
+				];
+			}
+		}
+		return array_values($ventes);
 	}
 
 	/**
@@ -123,7 +154,7 @@ class CustomerModel
 
 		// Unicité de l'e-mail (si fourni) parmi les clients non supprimés
 		if ($donnees['email'] !== '' && $erreurs === []) {
-			$stmt = $this->db->prepare('SELECT id FROM customers WHERE email = ? AND deleted_at IS NULL AND id != ?');
+			$stmt = $this->db->prepare('SELECT id FROM customers WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL AND id != ?');
 			$stmt->execute([$donnees['email'], $idExclu ?? 0]);
 			if ($stmt->fetch() !== false) {
 				$erreurs['email'] = 'Cet e-mail est déjà utilisé par un autre client.';
@@ -218,7 +249,7 @@ class CustomerModel
 	 */
 	public function trouverParEmail(string $email): ?array
 	{
-		$stmt = $this->db->prepare('SELECT * FROM customers WHERE email = ? AND deleted_at IS NULL');
+		$stmt = $this->db->prepare('SELECT * FROM customers WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL');
 		$stmt->execute([$email]);
 		$row = $stmt->fetch(PDO::FETCH_ASSOC);
 		return $row === false ? null : $row;
@@ -249,7 +280,7 @@ class CustomerModel
 	public function verifierMotDePasse(string $email, string $password): ?array
 	{
 		$client = $this->trouverParEmail($email);
-		if ($client === null || !isset($client['password_hash'])) {
+		if ($client === null || empty($client['password_hash'])) {
 			return null;
 		}
 		if (password_verify($password, $client['password_hash'])) {
@@ -268,50 +299,5 @@ class CustomerModel
 			'UPDATE customers SET password_hash = ? WHERE id = ? AND deleted_at IS NULL'
 		);
 		return $stmt->execute([$passwordHash, $id]);
-	}
-
-	/**
-	 * Récupère l'historique des commandes d'un client.
-	 */
-	public function historiqueCommandes(int $customerId): array
-	{
-		$stmt = $this->db->prepare(
-			'SELECT o.*, COUNT(ol.id) AS nombre_articles
-			 FROM orders o
-			 LEFT JOIN order_lines ol ON ol.order_id = o.id
-			 WHERE o.customer_id = ? AND o.deleted_at IS NULL
-			 GROUP BY o.id
-			 ORDER BY o.created_at DESC'
-		);
-		$stmt->execute([$customerId]);
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
-	}
-
-	/**
-	 * Récupère les détails d'une commande d'un client.
-	 */
-	public function detailsCommande(int $orderId, int $customerId): ?array
-	{
-		$stmt = $this->db->prepare(
-			'SELECT o.*, ol.quantite, ol.prix_unitaire, p.nom AS produit_nom, p.description AS produit_description
-			 FROM orders o
-			 JOIN order_lines ol ON ol.order_id = o.id
-			 JOIN products p ON p.id = ol.product_id
-			 WHERE o.id = ? AND o.customer_id = ? AND o.deleted_at IS NULL'
-		);
-		$stmt->execute([$orderId, $customerId]);
-		$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-		if (empty($rows)) {
-			return null;
-		}
-		return [
-			'commande' => [
-				'id' => $rows[0]['id'],
-				'created_at' => $rows[0]['created_at'],
-				'statut' => $rows[0]['statut'],
-				'total' => $rows[0]['total'],
-			],
-			'lignes' => $rows,
-		];
 	}
 }

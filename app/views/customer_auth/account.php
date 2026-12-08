@@ -39,7 +39,7 @@
 						<div>
 							<p><strong>Commande #<?= (int)$c['id'] ?></strong></p>
 							<p class="muted petit">Date : <?= dateFr($c['created_at'], true) ?></p>
-							<p class="muted petit">Statut : <?= e($c['statut']) ?></p>
+							<p class="muted petit">Statut : <?= e(STATUTS_VENTE[$c['statut']] ?? $c['statut']) ?></p>
 							<p class="muted petit"><?= (int)$c['nombre_articles'] ?> article(s)</p>
 						</div>
 						<div class="commande-total">

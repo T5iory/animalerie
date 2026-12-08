@@ -1,6 +1,5 @@
 <?php
 /** @var string $titre @var string $contenu @var ?array $user @var array $flashs @var string $nonce */
-$roleLabels = ['vendeur' => 'Vendeur', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
 
 // Menu construit depuis la même matrice de droits que les routes : un lien n'apparaît
 // que si la route correspondante l'autorise (pas de lien mort, pas de lien interdit).
@@ -8,9 +7,11 @@ $menu = [];
 if ($user !== null) {
 	$entrees = [
 		['/clients', 'Clients', 'clients.voir'],
+		['/ventes', 'Ventes', 'ventes.voir'],
 		['/articles', 'Articles', 'articles.voir'],
 		['/categories', 'Catégories', 'categories.gerer'],
 		['/tableau-de-bord', 'Tableau de bord', 'tableau.voir'],
+		['/comptes', 'Comptes', 'comptes.gerer'],
 	];
 	foreach ($entrees as [$url, $libelle, $droit]) {
 		if (peut($droit, $user)) {
@@ -20,7 +21,6 @@ if ($user !== null) {
 	if (peut('clients.restaurer', $user) || peut('articles.gerer', $user)) {
 		$menu[] = ['/corbeille', 'Corbeille'];
 	}
-	// Lien « Comptes » (admin) : à ajouter par A quand la page /comptes existera.
 }
 
 // Client connecté
@@ -67,7 +67,7 @@ $nombreArticlesPanier = nombreArticlesPanier();
 				</nav>
 				<div class="compte">
 					<a href="/profil" class="lien-compte" title="Mon profil">👤 <?= e($user['nom']) ?> <span
-							class="role">(<?= e($roleLabels[$user['role']] ?? $user['role']) ?>)</span></a>
+							class="role">(<?= e(ROLES[$user['role']] ?? $user['role']) ?>)</span></a>
 					<form method="POST" action="/deconnexion" class="formulaire-inline">
 						<?= champCsrf() ?>
 						<button type="submit" class="lien-bouton">Déconnexion</button>
@@ -98,7 +98,7 @@ $nombreArticlesPanier = nombreArticlesPanier();
 	<main class="conteneur" id="contenu">
 		<?php foreach ($flashs as $f): ?>
 			<div class="message message-<?= e($f['type']) ?>" role="<?= $f['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<span aria-hidden="true"><?= $f['type'] === 'erreur' ? '⚠' : '✔' ?></span>
+				<span aria-hidden="true"><?= ['erreur' => '⚠', 'alerte' => '⚠', 'info' => 'ℹ'][$f['type']] ?? '✔' ?></span>
 				<?= e($f['message']) ?>
 			</div>
 		<?php endforeach; ?>

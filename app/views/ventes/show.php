@@ -1,0 +1,55 @@
+<?php
+/** @var array $vente @var array $transitions @var array $user @var string $urlListe */
+$libellesAction = ['payee' => 'Marquer payée', 'annulee' => 'Annuler la vente'];
+?>
+<div class="barre-actions">
+	<h1>Vente #<?= (int)$vente['id'] ?></h1>
+	<a class="lien" href="<?= e($urlListe) ?>">← Retour aux ventes</a>
+</div>
+
+<div class="grille-2">
+	<div class="carte">
+		<h2>Informations</h2>
+		<dl class="details">
+			<dt>Date</dt><dd><?= e(dateFr($vente['created_at'], true)) ?></dd>
+			<dt>Client</dt><dd><a href="/clients/<?= (int)$vente['customer_id'] ?>"><?= e($vente['client']) ?></a> · <?= e($vente['telephone']) ?></dd>
+			<dt>Statut</dt><dd><?= e(STATUTS_VENTE[$vente['statut']] ?? $vente['statut']) ?></dd>
+			<dt>Vendeur</dt><dd><?= $vente['vendeur'] !== null ? e($vente['vendeur']) : 'Commande en ligne' ?></dd>
+			<dt>Total</dt><dd><strong><?= ariary($vente['total']) ?></strong></dd>
+		</dl>
+
+		<?php if ($transitions !== [] && peut('ventes.statut', $user)): ?>
+			<div class="groupe-boutons">
+				<?php foreach ($transitions as $statut): ?>
+					<form method="POST" action="/ventes/<?= (int)$vente['id'] ?>/statut" class="formulaire-inline">
+						<?= champCsrf() ?>
+						<input type="hidden" name="statut" value="<?= e($statut) ?>">
+						<button type="submit" class="bouton <?= $statut === 'annulee' ? 'danger' : 'secondaire' ?>"><?= e($libellesAction[$statut]) ?></button>
+					</form>
+				<?php endforeach; ?>
+			</div>
+			<?php if (in_array('annulee', $transitions, true)): ?>
+				<p class="muted petit">Annuler remet les articles en stock. Une vente annulée ne peut plus être modifiée.</p>
+			<?php endif; ?>
+		<?php endif; ?>
+	</div>
+
+	<div class="carte">
+		<h2>Lignes (<?= count($vente['lignes']) ?>)</h2>
+		<table class="tableau">
+			<thead><tr><th>Article</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire</th><th class="nombre">Sous-total</th></tr></thead>
+			<tbody>
+				<?php foreach ($vente['lignes'] as $l): ?>
+					<tr>
+						<td><?= e($l['produit']) ?></td>
+						<td class="nombre"><?= (int)$l['quantite'] ?></td>
+						<td class="nombre"><?= ariary($l['prix_unitaire']) ?></td>
+						<td class="nombre"><?= ariary($l['quantite'] * $l['prix_unitaire']) ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+			<tfoot><tr><th colspan="3">Total</th><th class="nombre"><?= ariary($vente['total']) ?></th></tr></tfoot>
+		</table>
+		<p class="muted petit">Prix figés au moment de la vente.</p>
+	</div>
+</div>

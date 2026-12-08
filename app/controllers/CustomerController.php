@@ -196,7 +196,7 @@ class CustomerController
 	 */
 	public function passwordForm(string $id): void
 	{
-		$user = exigerDroit('clients.modifier');
+		$user = exigerDroit('clients.mot_de_passe');
 		$client = $this->trouverOu404($id);
 
 		rendrePage('Modifier le mot de passe', rendreVue('customers/password', [
@@ -211,7 +211,7 @@ class CustomerController
 	 */
 	public function updatePassword(string $id): void
 	{
-		$user = exigerDroit('clients.modifier');
+		$user = exigerDroit('clients.mot_de_passe');
 		verifierCsrf();
 		$client = $this->trouverOu404($id);
 
@@ -265,7 +265,7 @@ class CustomerController
 	{
 		$client = $this->model->trouver((int)$id);
 		if ($client === null) {
-			pageErreur(404, 'Ce client n\'existe pas ou a été supprimé.', urlListe('clients', '/clients'), 'Retour à la liste des clients');
+			pageErreur(404, 'Le client n° ' . (int)$id . ' n\'existe pas ou a été supprimé.', urlListe('clients', '/clients'), 'Retour à la liste des clients');
 		}
 		return $client;
 	}
