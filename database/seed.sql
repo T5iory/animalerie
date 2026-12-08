@@ -121,3 +121,26 @@ UPDATE products SET deleted_at = datetime('now','localtime','-1 days') WHERE nom
 -- ---------- Compte client du site (panier / commandes en ligne) ----------
 UPDATE customers SET password_hash = '$2y$10$3PzGxn3D2I345bmJEdbncOAYlKiP3D.3Of0NEZCgEBM7vcc4QNjWq'
 WHERE email = 'mialy.rabe@mail.mg';
+
+-- ---------- Photos des articles (public/images/produits/, crédits sur /credits-photos) ----------
+UPDATE products SET image = 'croquettes-chien.jpg' WHERE nom = 'Croquettes chien 3kg';
+UPDATE products SET image = 'croquettes-chat.jpg' WHERE nom = 'Croquettes chat 1.5kg';
+UPDATE products SET image = 'patee-chien.jpg' WHERE nom = 'Pâtée chien x12';
+UPDATE products SET image = 'patee-chat.jpg' WHERE nom = 'Pâtée chat x12';
+UPDATE products SET image = 'croquettes-chiot.jpg' WHERE nom = 'Croquettes chiot 2kg';
+UPDATE products SET image = 'croquettes-senior.jpg' WHERE nom = 'Croquettes senior 3kg';
+UPDATE products SET image = 'laisse.jpg' WHERE nom = 'Laisse nylon 1m';
+UPDATE products SET image = 'collier-cuir.jpg' WHERE nom = 'Collier cuir';
+UPDATE products SET image = 'gamelle.jpg' WHERE nom = 'Gamelle inox';
+UPDATE products SET image = 'jouet-corde.jpg' WHERE nom = 'Jouet corde';
+UPDATE products SET image = 'lit-chat.jpg' WHERE nom = 'Lit pour chat';
+UPDATE products SET image = 'antiparasitaire-chat.jpg' WHERE nom = 'Antiparasitaire chat';
+UPDATE products SET image = 'brosse.jpg' WHERE nom = 'Brosse démêlante';
+UPDATE products SET image = 'poisson-rouge.jpg' WHERE nom = 'Flocons poisson rouge';
+UPDATE products SET image = 'chaton-tigre.jpg' WHERE nom = 'Chaton tigré';
+UPDATE products SET image = 'chiot-berger.jpg' WHERE nom = 'Chiot berger';
+UPDATE products SET image = 'lapin-nain.jpg' WHERE nom = 'Lapin nain';
+UPDATE products SET image = 'hamster.jpg' WHERE nom = 'Hamster';
+UPDATE products SET image = 'cage-rongeur.jpg' WHERE nom = 'Cage pour rongeur';
+UPDATE products SET image = 'litiere-chat.jpg' WHERE nom = 'Litière chat 10L';
+UPDATE products SET image = 'collier-anti-puces.jpg' WHERE nom = 'Collier anti-puces';
