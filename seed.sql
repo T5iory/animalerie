@@ -1,0 +1,103 @@
+-- ============================================================
+-- Animalerie « Patte & Compagnie » — Données de démonstration
+-- ============================================================
+-- Comptes : mot de passe « motdepasse » pour vendeur/gestionnaire/admin
+--           mot de passe « test1234 »   pour le compte visiteur de test
+-- ============================================================
+
+-- ---------- Utilisateurs ----------
+INSERT INTO users (nom, email, password_hash, role) VALUES
+('Mialy Rabe',   'mialy@patte.fr',   '$2y$10$3PzGxn3D2I345bmJEdbncOAYlKiP3D.3Of0NEZCgEBM7vcc4QNjWq', 'vendeur'),
+('Hery Andry',   'hery@patte.fr',    '$2y$10$3PzGxn3D2I345bmJEdbncOAYlKiP3D.3Of0NEZCgEBM7vcc4QNjWq', 'gestionnaire'),
+('Nirina Admin', 'admin@patte.fr',   '$2y$10$3PzGxn3D2I345bmJEdbncOAYlKiP3D.3Of0NEZCgEBM7vcc4QNjWq', 'admin'),
+('Visiteur Test','visiteur@patte.fr','$2y$10$sX.2CH1QfYxcEUg5Ka/yCuH67wh48ZXhUkiMftDt2NN6XuP.xFM5y', 'vendeur');
+
+-- ---------- Catégories ----------
+INSERT INTO categories (nom) VALUES
+('Nourriture'),
+('Accessoires'),
+('Soins'),
+('Animaux');
+
+-- ---------- Articles (~20, certains à stock bas) ----------
+INSERT INTO products (nom, description, prix, stock, disponible, category_id) VALUES
+('Croquettes chien 3kg',   'Croquettes pour chien adulte',        25000, 12, 1, 1),
+('Croquettes chat 1.5kg',  'Croquettes pour chat',                18000, 8,  1, 1),
+('Pâtée chien x12',        'Lot de 12 boîtes de pâtée',           15000, 20, 1, 1),
+('Pâtée chat x12',         'Lot de 12 boîtes de pâtée chat',      14000, 15, 1, 1),
+('Croquettes chiot 2kg',   'Pour chiots en croissance',           22000, 5,  1, 1),
+('Croquettes senior 3kg',  'Faible en calories',                  27000, 3,  1, 1),
+('Laisse nylon 1m',        'Laisse solide pour promenade',        8000,  25, 1, 2),
+('Collier cuir',           'Collier réglable cuir',               12000, 18, 1, 2),
+('Gamelle inox',           'Gamelle double inox',                 10000, 14, 1, 2),
+('Jouet corde',            'Jouet à corde pour chien',            5000,  30, 1, 2),
+('Lit pour chat',          'Coussin moelleux',                    15000, 6,  1, 2),
+('Shampooing chien',       'Shampooing hypoallergénique',         9000,  10, 1, 3),
+('Antiparasitaire chat',   'Traitement antiparasitaire',           11000, 7,  1, 3),
+('Brosse démêlante',       'Pour poils longs',                    6000,  16, 1, 3),
+('Croquettes poisson',     'Pour poisson rouge',                  7000,  4,  1, 3),
+('Chaton tigré',           'Chaton tigré, 2 mois',                150000,1,  1, 4),
+('Chiot berger',           'Chiot berger, 3 mois',                200000,1,  1, 4),
+('Lapin nain',             'Lapin nain, 4 mois',                  80000, 2,  1, 4),
+('Hamster',                'Hamster, 2 mois',                     30000, 3,  1, 4),
+('Cage pour rongeur',      'Cage avec accessoires',               45000, 5,  1, 4);
+
+-- ---------- Clients (~10) ----------
+INSERT INTO customers (nom, prenom, telephone, email, adresse) VALUES
+('Rabe','Mialy','034 12 345 67','mialy.rabe@mail.mg','Antananarivo, Analakely'),
+('Andry','Hery','034 23 456 78','hery.andry@mail.mg','Antananarivo, Behoririka'),
+('Rakoto','Nirina','034 34 567 89','nirina.rakoto@mail.mg','Antananarivo, Itaosy'),
+('Rasoanaivo','Fara','034 45 678 90','fara.raso@mail.mg','Antananarivo, Ambodivato'),
+('Ratsimbazafy','Lala','034 56 789 01','lala.rats@mail.mg','Antananarivo, Soarano'),
+('Ravelomanantsoa','Tiana','034 67 890 12','tiana.rav@mail.mg','Antananarivo, Isoraka'),
+('Razafindrakoto','Mamy','034 78 901 23','mamy.raza@mail.mg','Antananarivo, Ankadifotsy'),
+('Ramiandrisoa','Sahondra','034 89 012 34','sahondra.ram@mail.mg','Antananarivo, 67H'),
+('Randriamihaja','Voahangy','034 90 123 45','voahangy.ran@mail.mg','Antananarivo, Ambohimanarina'),
+('Rasolofo','Nomena','034 01 234 56','nomena.raso@mail.mg','Antananarivo, Ivato');
+
+-- ---------- Ventes (~20 sur les 7 derniers jours) ----------
+-- On utilise des dates relatives à aujourd'hui pour que le graphique reste pertinent.
+INSERT INTO orders (customer_id, user_id, statut, total, created_at) VALUES
+(1, 1, 'payee',    46000, datetime('now','localtime','-6 days')),
+(2, 1, 'payee',    58000, datetime('now','localtime','-6 days')),
+(3, 1, 'en_cours', 25000, datetime('now','localtime','-5 days')),
+(4, 1, 'payee',    36000, datetime('now','localtime','-5 days')),
+(5, 1, 'payee',    47000, datetime('now','localtime','-4 days')),
+(6, 1, 'payee',    350000, datetime('now','localtime','-4 days')),
+(7, 1, 'en_cours', 23000, datetime('now','localtime','-3 days')),
+(8, 1, 'payee',    52000, datetime('now','localtime','-3 days')),
+(9, 1, 'payee',    54000, datetime('now','localtime','-2 days')),
+(10,1, 'payee',    43000, datetime('now','localtime','-2 days')),
+(1, 1, 'payee',    57000, datetime('now','localtime','-1 days')),
+(2, 1, 'payee',    57000, datetime('now','localtime','-1 days')),
+(3, 1, 'en_cours', 175000, datetime('now','localtime','-1 days')),
+(4, 1, 'payee',    310000, datetime('now','localtime','0 days')),
+(5, 1, 'payee',    72000, datetime('now','localtime','0 days')),
+(6, 1, 'payee',    47000, datetime('now','localtime','0 days')),
+(7, 1, 'en_cours', 62000, datetime('now','localtime','0 days')),
+(8, 1, 'payee',    192000, datetime('now','localtime','0 days')),
+(9, 1, 'payee',    45000, datetime('now','localtime','0 days')),
+(10,1, 'annulee',  37000, datetime('now','localtime','0 days'));
+
+-- ---------- Lignes de vente ----------
+INSERT INTO order_lines (order_id, product_id, quantite, prix_unitaire) VALUES
+(1, 1, 1, 25000), (1, 7, 1, 8000), (1, 10, 2, 5000),
+(2, 5, 1, 22000), (2, 8, 1, 12000), (2, 11, 1, 15000), (2, 12, 1, 9000),
+(3, 2, 1, 18000), (3, 14, 1, 7000),
+(4, 3, 2, 15000), (4, 13, 1, 6000),
+(5, 6, 1, 27000), (5, 9, 1, 10000), (5, 15, 1, 10000),
+(6, 16, 1, 150000), (6, 17, 1, 200000),
+(7, 4, 1, 14000), (7, 18, 1, 80000),
+(8, 19, 1, 30000), (8, 20, 1, 45000), (8, 10, 1, 5000),
+(9, 1, 1, 25000), (9, 2, 1, 18000), (9, 13, 1, 11000),
+(10, 5, 1, 22000), (10, 7, 2, 8000), (10, 9, 1, 10000),
+(11, 3, 1, 15000), (11, 12, 1, 9000), (11, 14, 1, 6000), (11, 15, 1, 10000),
+(12, 6, 1, 27000), (12, 8, 1, 12000), (12, 11, 1, 15000),
+(13, 4, 1, 14000), (13, 10, 1, 5000), (13, 16, 1, 150000),
+(14, 17, 1, 200000), (14, 18, 1, 80000), (14, 19, 1, 30000),
+(15, 1, 2, 25000), (15, 5, 1, 22000), (15, 9, 1, 10000),
+(16, 2, 1, 18000), (16, 3, 1, 15000), (16, 13, 1, 11000),
+(17, 20, 1, 45000), (17, 7, 1, 8000), (17, 12, 1, 9000),
+(18, 6, 1, 27000), (18, 8, 1, 12000), (18, 15, 1, 10000), (18, 16, 1, 150000),
+(19, 1, 1, 25000), (19, 4, 1, 14000), (19, 10, 2, 5000),
+(20, 5, 1, 22000), (20, 11, 1, 15000);

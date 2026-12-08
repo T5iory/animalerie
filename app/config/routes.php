@@ -32,9 +32,20 @@ $router->group('', function (Router $router) use ($app) {
 		$controller->insertdonnees();
 	});
 
+	$router->get('/produit', function () use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getAllproduct();
+	});
+
+	$router->get('/categorie/@id:[0-9]+', function ($id) use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getProductByCategory($id);
+	});
+
 
 	$router->get('/', function () use ($app) {
-		$app->render('accueil', ['message' => 'Bienvenue sur la page d’accueil']);
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getAllcategories();
 	});
 
 	$router->get('/trajetrentable', function () use ($app) {
@@ -62,6 +73,16 @@ $router->group('', function (Router $router) use ($app) {
 		$controller->BeneficeJournaliere();
 	});
 
+	$router->get('/clients', function () use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getClients();
+	});
+
+	$router->get('/client/@id:[0-9]+', function ($id) use ($app) {
+		$controller = new \app\controllers\Animaleriecontroller($app);
+		$controller->getClientDetail($id);
+	});
+
 
 	/* $router->get('/', function() use ($app) {
 		$app->render('accueil', [ 'products' => ApiProjectDbController::getProducts() ]);
@@ -76,5 +97,30 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
 		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
 	}); */
+
+	$router->get('/inscription', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->formulaire();
+	});
+
+	$router->post('/inscription', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->inscrire();
+	});
+
+	$router->get('/connexion', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->formulaireConnexion();
+	});
+
+	$router->post('/connexion', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->connecter();
+	});
+
+	$router->get('/deconnexion', function () use ($app) {
+		$controller = new \app\controllers\Authcontroller($app);
+		$controller->deconnecter();
+	});
 
 }, [SecurityHeadersMiddleware::class]);
