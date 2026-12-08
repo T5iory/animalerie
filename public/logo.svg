@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Patte &amp; Compagnie">
+  <!-- Logo simple : une patte verte (couleur principale) avec un coussinet ambre (accent) -->
+  <circle cx="32" cy="32" r="32" fill="#ffffff"/>
+  <ellipse cx="32" cy="41" rx="13" ry="11" fill="#2E7D5B"/>
+  <ellipse cx="17" cy="27" rx="5.5" ry="7" fill="#2E7D5B" transform="rotate(-20 17 27)"/>
+  <ellipse cx="26" cy="18" rx="5.5" ry="7.5" fill="#2E7D5B" transform="rotate(-6 26 18)"/>
+  <ellipse cx="38" cy="18" rx="5.5" ry="7.5" fill="#2E7D5B" transform="rotate(6 38 18)"/>
+  <ellipse cx="47" cy="27" rx="5.5" ry="7" fill="#2E7D5B" transform="rotate(20 47 27)"/>
+  <circle cx="32" cy="42" r="4" fill="#F2A900" stroke="#1B4D3A" stroke-width="1.5"/>
+</svg>
