@@ -1,80 +1,96 @@
 <?php
 
-use app\controllers\Cooperativecontroller;
+use app\controllers\AuthController;
+use app\controllers\CatalogueController;
+use app\controllers\CategoryController;
+use app\controllers\CustomerController;
+use app\controllers\DashboardController;
+use app\controllers\ProductController;
+use app\controllers\ProfileController;
+use app\controllers\TrashController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
-/** 
- * @var Router $router 
+/**
+ * @var Router $router
  * @var Engine $app
  */
+
+require_once __DIR__ . $ds . '..' . $ds . 'utils' . $ds . 'helpers.php';
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
 
-	$router->get('/insert', function () use ($app) {
+	// ---------- Authentification ----------
+	$router->get('/connexion', [new AuthController($app), 'formulaireConnexion']);
+	$router->post('/connexion', [new AuthController($app), 'connecter']);
+	$router->post('/deconnexion', [new AuthController($app), 'deconnecter']);
 
-		$model = new \app\models\Cooperativemodels(Flight::db());
+	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
+	$router->get('/', [new CatalogueController($app), 'index']);
 
-		$vehicules = $model->selectvehicule();
-		$chauffeurs = $model->selectchauffeur();
+	// ---------- Clients (vendeur, gestionnaire, admin) ----------
+	$router->get('/clients', [new CustomerController($app), 'index']);
+	$router->get('/clients/nouveau', [new CustomerController($app), 'createForm']);
+	$router->post('/clients', [new CustomerController($app), 'store']);
+	$router->get('/clients/@id:[0-9]+', [new CustomerController($app), 'show']);
+	$router->get('/clients/@id:[0-9]+/modifier', [new CustomerController($app), 'editForm']);
+	$router->post('/clients/@id:[0-9]+', [new CustomerController($app), 'update']);
+	// Suppression : gestionnaire et admin uniquement (vérifié côté serveur dans le contrôleur)
+	$router->get('/clients/@id:[0-9]+/supprimer', [new CustomerController($app), 'confirmDelete']);
+	$router->post('/clients/@id:[0-9]+/supprimer', [new CustomerController($app), 'destroy']);
+	$router->post('/clients/@id:[0-9]+/restaurer', [new CustomerController($app), 'restore']);
 
-		$app->render('insertion', [
-			'vehicules' => $vehicules,
-			'chauffeurs' => $chauffeurs
-		]);
+	// ================================================================
+	// Routes ajoutées par B. Chaque méthode appelée commence par
+	// exigerDroit('…') : le droit est vérifié côté serveur sur CHAQUE
+	// route, GET comme POST (voir la matrice DROITS dans app/utils/helpers.php).
+	// ================================================================
+
+	// ---------- Étape 3 : route de test avec paramètre ----------
+	$router->get('/bonjour/@nom', function (string $nom) {
+		// Le paramètre vient de l'URL : il est échappé avant affichage (pas de XSS)
+		rendrePage('Bonjour', '<div class="carte"><h1>Bonjour ' . e($nom) . ' !</h1><p>Route de test <code>/bonjour/@nom</code>.</p></div>');
 	});
 
+	// ---------- Articles (voir : vendeur + gestionnaire ; gérer : gestionnaire) ----------
+	$router->get('/articles', [new ProductController($app), 'index']);
+	$router->get('/articles/nouveau', [new ProductController($app), 'createForm']);
+	$router->post('/articles', [new ProductController($app), 'store']);
+	$router->get('/articles/@id:[0-9]+', [new ProductController($app), 'show']);
+	$router->get('/articles/@id:[0-9]+/modifier', [new ProductController($app), 'editForm']);
+	$router->post('/articles/@id:[0-9]+', [new ProductController($app), 'update']);
+	$router->get('/articles/@id:[0-9]+/supprimer', [new ProductController($app), 'confirmDelete']);
+	$router->post('/articles/@id:[0-9]+/supprimer', [new ProductController($app), 'destroy']);
+	$router->post('/articles/@id:[0-9]+/restaurer', [new ProductController($app), 'restore']);
 
-	$router->post('/insertionbase', function () use ($app) {
-		$controller = new \app\controllers\Cooperativecontroller($app);
-		$controller->insertdonnees();
-	});
+	// ---------- Catégories (gestionnaire) ----------
+	$router->get('/categories', [new CategoryController($app), 'index']);
+	$router->get('/categories/nouvelle', [new CategoryController($app), 'createForm']);
+	$router->post('/categories', [new CategoryController($app), 'store']);
+	$router->get('/categories/@id:[0-9]+/modifier', [new CategoryController($app), 'editForm']);
+	$router->post('/categories/@id:[0-9]+', [new CategoryController($app), 'update']);
+	$router->get('/categories/@id:[0-9]+/supprimer', [new CategoryController($app), 'confirmDelete']);
+	$router->post('/categories/@id:[0-9]+/supprimer', [new CategoryController($app), 'destroy']);
 
+	// ---------- Tableau de bord (gestionnaire) : affichage B, requêtes A ----------
+	$router->get('/tableau-de-bord', [new DashboardController($app), 'index']);
 
-	$router->get('/', function () use ($app) {
-		$app->render('accueil', ['message' => 'Bienvenue sur la page d’accueil']);
-	});
+	// ---------- Profil (tout utilisateur connecté) ----------
+	$router->get('/profil', [new ProfileController($app), 'show']);
+	$router->post('/profil', [new ProfileController($app), 'updateInfos']);
+	$router->post('/profil/mot-de-passe', [new ProfileController($app), 'updatePassword']);
 
-	$router->get('/trajetrentable', function () use ($app) {
-		$app->render('Trajet', ['trajetR' => Cooperativecontroller::TrajetRentableParJour()]);
-	});
-
-	$router->get('/VoitureDispo', function () use ($app) {
-		$controller = new app\controllers\Cooperativecontroller($app);
-		$controller->VoitureDisp();
-	});
-
-
-	$router->get('/ListevoitureParJ', function () use ($app) {
-		$controller = new app\controllers\Cooperativecontroller($app);
-		$controller->getListV();
-	});
-
-	$router->get('/BeneficeVoiture', function () use ($app) {
-		$controller = new app\controllers\Cooperativecontroller($app);
-		$controller->Benefice();
-	});
-
-	$router->get('/BeneficeJour', function () use ($app) {
-		$controller = new app\controllers\Cooperativecontroller($app);
-		$controller->BeneficeJournaliere();
-	});
-
-
-	/* $router->get('/', function() use ($app) {
-		$app->render('accueil', [ 'products' => ApiProjectDbController::getProducts() ]);
-	});
-
-	$router->get('/produit/@id:[0-9]', function($id) use ($app) {
-		$app->render('produit', [ 'product' => ApiProjectDbController::getProduct($id) ]);
-	});
- */
-	/* $router->group('/api', function() use ($router) {
-		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
-		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
-		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
-	}); */
+	// ---------- Corbeille (gestionnaire, admin pour les clients) ----------
+	$router->get('/corbeille', [new TrashController($app), 'index']);
 
 }, [SecurityHeadersMiddleware::class]);
+
+// Page 404 pour toute adresse inexistante
+$notFound = function () {
+	Flight::response()->status(404);
+	rendrePage('Page introuvable', '<div class="carte"><h1>404</h1><p>Cette page n\'existe pas.</p><p><a href="/">← Retour à l\'accueil</a></p></div>');
+};
+$router->get('*', $notFound);
+$router->post('*', $notFound);
