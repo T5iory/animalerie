@@ -282,7 +282,7 @@ input:hover, select:hover, textarea:hover { border-color: var(--primaire); }
 .tableau .nombre, .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .tri { color: var(--texte); text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; }
 .tri:hover { text-decoration: underline; }
-.tri-actif { color: var(--primaire); font-weight: 700; }
+.tri-actif { color: var(--primaire-fonce); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } /* 8,43:1 sur l'en-tête (4,35:1 avec --primaire : insuffisant) ; souligné = repère sans couleur */
 .actions { white-space: nowrap; }
 .actions a { display: inline-flex; align-items: center; min-height: var(--cible); padding: 0 var(--e2); }
 .actions a.danger { color: var(--danger); }
@@ -1101,3 +1101,15 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
 .pagination .page { min-width: var(--cible); justify-content: center; }
 .page-inactive { opacity: 0.4; cursor: default; }
 .page-ellipse { padding: 0 var(--e1); color: var(--muted); }
+
+/* ---------- Corbeille : lien de suppression définitive ---------- */
+.lien-danger { color: var(--danger); margin-left: var(--e3); }
+.lien-danger:hover { color: var(--danger); text-decoration: underline; }
+.fil-ariane a { color: var(--primaire); }
+/* Une cellule de grille ne rétrécit pas sous la largeur de son contenu par défaut
+   (min-width: auto) : un tableau large poussait toute la page hors de l'écran du téléphone. */
+.grille-2 > * { min-width: 0; }
+/* La règle générique .actions (bloc de boutons centré, en flex) ne doit pas s'appliquer
+   à une cellule de tableau : sinon les liens s'empilent et descendent sous la ligne. */
+.tableau td.actions { display: table-cell; margin: 0; white-space: nowrap; }
+.tableau td.actions form { display: inline; }

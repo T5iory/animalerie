@@ -38,6 +38,7 @@ class CategoryController
 		exigerDroit('categories.gerer');
 		verifierCsrf();
 		if (!jetonEnvoiValide()) {
+			flash('succes', 'Ce formulaire a déjà été envoyé : la catégorie n\'a pas été créée une deuxième fois.');
 			rediriger('/categories');
 		}
 		[$donnees, $erreurs] = $this->model->valider(Flight::request()->data->getData());
@@ -65,6 +66,7 @@ class CategoryController
 		verifierCsrf();
 		$categorie = $this->trouverOu404($id);
 		if (!jetonEnvoiValide()) {
+			flash('succes', 'Ce formulaire a déjà été envoyé : modification déjà prise en compte.');
 			rediriger('/categories');
 		}
 		[$donnees, $erreurs] = $this->model->valider(Flight::request()->data->getData(), (int)$id);

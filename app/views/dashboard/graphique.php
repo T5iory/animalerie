@@ -78,7 +78,7 @@ $total = array_sum(array_column($points, 'total'));
 	<figcaption class="muted petit">Montants en ariary (k = milliers). Barre la plus foncée = aujourd'hui (journée en cours).</figcaption>
 	<details class="donnees-graphique">
 		<summary>Voir les données sous forme de tableau</summary>
-		<table class="tableau">
+		<div class="tableau-conteneur"><table class="tableau">
 			<thead><tr><th>Jour</th><th class="nombre">Chiffre d'affaires</th></tr></thead>
 			<tbody>
 				<?php foreach ($points as $p): ?>
@@ -86,6 +86,6 @@ $total = array_sum(array_column($points, 'total'));
 				<?php endforeach; ?>
 				<tr><th>Total</th><th class="nombre"><?= ariary($total) ?></th></tr>
 			</tbody>
-		</table>
+		</table></div>
 	</details>
 </figure>

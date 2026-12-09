@@ -1,6 +1,7 @@
 <?php
 /** @var array $article @var int $nbVentes */
 ?>
+<?= filAriane(['Articles' => '/articles', $article['nom'] => '/articles/' . (int)$article['id'], 'Supprimer' => null]) ?>
 <div class="carte carte-alerte">
 	<h1>Confirmer la suppression</h1>
 	<p>Voulez-vous vraiment supprimer l'article <strong><?= e($article['nom']) ?></strong> (<?= e($article['categorie']) ?>, stock : <?= (int)$article['stock'] ?>) ?</p>

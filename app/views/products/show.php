@@ -5,7 +5,7 @@ use app\models\ProductModel;
 $statuts = STATUTS_VENTE;
 $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 ?>
-<nav class="fil-ariane" aria-label="Fil d'Ariane"><a href="<?= e($urlListe) ?>">Articles</a> › <?= e($article['nom']) ?></nav>
+<?= filAriane(['Articles' => $urlListe, $article['nom'] => null]) ?>
 
 <div class="barre-actions">
 	<h1><?= e($article['nom']) ?></h1>
@@ -41,7 +41,7 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 		<?php if (empty($ventes['ventes'])): ?>
 			<p class="muted">Cet article n'a pas encore été vendu.</p>
 		<?php else: ?>
-			<table class="tableau">
+			<div class="tableau-conteneur"><table class="tableau">
 				<thead><tr><th>Date</th><th>Client</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire</th><th>Statut</th></tr></thead>
 				<tbody>
 					<?php foreach ($ventes['ventes'] as $v): ?>
@@ -54,7 +54,7 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
-			</table>
+			</table></div>
 			<?= pagination($ventes, 'page', 'vente(s)') ?>
 			<p class="muted petit">Le prix unitaire est celui figé au moment de la vente.</p>
 		<?php endif; ?>

@@ -3,10 +3,11 @@
 $val = fn(string $champ) => e($article[$champ] ?? '');
 $aria = fn(string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
 $erreur = fn(string $champ) => !empty($erreurs[$champ])
-	? '<p class="erreur-champ" id="err-' . $champ . '">⚠ ' . e($erreurs[$champ]) . '</p>'
+	? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>'
 	: '';
 $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 ?>
+<?= filAriane($estCreation ? ['Articles' => $urlListe, 'Nouvel article' => null] : ['Articles' => $urlListe, (string)$article['nom'] => '/articles/' . (int)$article['id'], 'Modifier' => null]) ?>
 <div class="carte carte-formulaire">
 	<h1><?= $estCreation ? 'Nouvel article' : 'Modifier l\'article' ?></h1>
 	<?php if ($erreurs !== []): ?>
