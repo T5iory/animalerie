@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | T5ioryy |
+| ETU 1 (numéro étudiant du membre 1) | 3957 |
+| Membre 2 (user git) | sandajune |
+| ETU 2 (numéro étudiant du membre 2) | 4364 |
+| Contexte choisi (gargote, papeterie, autre) | animalerie |
+| Nom du projet | Patte & Compagnie |
+| Adresse du dépôt Git | https://github.com/T5iory/animalerie |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 1 | Produits et catégories | Terminé | 8/12/26 |
+| 2 | Commandes et lignes de commande | Terminé | 8/12/26 |
+| 3 | Tri, recherche et filtres | Terminé | 8/12/23 |
+| 4 | Formulaires complets | Terminé | 8/12/23 |
+| 5 | Suppression logique et suppression définitive | Terminé | 8/12/23 |
+| 6 | Tableau de bord | Terminé | 8/12/23 |
+| 7 | Profil et paramètres | Terminé | 8/12/23 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 8/12/23 |
+| 9 | Design finalisé | En cours | … |
+| 10 | Jalon final et démonstration | En cours | … |
 
 ---
 
@@ -53,11 +53,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 7/12/23 | 3957 |
+| Liste des produits avec leur catégorie | [x] | 7/12/23 | 3957 |
+| Détail d'un produit | [x] | 7/12/23 | 4364 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 7/12/23 | 4364 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 7/12/23 | 4364 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
