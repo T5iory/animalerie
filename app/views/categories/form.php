@@ -11,7 +11,7 @@ $estCreation = $categorie === null;
 		<div class="champ">
 			<label for="nom">Nom *</label>
 			<input type="text" id="nom" name="nom" value="<?= e($nom) ?>" required maxlength="60" <?= !empty($erreurs['nom']) ? 'aria-invalid="true" aria-describedby="err-nom"' : '' ?>>
-			<?php if (!empty($erreurs['nom'])): ?><p class="erreur-champ" id="err-nom">⚠ <?= e($erreurs['nom']) ?></p><?php endif; ?>
+			<?php if (!empty($erreurs['nom'])): ?><p class="erreur-champ" id="err-nom"><?= e($erreurs['nom']) ?></p><?php endif; ?>
 		</div>
 		<div class="actions-formulaire">
 			<button type="submit" class="bouton" data-chargement="Enregistrement…"><?= $estCreation ? 'Créer' : 'Enregistrer' ?></button>

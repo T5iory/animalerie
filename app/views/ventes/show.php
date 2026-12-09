@@ -37,7 +37,7 @@ $libellesAction = ['payee' => 'Marquer payée', 'annulee' => 'Annuler la vente']
 
 	<div class="carte">
 		<h2>Lignes (<?= count($vente['lignes']) ?>)</h2>
-		<table class="tableau">
+		<div class="tableau-conteneur"><table class="tableau">
 			<thead><tr><th>Article</th><th class="nombre">Qté</th><th class="nombre">Prix unitaire</th><th class="nombre">Sous-total</th></tr></thead>
 			<tbody>
 				<?php foreach ($vente['lignes'] as $l): ?>
@@ -50,7 +50,7 @@ $libellesAction = ['payee' => 'Marquer payée', 'annulee' => 'Annuler la vente']
 				<?php endforeach; ?>
 			</tbody>
 			<tfoot><tr><th colspan="3">Total</th><th class="nombre"><?= ariary($vente['total']) ?></th></tr></tfoot>
-		</table>
+		</table></div>
 		<p class="muted petit">Prix figés au moment de la vente.</p>
 	</div>
 </div>

@@ -3,7 +3,7 @@
 $val = fn(string $champ) => e($article[$champ] ?? '');
 $aria = fn(string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
 $erreur = fn(string $champ) => !empty($erreurs[$champ])
-	? '<p class="erreur-champ" id="err-' . $champ . '">⚠ ' . e($erreurs[$champ]) . '</p>'
+	? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>'
 	: '';
 $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 ?>

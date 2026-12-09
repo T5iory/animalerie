@@ -6,7 +6,7 @@ $titre = $estCreation ? 'Nouveau client' : 'Modifier le client';
 // Attributs d'accessibilité d'un champ en erreur (l'erreur est lue par les lecteurs d'écran)
 $aria = fn(string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
 $erreur = fn(string $champ) => !empty($erreurs[$champ])
-	? '<p class="erreur-champ" id="err-' . $champ . '">⚠ ' . e($erreurs[$champ]) . '</p>'
+	? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>'
 	: '';
 ?>
 <?= filAriane($estCreation ? ['Clients' => $urlListe, 'Nouveau client' => null] : ['Clients' => $urlListe, $client['prenom'] . ' ' . $client['nom'] => '/clients/' . (int)$client['id'], 'Modifier' => null]) ?>

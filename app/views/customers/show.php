@@ -48,7 +48,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 		<?php if (empty($ventes['ventes'])): ?>
 			<p class="muted">Ce client n'a encore aucune vente.</p>
 		<?php else: ?>
-			<table class="tableau">
+			<div class="tableau-conteneur"><table class="tableau">
 				<thead>
 					<tr><th>N°</th><th>Date</th><th>Statut</th><th>Articles</th><th class="nombre">Total</th><th>Vendeur</th></tr>
 				</thead>
@@ -68,7 +68,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
-			</table>
+			</table></div>
 			<?= pagination($ventes, 'page', 'vente(s)') ?>
 		<?php endif; ?>
 	</div>
