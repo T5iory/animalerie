@@ -64,6 +64,10 @@ $app->set('csp_nonce', $nonce);
  *           User Configuration               *
  **********************************************/
 return [
+	// true : barre Tracy et détail des erreurs (développement uniquement).
+	// false : aucune trace technique à l'écran, erreurs journalisées dans app/log/ (démonstration, production).
+	'debug' => false,
+
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/
