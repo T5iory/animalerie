@@ -55,8 +55,11 @@ class AuthController
 		} elseif ($this->users->emailExiste($email)) {
 			$erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
 		}
-		if (strlen($password) < 8) {
+		if (mb_strlen($password) < 8) {
 			$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+		} elseif (strlen($password) > 72) {
+			// bcrypt ignore tout ce qui dépasse 72 octets : on refuse plutôt que de tronquer en silence
+			$erreurs['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
 		}
 		if ($password !== $confirmation) {
 			$erreurs['confirmation'] = 'Les mots de passe ne correspondent pas.';

@@ -12,7 +12,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 		<?php if (peut('clients.modifier', $user)): ?>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier">Modifier</a>
 		<?php endif; ?>
-		<?php if (peut('clients.mot_de_passe', $user)): ?>
+		<?php if (peut('clients.mot_de_passe', $user) && trim((string)$client['email']) !== ''): ?>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/mot-de-passe">Mot de passe</a>
 		<?php endif; ?>
 		<?php if ($peutSupprimer): ?>

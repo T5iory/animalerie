@@ -152,11 +152,18 @@ class CustomerModel
 		if ($donnees['prenom'] === '' || mb_strlen($donnees['prenom']) > 100) {
 			$erreurs['prenom'] = 'Le prénom est obligatoire (100 caractères max).';
 		}
-		if ($donnees['telephone'] === '' || !preg_match('/^[0-9+\s().-]{8,20}$/', $donnees['telephone'])) {
-			$erreurs['telephone'] = 'Numéro de téléphone invalide (8 à 20 chiffres).';
+		// Caractères autorisés : chiffres, espaces, + ( ) . - ; et il faut 8 à 15 CHIFFRES réels
+		// (sinon « -------- » passait la règle de longueur sans contenir un seul chiffre).
+		$nbChiffres = preg_match_all('/\d/', $donnees['telephone']);
+		if ($donnees['telephone'] === '') {
+			$erreurs['telephone'] = 'Le téléphone est obligatoire (ex. 034 12 345 67).';
+		} elseif (!preg_match('/^[0-9+\s().-]{8,20}$/', $donnees['telephone']) || $nbChiffres < 8 || $nbChiffres > 15) {
+			$erreurs['telephone'] = 'Numéro de téléphone invalide : 8 à 15 chiffres, espaces et + ( ) . - acceptés (ex. 034 12 345 67).';
 		}
-		if ($donnees['email'] !== '' && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
-			$erreurs['email'] = 'Adresse e-mail invalide.';
+		if (mb_strlen($donnees['email']) > 255) {
+			$erreurs['email'] = 'Adresse e-mail trop longue (255 caractères max).';
+		} elseif ($donnees['email'] !== '' && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
+			$erreurs['email'] = 'Adresse e-mail invalide (exemple : prenom.nom@mail.mg).';
 		}
 		if (mb_strlen($donnees['adresse']) > 255) {
 			$erreurs['adresse'] = 'Adresse trop longue (255 caractères max).';
@@ -313,4 +320,5 @@ class CustomerModel
 		);
 		return $stmt->execute([$passwordHash, $id]);
 	}
+
 }

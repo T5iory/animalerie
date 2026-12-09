@@ -35,13 +35,13 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 
 		<div class="champ">
 			<label for="telephone">Téléphone *</label>
-			<input type="tel" id="telephone" name="telephone" value="<?= $val('telephone') ?>" required placeholder="034 12 345 67" autocomplete="tel" <?= $aria('telephone') ?>>
+			<input type="tel" id="telephone" name="telephone" value="<?= $val('telephone') ?>" required maxlength="20" placeholder="034 12 345 67" autocomplete="tel" <?= $aria('telephone') ?>>
 			<?= $erreur('telephone') ?>
 		</div>
 
 		<div class="champ">
 			<label for="email">E-mail</label>
-			<input type="email" id="email" name="email" value="<?= $val('email') ?>" autocomplete="email" <?= $aria('email') ?>>
+			<input type="email" id="email" name="email" value="<?= $val('email') ?>" maxlength="255" autocomplete="email" <?= $aria('email') ?>>
 			<?= $erreur('email') ?>
 		</div>
 
@@ -57,14 +57,14 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 			</div>
 
 			<div class="champ">
-				<label for="password">Mot de passe (optionnel, min. 8 caractères)</label>
-				<input type="password" id="password" name="password" minlength="8" autocomplete="new-password" <?= $aria('password') ?>>
+				<label for="password">Mot de passe (optionnel, 8 à 72 caractères, e-mail obligatoire)</label>
+				<input type="password" id="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" <?= $aria('password') ?>>
 				<?= $erreur('password') ?>
 			</div>
 
 			<div class="champ">
 				<label for="password_confirm">Confirmer le mot de passe</label>
-				<input type="password" id="password_confirm" name="password_confirm" minlength="8" autocomplete="new-password" <?= $aria('password_confirm') ?>>
+				<input type="password" id="password_confirm" name="password_confirm" minlength="8" maxlength="72" autocomplete="new-password" <?= $aria('password_confirm') ?>>
 				<?= $erreur('password_confirm') ?>
 			</div>
 		<?php endif; ?>
