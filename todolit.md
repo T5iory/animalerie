@@ -54,7 +54,7 @@
 - [x] Vérifier que les identifiants de démo restent valides après `php scripts/init_db.php`.
 - [ ] Préparer une courte explication orale des routes, contrôleurs, modèles, PDO et transactions.
 - [x] Préparer la requête ou le test utilisé pour montrer les droits des ventes.
-- [ ] Avec B, saisir l’adresse du dernier commit dans l’avancement.
+- [x] Avec B, saisir l’adresse du dernier commit dans l’avancement.
 
 ## Membre B — ETU 4364
 

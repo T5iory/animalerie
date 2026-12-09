@@ -269,7 +269,7 @@ Cette requête est accompagnée des agrégations du CA/ventes du jour, de l'arti
 - [x] Comptes de démonstration vérifiés après recréation
 - [ ] Démonstration complète à répéter deux fois
 
-**Adresse du dernier commit :** `3a7210ed22f72e1745d7e0df904ab47b99511fc3` — https://github.com/T5iory/animalerie/commit/3a7210ed22f72e1745d7e0df904ab47b99511fc3
+**Adresse du dernier commit :** `ae5b2e1` — https://github.com/T5iory/animalerie/commit/ae5b2e1
 
 ---
 
