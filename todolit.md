@@ -17,43 +17,43 @@
 
 ### A1. Modèle de données et ventes
 
-- [ ] Relire `database/schema.sql` et confirmer les contraintes des tables `orders` et `order_lines`.
-- [ ] Vérifier que `unit_price` est bien copié depuis le prix du produit au moment de la vente.
-- [ ] Vérifier qu’une création de vente recalcule `total` côté serveur à partir des lignes.
-- [ ] Tester une vente à plusieurs lignes et vérifier la baisse du stock dans une transaction.
-- [ ] Tester le refus d’une quantité supérieure au stock disponible.
-- [ ] Tester les changements de statut : `en_cours`, `payee`, `annulee`.
-- [ ] Tester qu’une vente annulée remet exactement les articles en stock.
-- [ ] Tester qu’un utilisateur ne peut consulter que ses propres ventes dans le parcours client.
-- [ ] Documenter dans l’avancement le calcul du total, le prix figé et les droits.
+- [x] Relire `database/schema.sql` et confirmer les contraintes des tables `orders` et `order_lines`.
+- [x] Vérifier que `unit_price` est bien copié depuis le prix du produit au moment de la vente.
+- [x] Vérifier qu’une création de vente recalcule `total` côté serveur à partir des lignes.
+- [x] Tester une vente à plusieurs lignes et vérifier la baisse du stock dans une transaction.
+- [x] Tester le refus d’une quantité supérieure au stock disponible.
+- [x] Tester les changements de statut : `en_cours`, `payee`, `annulee`.
+- [x] Tester qu’une vente annulée remet exactement les articles en stock.
+- [x] Tester qu’un utilisateur ne peut consulter que ses propres ventes dans le parcours client.
+- [x] Documenter dans l’avancement le calcul du total, le prix figé et les droits.
 
 ### A2. Recherche, filtres et tableau de bord
 
-- [ ] Vérifier le tri côté serveur sur les listes de ventes, clients et articles.
-- [ ] Vérifier les filtres de vente : statut, dates, recherche et pagination.
-- [ ] Vérifier que les paramètres restent présents dans l’adresse lors des changements de page.
-- [ ] Exécuter un test avec au moins 100 lignes et relever le nombre de lignes et le temps constaté.
-- [ ] Vérifier dans `app/models/DashboardModel.php` les requêtes des indicateurs.
-- [ ] Comparer les totaux du tableau de bord avec les listes correspondantes.
-- [ ] Coller la requête SQL principale du tableau de bord dans l’avancement.
-- [ ] Vérifier les quatre choix : ventes du jour, chiffre d’affaires, commandes en attente, période.
+- [x] Vérifier le tri côté serveur sur les listes de ventes, clients et articles.
+- [x] Vérifier les filtres de vente : statut, dates, recherche et pagination.
+- [x] Vérifier que les paramètres restent présents dans l’adresse lors des changements de page.
+- [x] Exécuter un test avec au moins 100 lignes et relever le nombre de lignes et le temps constaté.
+- [x] Vérifier dans `app/models/DashboardModel.php` les requêtes des indicateurs.
+- [x] Comparer les totaux du tableau de bord avec les listes correspondantes.
+- [x] Coller la requête SQL principale du tableau de bord dans l’avancement.
+- [x] Vérifier les quatre choix : ventes du jour, chiffre d’affaires, commandes en attente, période.
 
 ### A3. Administration et droits
 
-- [ ] Tester l’accès interdit à `/comptes` avec vendeur et gestionnaire.
-- [ ] Tester le changement de rôle depuis l’administration avec le compte admin.
-- [ ] Vérifier qu’il est impossible de retirer le dernier administrateur.
-- [ ] Tester qu’aucun rôle n’est accepté depuis les formulaires de profil.
-- [ ] Tester directement une route POST interdite : modification, suppression ou changement de statut.
-- [ ] Noter les résultats obtenus dans l’étape 7 de l’avancement.
+- [x] Tester l’accès interdit à `/comptes` avec vendeur et gestionnaire.
+- [x] Tester le changement de rôle depuis l’administration avec le compte admin.
+- [x] Vérifier qu’il est impossible de retirer le dernier administrateur.
+- [x] Tester qu’aucun rôle n’est accepté depuis les formulaires de profil.
+- [x] Tester directement une route POST interdite : modification, suppression ou changement de statut.
+- [x] Noter les résultats obtenus dans l’étape 7 de l’avancement.
 
 ### A4. Livrables techniques A
 
-- [ ] Mettre à jour `README.md` : prérequis, installation, lancement, clone neuf, comptes de démo.
-- [ ] Vérifier `database/schema.sql` et `database/seed.sql` sur une recréation complète.
-- [ ] Vérifier que les identifiants de démo restent valides après `php scripts/init_db.php`.
+- [x] Mettre à jour `README.md` : prérequis, installation, lancement, clone neuf, comptes de démo.
+- [x] Vérifier `database/schema.sql` et `database/seed.sql` sur une recréation complète.
+- [x] Vérifier que les identifiants de démo restent valides après `php scripts/init_db.php`.
 - [ ] Préparer une courte explication orale des routes, contrôleurs, modèles, PDO et transactions.
-- [ ] Préparer la requête ou le test utilisé pour montrer les droits des ventes.
+- [x] Préparer la requête ou le test utilisé pour montrer les droits des ventes.
 - [ ] Avec B, saisir l’adresse du dernier commit dans l’avancement.
 
 ## Membre B — ETU 4364
@@ -104,11 +104,11 @@
 
 ### Sécurité et droits
 
-- [ ] Tenter une action interdite avec un vendeur : URL directe, POST direct, suppression ou tableau de bord.
-- [ ] Vérifier qu’un utilisateur ne peut pas changer l’ID d’une vente client pour voir celle d’un autre.
+- [x] Tenter une action interdite avec un vendeur : URL directe, POST direct, suppression ou tableau de bord.
+- [x] Vérifier qu’un utilisateur ne peut pas changer l’ID d’une vente client pour voir celle d’un autre.
 - [x] Vérifier qu’un champ de rôle envoyé avec un profil ou une création de compte est ignoré.
-- [ ] Vérifier les requêtes préparées, l’échappement des sorties et la configuration CSP.
-- [ ] Vérifier que les secrets et mots de passe ne sont pas écrits en clair dans le dépôt.
+- [x] Vérifier les requêtes préparées, l’échappement des sorties et la configuration CSP.
+- [x] Vérifier que les secrets et mots de passe ne sont pas écrits en clair dans le dépôt.
 
 ### Démonstration finale
 

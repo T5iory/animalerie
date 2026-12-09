@@ -58,6 +58,11 @@ $periode = DashboardController::PERIODES[$jours];
 				<p class="indicateur-date muted">Aucune vente · <?= e($periode) ?></p>
 			<?php endif; ?>
 		</div>
+		<div class="carte indicateur">
+			<p class="indicateur-libelle">Commandes en attente</p>
+			<p class="indicateur-valeur"><?= (int)$donnees['nb_attente'] ?></p>
+			<p class="indicateur-date muted">Statut « en cours » · <a href="/ventes?statut=en_cours">voir</a></p>
+		</div>
 	</div>
 
 	<div class="grille-tableau-bord">

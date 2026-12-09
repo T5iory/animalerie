@@ -1,5 +1,5 @@
 <?php
-/** @var array $ventes @var int $total @var float $ca_payees @var int $pages @var int $page @var array $filtres @var array $user */
+/** @var array $ventes @var int $total @var float $ca_payees @var int $pages @var int $page @var array $filtres @var array $user @var string $tri @var string $ordre */
 $filtresActifs = array_filter($filtres) !== [];
 $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(array_merge(
 	$filtres + ['page' => $page],
@@ -48,9 +48,16 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 	<p class="muted petit">Chiffre d'affaires de la sélection (ventes payées uniquement, toutes pages) : <strong><?= ariary($ca_payees) ?></strong></p>
 	<div class="carte tableau-conteneur">
 		<table class="tableau">
-			<caption class="sr-only">Liste des ventes, les plus récentes d'abord</caption>
+			<caption class="sr-only">Liste des ventes</caption>
 			<thead>
-				<tr><th>N°</th><th>Date</th><th>Client</th><th>Statut</th><th class="nombre">Total</th><th>Vendeur</th></tr>
+				<tr>
+					<th><a href="<?= e($url(['tri'=>'id','ordre'=>$tri==='id' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">N°<?= $tri==='id'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+					<th><a href="<?= e($url(['tri'=>'date','ordre'=>$tri==='date' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Date<?= $tri==='date'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+					<th><a href="<?= e($url(['tri'=>'client','ordre'=>$tri==='client' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Client<?= $tri==='client'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+					<th><a href="<?= e($url(['tri'=>'statut','ordre'=>$tri==='statut' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Statut<?= $tri==='statut'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+					<th class="nombre"><a href="<?= e($url(['tri'=>'total','ordre'=>$tri==='total' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Total<?= $tri==='total'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+					<th><a href="<?= e($url(['tri'=>'vendeur','ordre'=>$tri==='vendeur' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Vendeur<?= $tri==='vendeur'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+				</tr>
 			</thead>
 			<tbody>
 				<?php foreach ($ventes as $v): ?>

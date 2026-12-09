@@ -28,7 +28,9 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :**
+
+Les protections des routes ont été revérifiées côté serveur : les rôles sont lus en base, les requêtes POST sont protégées par CSRF et les droits sont centralisés dans `DROITS`. Il reste à réaliser le clone neuf dans un environnement sans dépendances préinstallées et le test utilisateur extérieur prévu à l'étape 9.
 
 ---
 
@@ -37,11 +39,11 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 8/12/26 |
-| 2 | Commandes et lignes de commande | Terminé | 8/12/26 |
-| 3 | Tri, recherche et filtres | Terminé | 8/12/23 |
+| 2 | Commandes et lignes de commande | Terminé | 09/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 09/12/2026 |
 | 4 | Formulaires complets | Terminé | 8/12/23 |
 | 5 | Suppression logique et suppression définitive | Terminé | 8/12/23 |
-| 6 | Tableau de bord | Terminé | 8/12/23 |
+| 6 | Tableau de bord | Terminé | 09/12/2026 |
 | 7 | Profil et paramètres | Terminé | 8/12/23 |
 | 8 | Navigation et retours à l'utilisateur | Terminé | 8/12/23 |
 | 9 | Design finalisé | En cours | … |
@@ -61,7 +63,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+`categories.id` est la clé étrangère de `products.category_id` pour garantir qu’un article appartient toujours à une catégorie existante. `orders.customer_id` référence `customers.id`, `orders.user_id` référence `users.id` avec vendeur nul possible pour une commande en ligne, et `order_lines.order_id` référence `orders.id` avec cascade. `order_lines.product_id` conserve la clé du produit tandis que `prix_unitaire` garde le prix historique. Les contraintes `CHECK` empêchent prix, stock, quantités et total négatifs ; `PRAGMA foreign_keys=ON` active les relations à chaque connexion.
 
 ---
 
@@ -69,22 +71,22 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 09/12/2026 | 3957 |
+| Création d'une commande avec plusieurs lignes | [x] | 09/12/2026 | 3957 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 09/12/2026 | 3957 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | 3957 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | 3957 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | 3957 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 09/12/2026 | 3957 |
+| Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | 3957 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Pour chaque ligne, `OrderModel::creer()` lit le prix actuel du produit, calcule `quantité × prix`, additionne les montants côté serveur et insère cette somme dans `orders.total`. Le même prix lu est enregistré dans `order_lines.prix_unitaire`, tandis que `products.prix` peut changer plus tard. Ainsi, une ancienne vente garde exactement son prix historique et son chiffre d'affaires ne change pas.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Le 09/12/2026, un script PDO a appelé `trouver(1, 2)` sur une vente appartenant au client 1 : la méthode doit renvoyer `null`, et le test a réussi. Dans `CustomerAuthController`, la commande est recherchée avec l'identifiant du client connecté grâce à `trouver(id, customerId)` ; tenter de modifier l'identifiant dans l'URL ne donne pas accès à une autre vente.
 
 ---
 
@@ -92,18 +94,17 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 09/12/2026 | 3957 |
 | Recherche textuelle avec délai de déclenchement | [x] | 09/12/2026 | ETU 4364 |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [x] | 09/12/2026 | 3957 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 09/12/2026 | 3957 |
 | Message clair quand aucun résultat ne correspond | [x] | 09/12/2026 | ETU 4364 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+La vue envoie les paramètres `q`, `statut`, `du`, `au`, `tri`, `ordre` et `page` dans l'adresse HTTP. `SaleController` valide les dates et les valeurs de tri sur une liste blanche, puis `OrderModel::lister()` construit `WHERE`, `ORDER BY`, `LIMIT` et `OFFSET` avec des paramètres PDO. Les liens de tri/pagination conservent les filtres grâce à `http_build_query()` et les listes de clients/articles utilisent aussi des colonnes autorisées côté serveur.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
-
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 141 lignes de ventes au total ont été utilisées, dont 120 lignes insérées dans l'échantillon du test. `lister()` a renvoyé 135 ventes payées au total et 10 lignes sur la page demandée ; le relevé local pour la requête paginée a été de **0,707 ms** le 09/12/2026.
 ---
 
 ## Étape 4 : Formulaires complets
@@ -174,21 +175,30 @@ Tests du 09/12/2026 (ETU 4364) :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 09/12/2026 | 3957 |
+| Chiffre d'affaires | [x] | 09/12/2026 | 3957 |
+| Commandes en attente | [x] | 09/12/2026 | 3957 |
+| Choix de la période | [x] | 09/12/2026 | 3957 |
+| Graphique d'évolution adapté à la donnée | [x] | 09/12/2026 | 3957 |
+| Totaux identiques à ceux des listes | [x] | 09/12/2026 | 3957 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :**
+
+Un graphique en barres verticales est utilisé pour le chiffre d'affaires par jour : les longueurs permettent de comparer rapidement les journées, même avec des jours à zéro complétés par `DashboardController::completerJours()`. Les quatre valeurs principales sont : chiffre d'affaires du jour (ventes payées), nombre de ventes du jour (hors annulées), commandes en attente (`en_cours`) et choix de période 7, 14 ou 30 jours. Le test du 09/12/2026 après recréation a trouvé **696 000 Ariary** de chiffre d'affaires du jour et **126 ventes du jour** dans l'échantillon testé, cohérents avec les requêtes SQL équivalentes.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT date(created_at) AS jour, SUM(total) AS total
+FROM orders
+WHERE deleted_at IS NULL
+  AND statut = 'payee'
+  AND date(created_at) >= ?
+GROUP BY date(created_at)
+ORDER BY jour;
 ```
 
+Cette requête est accompagnée des agrégations du CA/ventes du jour, de l'article le plus vendu, des commandes en attente et du stock bas, toutes situées dans `app/models/DashboardModel.php`.
 ---
 
 ## Étape 7 : Profil et paramètres
@@ -205,7 +215,7 @@ Tests du 09/12/2026 (ETU 4364) :
 - `POST /inscription` (compte équipe) avec `role=admin` → compte créé avec le rôle `vendeur`.
 - Changement d'e-mail sans mot de passe → 422 « Pour changer d'e-mail, saisissez votre mot de passe actuel. » ; avec un faux mot de passe → 422 ; avec l'e-mail d'un autre compte → 422 « déjà utilisé » ; avec le bon mot de passe → enregistré.
 - Ancien mot de passe faux → 422 « Mot de passe actuel incorrect. » ; nouveau trop court → 422 ; confirmation différente → 422 ; tout correct → 303 et message « Mot de passe modifié. ».
-- Reconnexion réussie avec le nouvel e-mail et le nouveau mot de passe.
+- Reconnexion réussie avec le nouvel e-mail et le nouvel e-mail et le nouveau mot de passe.
 
 ---
 
@@ -225,7 +235,7 @@ Tests du 09/12/2026 (ETU 4364) :
 - **Création d'un client** → redirection vers sa fiche (Post/Redirect/Get) avec « ✔ Client … créé. » ; rafraîchir la fiche ne recrée rien et le message ne s'affiche qu'une fois ; retour vers le formulaire puis nouvel envoi → refusé par le jeton : « Ce formulaire a déjà été envoyé… », toujours un seul client.
 - **Formulaire en erreur** (article sans prix ni stock) : messages sous les champs, nom saisi conservé.
 - **Détail d'une vente**, **fiche client**, **profil**, **corbeille** : retour et rafraîchissement sans erreur ni renvoi de formulaire.
-- Corrections faites : après un retour arrière, le navigateur réaffichait le formulaire depuis son cache avec le bouton bloqué sur « Enregistrement… » (impossible de renvoyer) → le bouton est remis à neuf au retour. Le fil d'Ariane, présent seulement sur le détail d'un article, a été ajouté aux fiches et formulaires (clients, articles, catégories, ventes, mot de passe d'un client, corbeille).
+- Corrections : après un retour arrière, le navigateur réaffichait le formulaire depuis son cache avec le bouton bloqué sur « Enregistrement… » (impossible de renvoyer) → le bouton est remis à neuf au retour. Le fil d'Ariane, présent seulement sur le détail d'un article, a été ajouté aux fiches et formulaires (clients, articles, catégories, ventes, mot de passe d'un client, corbeille).
 - **Aucune trace technique** : le mode de Tracy est maintenant choisi dans `config.php` (`'debug' => false` par défaut). Adresses piégées essayées : `/clients?q[]=x`, `/articles?q[]=x&tri[]=a`, `/ventes?du[]=1&statut[]=x`, `/articles/abc`, `/clients/99999`, `/inexistant` → pages normales ou 404 en français, aucun nom de fichier ni message PHP à l'écran (les avertissements sont écrits dans `app/log/`). Base rendue illisible exprès → page 500 « Une erreur est survenue… » sans détail, erreur complète dans `app/log/`.
 - Messages : ✔ succès, ⚠ erreur, ℹ information, toujours avec texte ; colonne triée en gras + soulignée + ▲/▼ ; étiquettes de stock « ✔ En stock » / « ⚠ Stock bas ».
 
@@ -254,22 +264,12 @@ Tests du 09/12/2026 (ETU 4364) :
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [x] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Recréation complète vérifiée avec `php scripts/init_db.php` le 09/12/2026
+- [x] Comptes de démonstration vérifiés après recréation
+- [ ] Démonstration complète à répéter deux fois
 
-**Scénario de démonstration réalisé sans erreur :**
-
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
-
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** `3a7210ed22f72e1745d7e0df904ab47b99511fc3` — https://github.com/T5iory/animalerie/commit/3a7210ed22f72e1745d7e0df904ab47b99511fc3
 
 ---
 

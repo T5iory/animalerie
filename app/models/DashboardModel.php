@@ -73,6 +73,10 @@ class DashboardModel
 		$stmt->execute([ProductModel::SEUIL_STOCK_BAS]);
 		$nbStockBas = (int)$stmt->fetchColumn();
 
+		$stmt = $this->db->prepare("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND statut = 'en_cours'");
+		$stmt->execute();
+		$nbAttente = (int)$stmt->fetchColumn();
+
 		return [
 			'ca_jour'        => (float)$jour['ca'],
 			'nb_ventes_jour' => (int)$jour['nb'],
@@ -84,6 +88,7 @@ class DashboardModel
 			'ca_par_jour'    => $caParJour,
 			'stock_bas'      => $stockBas,
 			'nb_stock_bas'   => $nbStockBas,
+			'nb_attente'     => $nbAttente,
 			'debut'          => $debut,
 		];
 	}
