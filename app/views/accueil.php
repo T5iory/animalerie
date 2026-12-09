@@ -57,7 +57,7 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 
 	<form method="GET" action="/" class="filtres" role="search">
 		<label class="sr-only" for="q">Rechercher un article</label>
-		<input type="search" id="q" name="q" value="<?= e($filtres['q']) ?>" placeholder="Rechercher un article…">
+		<input type="search" id="q" name="q" data-recherche-auto autocomplete="off" value="<?= e($filtres['q']) ?>" placeholder="Rechercher un article…">
 		<?php if ($filtres['categorie'] > 0): ?>
 			<input type="hidden" name="categorie" value="<?= (int)$filtres['categorie'] ?>">
 		<?php endif; ?>

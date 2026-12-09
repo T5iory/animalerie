@@ -26,7 +26,7 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 
 <form method="GET" action="/articles" class="filtres" role="search">
 	<label class="sr-only" for="q">Rechercher un article</label>
-	<input type="search" id="q" name="q" value="<?= e($filtres['q']) ?>" placeholder="Rechercher (nom, description)…">
+	<input type="search" id="q" name="q" data-recherche-auto autocomplete="off" value="<?= e($filtres['q']) ?>" placeholder="Rechercher (nom, description)…">
 
 	<label class="sr-only" for="categorie">Catégorie</label>
 	<select id="categorie" name="categorie">

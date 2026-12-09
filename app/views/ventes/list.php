@@ -15,7 +15,7 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 
 <form method="GET" action="/ventes" class="filtres" role="search">
 	<label class="sr-only" for="q">Client</label>
-	<input type="search" id="q" name="q" value="<?= e($filtres['q']) ?>" placeholder="Client (nom, téléphone)…">
+	<input type="search" id="q" name="q" data-recherche-auto autocomplete="off" value="<?= e($filtres['q']) ?>" placeholder="Client (nom, téléphone)…">
 	<label for="statut" class="sr-only">Statut</label>
 	<select id="statut" name="statut">
 		<option value="">Tous les statuts</option>

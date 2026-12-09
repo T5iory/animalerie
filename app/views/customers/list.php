@@ -24,7 +24,7 @@ $url = fn(array $changements) => '/clients?' . http_build_query(array_filter(arr
 
 <form method="GET" action="/clients" class="filtres" role="search">
 	<label class="sr-only" for="q">Rechercher un client</label>
-	<input type="search" id="q" name="q" value="<?= e($recherche) ?>" placeholder="Rechercher (nom, prénom, téléphone)…">
+	<input type="search" id="q" name="q" data-recherche-auto autocomplete="off" value="<?= e($recherche) ?>" placeholder="Rechercher (nom, prénom, téléphone)…">
 	<label for="activite" class="sr-only">Activité</label>
 	<select id="activite" name="activite">
 		<option value="">Tous les clients</option>
