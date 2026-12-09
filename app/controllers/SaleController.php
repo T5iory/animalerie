@@ -37,9 +37,13 @@ class SaleController
 			'au'     => self::date((string)($q->au ?? '')),
 			'q'      => trim((string)($q->q ?? '')),
 		];
-		$resultat = $this->model->lister(pageDemandee(), PAR_PAGE, $filtres);
+		$tri   = array_key_exists((string)$q->tri, OrderModel::COLONNES_TRI) ? (string)$q->tri : 'date';
+		$ordre = strtoupper((string)($q->ordre ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+		$resultat = $this->model->lister(pageDemandee(), PAR_PAGE, $filtres, $tri, $ordre);
 
-		rendrePage('Ventes', rendreVue('ventes/list', $resultat + ['filtres' => $filtres, 'user' => $user]));
+		rendrePage('Ventes', rendreVue('ventes/list', $resultat + [
+			'filtres' => $filtres, 'tri' => $tri, 'ordre' => $ordre, 'user' => $user,
+		]));
 	}
 
 	public function show(string $id): void
