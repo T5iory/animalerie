@@ -7,6 +7,7 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 	: '';
 $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 ?>
+<?= filAriane($estCreation ? ['Articles' => $urlListe, 'Nouvel article' => null] : ['Articles' => $urlListe, (string)$article['nom'] => '/articles/' . (int)$article['id'], 'Modifier' => null]) ?>
 <div class="carte carte-formulaire">
 	<h1><?= $estCreation ? 'Nouvel article' : 'Modifier l\'article' ?></h1>
 	<?php if ($erreurs !== []): ?>

@@ -2,6 +2,7 @@
 /** @var ?array $categorie @var array $erreurs @var string $nom */
 $estCreation = $categorie === null;
 ?>
+<?= filAriane(['Catégories' => '/categories', $estCreation ? 'Nouvelle catégorie' : 'Renommer' => null]) ?>
 <div class="carte carte-formulaire">
 	<h1><?= $estCreation ? 'Nouvelle catégorie' : 'Renommer « ' . e($categorie['nom']) . ' »' ?></h1>
 	<form method="POST" action="<?= $estCreation ? '/categories' : '/categories/' . (int)$categorie['id'] ?>" class="formulaire" novalidate>

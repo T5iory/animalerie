@@ -9,6 +9,7 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 	? '<p class="erreur-champ" id="err-' . $champ . '">⚠ ' . e($erreurs[$champ]) . '</p>'
 	: '';
 ?>
+<?= filAriane($estCreation ? ['Clients' => $urlListe, 'Nouveau client' => null] : ['Clients' => $urlListe, $client['prenom'] . ' ' . $client['nom'] => '/clients/' . (int)$client['id'], 'Modifier' => null]) ?>
 <div class="carte carte-formulaire">
 	<h1><?= e($titre) ?></h1>
 	<?php if ($erreurs !== []): ?>

@@ -2,6 +2,7 @@
 /** @var array $vente @var array $transitions @var array $user @var string $urlListe */
 $libellesAction = ['payee' => 'Marquer payée', 'annulee' => 'Annuler la vente'];
 ?>
+<?= filAriane(['Ventes' => $urlListe, 'Vente n° ' . (int)$vente['id'] => null]) ?>
 <div class="barre-actions">
 	<h1>Vente #<?= (int)$vente['id'] ?></h1>
 	<a class="lien" href="<?= e($urlListe) ?>">← Retour aux ventes</a>

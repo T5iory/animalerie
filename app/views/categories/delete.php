@@ -1,6 +1,7 @@
 <?php
 /** @var array $categorie @var int $nbArticles */
 ?>
+<?= filAriane(['Catégories' => '/categories', 'Supprimer « ' . $categorie['nom'] . ' »' => null]) ?>
 <div class="carte carte-alerte">
 	<h1>Supprimer la catégorie « <?= e($categorie['nom']) ?> »</h1>
 	<?php if ($nbArticles > 0): ?>

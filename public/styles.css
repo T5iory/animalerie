@@ -1101,3 +1101,5 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
 .pagination .page { min-width: var(--cible); justify-content: center; }
 .page-inactive { opacity: 0.4; cursor: default; }
 .page-ellipse { padding: 0 var(--e1); color: var(--muted); }
+
+.fil-ariane a { color: var(--primaire); }

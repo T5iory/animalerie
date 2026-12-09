@@ -5,7 +5,7 @@ use app\models\ProductModel;
 $statuts = STATUTS_VENTE;
 $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 ?>
-<nav class="fil-ariane" aria-label="Fil d'Ariane"><a href="<?= e($urlListe) ?>">Articles</a> › <?= e($article['nom']) ?></nav>
+<?= filAriane(['Articles' => $urlListe, $article['nom'] => null]) ?>
 
 <div class="barre-actions">
 	<h1><?= e($article['nom']) ?></h1>

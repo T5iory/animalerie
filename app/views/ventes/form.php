@@ -5,6 +5,7 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 	? '<p class="erreur-champ" id="err-' . $champ . '">⚠ ' . e($erreurs[$champ]) . '</p>'
 	: '';
 ?>
+<?= filAriane(['Ventes' => $urlListe, 'Nouvelle vente' => null]) ?>
 <div class="carte carte-formulaire">
 	<h1>Nouvelle vente</h1>
 	<?php if ($erreurs !== []): ?>

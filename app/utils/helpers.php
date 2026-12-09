@@ -355,6 +355,21 @@ function pagination(array $bornes, string $param = 'page', string $libelle = 'é
 }
 
 /**
+ * Fil d'Ariane des écrans de détail et de formulaire.
+ * $etapes : [libellé => lien, …] ; la dernière étape (page courante) a un lien null.
+ */
+function filAriane(array $etapes): string
+{
+	$morceaux = [];
+	foreach ($etapes as $libelle => $lien) {
+		$morceaux[] = $lien === null
+			? '<span aria-current="page">' . e($libelle) . '</span>'
+			: '<a href="' . e($lien) . '">' . e($libelle) . '</a>';
+	}
+	return '<nav class="fil-ariane" aria-label="Fil d\'Ariane">' . implode(' <span aria-hidden="true">›</span> ', $morceaux) . '</nav>';
+}
+
+/**
  * Échappe une valeur pour l'affichage HTML.
  */
 function e(null|string|int|float $valeur): string

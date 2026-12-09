@@ -2,6 +2,7 @@
 /** @var array $client @var array $ventes @var array $user @var string $urlListe */
 $peutSupprimer = peut('clients.supprimer', $user);
 ?>
+<?= filAriane(['Clients' => $urlListe, $client['prenom'] . ' ' . $client['nom'] => null]) ?>
 <div class="barre-actions">
 	<h1><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
 	<div>
