@@ -241,4 +241,32 @@ class ProductModel
 		$stmt->execute([$id]);
 		return $stmt->rowCount() === 1;
 	}
+
+	/**
+	 * Suppression définitive d'un article déjà dans la corbeille (administrateur).
+	 * Règle des données liées : BLOCAGE si l'article figure dans au moins une ligne de vente
+	 * (la ligne garde la clé produit pour afficher le nom de l'article vendu).
+	 *
+	 * @return string 'ok' | 'lie' | 'absent'
+	 */
+	public function supprimerDefinitivement(int $id): string
+	{
+		if ($this->trouverSupprime($id) === null) {
+			return 'absent';
+		}
+		if ($this->nombreLignesTotal($id) > 0) {
+			return 'lie';
+		}
+		$stmt = $this->db->prepare('DELETE FROM products WHERE id = ? AND deleted_at IS NOT NULL');
+		$stmt->execute([$id]);
+		return $stmt->rowCount() === 1 ? 'ok' : 'absent';
+	}
+
+	/** Nombre de lignes de vente qui citent l'article (ventes annulées comprises). */
+	public function nombreLignesTotal(int $id): int
+	{
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM order_lines WHERE product_id = ?');
+		$stmt->execute([$id]);
+		return (int)$stmt->fetchColumn();
+	}
 }

@@ -321,4 +321,33 @@ class CustomerModel
 		return $stmt->execute([$passwordHash, $id]);
 	}
 
+	/**
+	 * Suppression définitive d'un client déjà dans la corbeille (administrateur).
+	 * Règle des données liées : BLOCAGE. Un client qui a des ventes n'est jamais effacé,
+	 * sinon l'historique des ventes et le chiffre d'affaires perdraient leur client.
+	 *
+	 * @return string 'ok' | 'lie' (ventes rattachées) | 'absent' (pas dans la corbeille)
+	 */
+	public function supprimerDefinitivement(int $id): string
+	{
+		if ($this->trouverSupprime($id) === null) {
+			return 'absent';
+		}
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ?');
+		$stmt->execute([$id]);
+		if ((int)$stmt->fetchColumn() > 0) {
+			return 'lie';
+		}
+		$stmt = $this->db->prepare('DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL');
+		$stmt->execute([$id]);
+		return $stmt->rowCount() === 1 ? 'ok' : 'absent';
+	}
+
+	/** Nombre de ventes d'un client, y compris s'il est dans la corbeille. */
+	public function nombreVentesTotal(int $id): int
+	{
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ?');
+		$stmt->execute([$id]);
+		return (int)$stmt->fetchColumn();
+	}
 }

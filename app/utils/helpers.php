@@ -94,6 +94,8 @@ const DROITS = [
 	'clients.modifier'  => ['vendeur', 'gestionnaire', 'admin'],
 	'clients.supprimer' => ['gestionnaire', 'admin'],
 	'clients.restaurer' => ['gestionnaire', 'admin'],
+	// Suppression définitive depuis la corbeille : administrateur seul (irréversible)
+	'corbeille.purger'  => ['admin'],
 	// Mot de passe du compte web d'un client : action sensible, pas pour le vendeur
 	'clients.mot_de_passe' => ['gestionnaire', 'admin'],
 	'articles.voir'     => ['vendeur', 'gestionnaire', 'admin'],

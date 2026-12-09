@@ -106,8 +106,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/profil', [new ProfileController($app), 'updateInfos']);
 	$router->post('/profil/mot-de-passe', [new ProfileController($app), 'updatePassword']);
 
-	// ---------- Corbeille (gestionnaire, admin pour les clients) ----------
+	// ---------- Corbeille (restaurer : gestionnaire / admin ; supprimer définitivement : admin) ----------
 	$router->get('/corbeille', [new TrashController($app), 'index']);
+	// Suppression définitive : administrateur seul, page de confirmation puis POST
+	$router->get('/corbeille/@type:clients|articles/@id:[0-9]+/supprimer-definitivement', [new TrashController($app), 'confirmPurge']);
+	$router->post('/corbeille/@type:clients|articles/@id:[0-9]+/supprimer-definitivement', [new TrashController($app), 'purge']);
 
 	// ---------- Panier d'achat (public) ----------
 	$router->get('/panier', [new CartController($app), 'index']);
