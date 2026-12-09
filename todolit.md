@@ -60,43 +60,43 @@
 
 ### B1. Formulaires et filtrage
 
-- [ ] Relire tous les formulaires de produits, catégories, clients et ventes.
-- [ ] Vérifier les messages d’erreur près de chaque champ concerné.
-- [ ] Vérifier que les données saisies sont conservées après une erreur 422.
-- [ ] Vérifier le jeton CSRF et l’anti double envoi sur les formulaires POST.
-- [ ] Vérifier que chaque validation côté serveur est au moins aussi stricte que l’interface.
-- [ ] Remplir dans l’avancement le tableau « Formulaire / Règles / Message d’erreur ».
-- [ ] Vérifier le délai de recherche texte et la conservation des filtres après changement de page.
-- [ ] Vérifier le tri sur toute la liste avec une liste blanche de colonnes côté serveur.
+- [x] Relire tous les formulaires de produits, catégories, clients et ventes.
+- [x] Vérifier les messages d’erreur près de chaque champ concerné.
+- [x] Vérifier que les données saisies sont conservées après une erreur 422.
+- [x] Vérifier le jeton CSRF et l’anti double envoi sur les formulaires POST.
+- [x] Vérifier que chaque validation côté serveur est au moins aussi stricte que l’interface.
+- [x] Remplir dans l’avancement le tableau « Formulaire / Règles / Message d’erreur ».
+- [x] Vérifier le délai de recherche texte et la conservation des filtres après changement de page.
+- [x] Vérifier le tri sur toute la liste avec une liste blanche de colonnes côté serveur.
 
 ### B2. Suppression logique et données liées
 
-- [ ] Vérifier `deleted_at` sur les clients et les articles.
-- [ ] Vérifier que la suppression remplit `deleted_at` sans supprimer la ligne.
-- [ ] Vérifier que les listes normales ignorent les éléments supprimés.
-- [ ] Vérifier la corbeille, la restauration et les droits gestionnaire/admin.
-- [ ] Vérifier qu’une suppression définitive, si elle existe, reste réservée à l’admin.
-- [ ] Démontrer la règle choisie pour les données liées : blocage ou maintien dans l’historique.
-- [ ] Justifier dans l’avancement que les ventes conservent l’historique grâce au prix figé et à la clé produit.
+- [x] Vérifier `deleted_at` sur les clients et les articles.
+- [x] Vérifier que la suppression remplit `deleted_at` sans supprimer la ligne.
+- [x] Vérifier que les listes normales ignorent les éléments supprimés.
+- [x] Vérifier la corbeille, la restauration et les droits gestionnaire/admin.
+- [x] Vérifier qu’une suppression définitive, si elle existe, reste réservée à l’admin.
+- [x] Démontrer la règle choisie pour les données liées : blocage ou maintien dans l’historique.
+- [x] Justifier dans l’avancement que les ventes conservent l’historique grâce au prix figé et à la clé produit.
 
 ### B3. Profil et navigation
 
-- [ ] Tester la modification du nom et de l’e-mail avec mot de passe de confirmation.
-- [ ] Tester le changement de mot de passe avec ancien mot de passe correct et incorrect.
-- [ ] Tester qu’un champ `role` envoyé au profil n’est jamais accepté ni modifié.
-- [ ] Vérifier le retour arrière et l’actualisation sur listes, formulaires et détails.
-- [ ] Vérifier les messages flash de succès et d’erreur après chaque action.
-- [ ] Vérifier l’état vide, les liens de retour et les indications sans couleur seule.
-- [ ] Vérifier qu’aucun fichier journal ou détail PHP technique n’est affiché à l’écran.
+- [x] Tester la modification du nom et de l’e-mail avec mot de passe de confirmation.
+- [x] Tester le changement de mot de passe avec ancien mot de passe correct et incorrect.
+- [x] Tester qu’un champ `role` envoyé au profil n’est jamais accepté ni modifié.
+- [x] Vérifier le retour arrière et l’actualisation sur listes, formulaires et détails.
+- [x] Vérifier les messages flash de succès et d’erreur après chaque action.
+- [x] Vérifier l’état vide, les liens de retour et les indications sans couleur seule.
+- [x] Vérifier qu’aucun fichier journal ou détail PHP technique n’est affiché à l’écran.
 
 ### B4. Design, maquettes et accessibilité
 
-- [ ] Finaliser la charte : logo, couleurs principale/accent, police et ton des messages.
-- [ ] Limiter les composants à quelques niveaux de boutons cohérents.
-- [ ] Homogénéiser les champs, tableaux, cartes et messages.
-- [ ] Mesurer le contraste texte/fond avec un outil et relever les valeurs exactes dans l’avancement.
-- [ ] Vérifier l’affichage sur téléphone : menu, tableaux, formulaires et tableau de bord.
-- [ ] Ajouter les maquettes et la charte au dépôt.
+- [x] Finaliser la charte : logo, couleurs principale/accent, police et ton des messages.
+- [x] Limiter les composants à quelques niveaux de boutons cohérents.
+- [x] Homogénéiser les champs, tableaux, cartes et messages.
+- [x] Mesurer le contraste texte/fond avec un outil et relever les valeurs exactes dans l’avancement.
+- [x] Vérifier l’affichage sur téléphone : menu, tableaux, formulaires et tableau de bord.
+- [x] Ajouter les maquettes et la charte au dépôt.
 - [ ] Faire tester le parcours « prendre une commande » à une personne extérieure.
 - [ ] Noter ses remarques et les corrections apportées dans l’avancement.
 
@@ -106,7 +106,7 @@
 
 - [ ] Tenter une action interdite avec un vendeur : URL directe, POST direct, suppression ou tableau de bord.
 - [ ] Vérifier qu’un utilisateur ne peut pas changer l’ID d’une vente client pour voir celle d’un autre.
-- [ ] Vérifier qu’un champ de rôle envoyé avec un profil ou une création de compte est ignoré.
+- [x] Vérifier qu’un champ de rôle envoyé avec un profil ou une création de compte est ignoré.
 - [ ] Vérifier les requêtes préparées, l’échappement des sorties et la configuration CSP.
 - [ ] Vérifier que les secrets et mots de passe ne sont pas écrits en clair dans le dépôt.
 
@@ -132,7 +132,7 @@
 - [ ] Vérifier que `main` ne contient ni secrets, ni `vendor/`, ni base SQLite locale.
 - [ ] Exécuter une recréation propre : copie du dépôt, Composer, config, script SQL, lancement.
 - [ ] Vérifier que `schema.sql` et `seed.sql` recréent bien les données de démonstration.
-- [ ] Vérifier que les maquettes et la charte sont dans le dépôt.
+- [x] Vérifier que les maquettes et la charte sont dans le dépôt.
 - [ ] Compléter la note de recherche : pistes, sources fiables, valeurs sourcées et limites.
 - [ ] Compléter le journal de séance avec date, durée, réalisation, reste à faire et blocages.
 - [ ] Compléter la répartition globale : contributions précises de A ETU 3957 et B ETU 4364.
@@ -148,11 +148,11 @@
 - [ ] Étape 2 : cocher toutes les fonctions réellement vérifiées, dates et responsables.
 - [ ] Étape 2 : explication du total et du prix unitaire.
 - [ ] Étape 3 : chemin des filtres de l’écran jusqu’à SQL, test de performance.
-- [ ] Étape 4 : règles de validation détaillées des formulaires.
-- [ ] Étape 5 : règle des données liées et justification.
+- [x] Étape 4 : règles de validation détaillées des formulaires.
+- [x] Étape 5 : règle des données liées et justification.
 - [ ] Étape 6 : type de graphique, valeur de chaque indicateur, SQL principal.
-- [ ] Étape 7 : résultat du test du champ rôle.
-- [ ] Étape 8 : écrans testés avec retour arrière et rafraîchissement.
+- [x] Étape 7 : résultat du test du champ rôle.
+- [x] Étape 8 : écrans testés avec retour arrière et rafraîchissement.
 - [ ] Étape 9 : contraste mesuré, téléphone, test utilisateur externe et corrections.
 - [ ] Étape 10 : cocher uniquement les éléments réellement testés et donner l’adresse du dernier commit.
 - [ ] Vue d’ensemble : mettre les dates réelles et passer chaque étape à `Terminé` uniquement après validation.

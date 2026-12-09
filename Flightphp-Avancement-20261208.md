@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | T5ioryy |
+| ETU 1 (numéro étudiant du membre 1) | ETU 3957 |
+| Membre 2 (user git) | sandajune |
+| ETU 2 (numéro étudiant du membre 2) | ETU 4364 |
+| Contexte choisi (gargote, papeterie, autre) | Autre : animalerie (nourriture, accessoires, soins, animaux) |
+| Nom du projet | Patte & Compagnie |
+| Adresse du dépôt Git | https://github.com/T5iory/animalerie |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -39,12 +39,12 @@
 | 1 | Produits et catégories | À faire | … |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 4 | Formulaires complets | Terminé | 09/12/2026 |
+| 5 | Suppression logique et suppression définitive | Terminé | 09/12/2026 |
 | 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
+| 7 | Profil et paramètres | Terminé | 09/12/2026 |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 09/12/2026 |
+| 9 | Design finalisé | En cours (reste le test externe) | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
 ---
@@ -93,10 +93,10 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
+| Recherche textuelle avec délai de déclenchement | [x] | 09/12/2026 | ETU 4364 |
 | Filtres (statut, date, catégorie) | [ ] | … | … |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Message clair quand aucun résultat ne correspond | [x] | 09/12/2026 | ETU 4364 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -108,29 +108,65 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+
+Vérifié le 09/12/2026 par ETU 4364, par des requêtes envoyées directement au serveur (sans passer par le navigateur, donc sans les contrôles HTML) :
+
+- Formulaire refusé : code **422**, résumé en haut (« corrigez le(s) N champ(s) signalé(s) »), message « ⚠ … » **sous chaque champ fautif**, relié au champ par `aria-describedby` ; toutes les valeurs saisies sont réaffichées (sauf les mots de passe).
+- Double envoi : chaque formulaire de création contient un jeton à usage unique (`jeton_envoi`). Deux envois du même formulaire → **un seul** client créé ; le second affiche « Ce formulaire a déjà été envoyé : le client n'a pas été créé une deuxième fois. » En plus, le bouton passe à « Enregistrement… » et ignore un second clic.
+- Jeton CSRF absent ou faux → **403** « Le formulaire a expiré. Rechargez la page et réessayez. »
+- Serveur au moins aussi strict que l'interface : un nom de 101 caractères (le `maxlength="100"` du navigateur contourné) est refusé ; un prix « -5 », « 12,5 » ou « abc » est refusé ; une catégorie inexistante (id 999) est refusée.
+- Corrections faites pendant la vérification : le téléphone « -------- » était accepté (aucun chiffre) → il faut maintenant 8 à 15 chiffres ; un mot de passe web pouvait être donné à un client sans e-mail (compte inutilisable) → refusé ; les mots de passe sont limités à 72 caractères partout (limite de bcrypt) ; le formulaire « mot de passe d'un client » a été aligné sur les autres (erreur sous le champ, code 422).
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Client (équipe) | nom et prénom obligatoires, 100 caractères max ; téléphone obligatoire, 8 à 15 chiffres, caractères autorisés `0-9 + ( ) . -` et espace, 20 caractères max ; e-mail facultatif, format valide, 255 max, unique parmi les clients non supprimés ; adresse 255 max | « Numéro de téléphone invalide : 8 à 15 chiffres, espaces et + ( ) . - acceptés (ex. 034 12 345 67). » · « Cet e-mail est déjà utilisé par un autre client. » |
+| Client : accès au site (à la création) | mot de passe facultatif ; s'il est saisi : 8 à 72 caractères, confirmation identique, e-mail obligatoire | « Un e-mail est obligatoire pour créer un accès au site (il sert à se connecter). » · « Les mots de passe ne correspondent pas. » |
+| Mot de passe d'un client (gestionnaire, admin) | 8 à 72 caractères, confirmation identique ; refusé si le client n'a pas d'e-mail | « Le mot de passe doit contenir au moins 8 caractères. » · « Ce client n'a pas d'e-mail : ajoutez-en un… » |
+| Article | nom obligatoire, 150 max ; catégorie choisie dans la liste ; prix obligatoire, entier d'ariary sans virgule ni signe (0 à 999 999 999) ; stock obligatoire, entier ≥ 0 (6 chiffres max) ; description 1000 max | « Le prix doit être un nombre entier d'ariary, sans virgule ni signe moins (ex. 25000). » · « Choisissez une catégorie dans la liste. » |
+| Catégorie | nom obligatoire, 60 max, unique sans tenir compte des majuscules | « La catégorie « nourriture » existe déjà. » |
+| Vente | client obligatoire (non supprimé) ; au moins un article ; quantité entière de 1 à 9999 ; article en vente et stock suffisant (vérifié dans la transaction) ; statut « payée » ou « en cours » seulement | « Choisissez le client. » · « Ajoutez au moins un article. » · « Stock insuffisant pour « … » : 5 demandé(s), 2 disponible(s). » |
+| Profil : informations | nom obligatoire, 100 max ; e-mail obligatoire, valide, unique ; mot de passe actuel exigé si l'e-mail change ; un champ `role` envoyé est ignoré | « Pour changer d'e-mail, saisissez votre mot de passe actuel. » · « Cet e-mail est déjà utilisé par un autre compte. » |
+| Profil : mot de passe | ancien mot de passe correct ; nouveau de 8 à 72 caractères, différent de l'ancien ; confirmation identique | « Mot de passe actuel incorrect. » · « La confirmation ne correspond pas au nouveau mot de passe. » |
+| Inscription équipe | nom obligatoire, 100 max ; e-mail valide et unique ; mot de passe 8 à 72 caractères + confirmation ; rôle toujours « vendeur » | « Cette adresse e-mail est déjà utilisée. » |
+| Inscription client (site) | e-mail obligatoire ; mot de passe 8 à 72 caractères + confirmation ; mêmes règles que la fiche client | « L'e-mail est obligatoire : il sert à vous connecter. » |
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+- **Suppression normale = suppression logique** (clients et articles) : `deleted_at` est rempli, la ligne reste en base. Le client ou l'article disparaît des listes, des recherches, du catalogue et du choix d'une nouvelle vente, mais **ses ventes restent intactes** : une vente garde la clé du client et, dans chaque ligne, la clé de l'article et le **prix unitaire figé** au moment de la vente. Le chiffre d'affaires passé ne change donc pas, et la vente s'affiche toujours avec son client et ses articles.
+- **Restauration** depuis la corbeille : gestionnaire (clients et articles), administrateur (clients).
+- **Suppression définitive = administrateur seul**, depuis la corbeille, après une page de confirmation, et **bloquée** si l'élément figure dans au moins une vente (même annulée). Effacer un client ou un article vendu casserait l'historique des ventes : on préfère le garder dans la corbeille. Un élément sans vente peut être effacé.
+- **Catégorie** : pas de suppression logique ; suppression **bloquée** tant qu'un article (même dans la corbeille) y est rattaché, pour ne jamais laisser d'article sans catégorie.
+
+Tests du 09/12/2026 (ETU 4364) :
+
+| Test | Résultat |
+|---|---|
+| Vendeur : POST direct `/clients/12/supprimer` | 403, `deleted_at` toujours vide |
+| Gestionnaire supprime un client qui a 2 ventes | ligne toujours en base, `deleted_at` rempli, ses 2 ventes intactes et consultables |
+| Liste et recherche « Rakoto » après suppression ; fiche du client supprimé | absent de la liste ; fiche → 404 |
+| Client supprimé dans le formulaire « Nouvelle vente » | absent de la liste des clients |
+| Vendeur ouvre `/corbeille` | 403 |
+| Gestionnaire : POST direct de suppression définitive | 403, ligne conservée |
+| Admin : suppression définitive d'un client qui a des ventes (page puis POST forcé) | page « Suppression impossible : cet élément figure dans 2 vente(s) » sans bouton ; POST refusé, ligne conservée |
+| Admin : suppression définitive d'un client sans vente | ligne effacée de la base |
+| Article vendu placé dans la corbeille | la vente n° 1 affiche toujours l'article et son prix figé ; suppression définitive refusée |
+| Restauration par le gestionnaire (client, article) | `deleted_at` remis à vide, de nouveau dans les listes |
+| Catégorie avec articles | suppression refusée |
 
 ---
 
@@ -157,40 +193,60 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** le 09/12/2026 (ETU 4364), avec le compte vendeur `mialy@patte.fr`, requêtes POST envoyées directement au serveur :
+
+- `POST /profil` avec `nom=Mialy R.` et un champ ajouté à la main `role=admin` → 303 ; en base : nom modifié, **rôle toujours `vendeur`**. Le champ n'est lu nulle part (`ProfileModel::validerInfos()` ne lit que `nom` et `email`, aucune requête du profil ne touche `users.role`).
+- `POST /profil/mot-de-passe` avec `role=admin` en plus → mot de passe changé, rôle toujours `vendeur`.
+- `POST /inscription` (compte équipe) avec `role=admin` → compte créé avec le rôle `vendeur`.
+- Changement d'e-mail sans mot de passe → 422 « Pour changer d'e-mail, saisissez votre mot de passe actuel. » ; avec un faux mot de passe → 422 ; avec l'e-mail d'un autre compte → 422 « déjà utilisé » ; avec le bon mot de passe → enregistré.
+- Ancien mot de passe faux → 422 « Mot de passe actuel incorrect. » ; nouveau trop court → 422 ; confirmation différente → 422 ; tout correct → 303 et message « Mot de passe modifié. ».
+- Reconnexion réussie avec le nouvel e-mail et le nouveau mot de passe.
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** le 09/12/2026 (ETU 4364), dans Chromium piloté par un script, puis sur téléphone (390 px) :
+
+- **Liste des articles** filtrée et triée (`/articles?q=cro&tri=prix&ordre=DESC`) → détail d'un article → retour : même adresse, la recherche « cro » est toujours dans le champ, le tri est conservé. Le fil d'Ariane du détail ramène aussi à cette liste filtrée.
+- **Création d'un client** → redirection vers sa fiche (Post/Redirect/Get) avec « ✔ Client … créé. » ; rafraîchir la fiche ne recrée rien et le message ne s'affiche qu'une fois ; retour vers le formulaire puis nouvel envoi → refusé par le jeton : « Ce formulaire a déjà été envoyé… », toujours un seul client.
+- **Formulaire en erreur** (article sans prix ni stock) : messages sous les champs, nom saisi conservé.
+- **Détail d'une vente**, **fiche client**, **profil**, **corbeille** : retour et rafraîchissement sans erreur ni renvoi de formulaire.
+- Corrections faites : après un retour arrière, le navigateur réaffichait le formulaire depuis son cache avec le bouton bloqué sur « Enregistrement… » (impossible de renvoyer) → le bouton est remis à neuf au retour. Le fil d'Ariane, présent seulement sur le détail d'un article, a été ajouté aux fiches et formulaires (clients, articles, catégories, ventes, mot de passe d'un client, corbeille).
+- **Aucune trace technique** : le mode de Tracy est maintenant choisi dans `config.php` (`'debug' => false` par défaut). Adresses piégées essayées : `/clients?q[]=x`, `/articles?q[]=x&tri[]=a`, `/ventes?du[]=1&statut[]=x`, `/articles/abc`, `/clients/99999`, `/inexistant` → pages normales ou 404 en français, aucun nom de fichier ni message PHP à l'écran (les avertissements sont écrits dans `app/log/`). Base rendue illisible exprès → page 500 « Une erreur est survenue… » sans détail, erreur complète dans `app/log/`.
+- Messages : ✔ succès, ⚠ erreur, ℹ information, toujours avec texte ; colonne triée en gras + soulignée + ▲/▼ ; étiquettes de stock « ✔ En stock » / « ⚠ Stock bas ».
 
 ---
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : **minimum 4,59:1** sur 723 textes, 17 écrans ; aucun sous 4,5:1)
+- [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+
+- **Charte** : `docs/charte.md` ; **maquettes** (captures ordinateur et téléphone) : `docs/maquettes/`.
+- **Boutons** : trois niveaux seulement — principal vert (`.bouton`), secondaire ambre (`.bouton.secondaire`), danger rouge (`.bouton.danger`) ; actions de ligne en liens texte. Champs, tableaux, cartes et messages partagent les mêmes classes sur tous les écrans. Correction : le « ⚠ » des erreurs de champ apparaissait deux fois (CSS + texte).
+- **Contraste**, mesuré le 09/12/2026 dans Chromium : un script parcourt chaque texte visible de 17 écrans (public et équipe, dont un formulaire en erreur), lit sa couleur et la couleur réelle de son fond, et applique la formule de contraste WCAG 2.1. Premier passage : **1 échec**, l'en-tête de la colonne triée (vert `#2E7D5B` sur vert clair `#E6F2EC`) à **4,35:1** → passé en vert foncé, **8,43:1**. Second passage : minimum **4,59:1** (« ✔ Oui » vert sur fond vert clair). Textes sur dégradé, calculés avec la même formule aux deux extrémités : blanc sur l'en-tête vert 5,00:1 à 9,68:1 ; texte foncé sur bouton ambre 7,86:1 (survol 5,09:1) ; blanc sur bouton rouge 5,62:1 à 9,77:1.
+- **Téléphone** (390 px), menu, tableaux, formulaires, tableau de bord : largeur de page mesurée sur 12 écrans. Corrections : la corbeille débordait de 108 px et les fiches client, article et vente de 266, 186 et 67 px (tableaux trop larges dans une grille) → tableaux qui défilent dans leur carte, plus aucun débordement ; les liens d'action s'empilaient dans les tableaux (lignes de 197 px de haut) → une seule ligne (76 px).
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+À faire : test du parcours « prendre une commande » par une personne extérieure au binôme (pas encore réalisé).
 
 ---
 
@@ -199,7 +255,7 @@
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
 - [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
+- [x] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**

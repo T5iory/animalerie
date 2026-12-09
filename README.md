@@ -73,6 +73,7 @@ php scripts/init_db.php
 
 - `vendor/`, `app/config/config.php` et la base `database/database.sqlite` ne sont pas suivis par Git : chacun les recrée avec ces commandes.
 - `scripts/init_db.php` recrée la base depuis `database/schema.sql` et `database/seed.sql`. L’ancienne base est d’abord copiée dans `database/database.sqlite.bak`.
+- Base déjà existante, créée avant le niveau 2 (sans la colonne `products.image`) et dont on veut garder les données : appliquer une fois `database/migration_001_niveau2.sql` (`sqlite3 database/database.sqlite < database/migration_001_niveau2.sql`, après une copie de sauvegarde). Le détail des changements est en tête du fichier.
 
 ## Lancement
 
@@ -132,7 +133,7 @@ app/
 ├── models/       Accès à la base SQLite
 ├── utils/        Fonctions communes, droits par rôle
 └── views/        Pages HTML
-database/         Schéma, données de démonstration, base locale
+database/         Schéma, données de démonstration, migration, base locale
 docs/             TODO du binôme et suivi
 public/           Document racine du serveur (CSS, JS, images)
 scripts/          init_db.php
