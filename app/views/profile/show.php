@@ -2,7 +2,7 @@
 /** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp */
 $roles = ['vendeur' => 'Vendeur (utilisateur)', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
 $err = function (array $erreurs, string $champ): string {
-	return !empty($erreurs[$champ]) ? '<p class="erreur-champ" id="err-' . $champ . '">⚠ ' . e($erreurs[$champ]) . '</p>' : '';
+	return !empty($erreurs[$champ]) ? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>' : '';
 };
 $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
 ?>

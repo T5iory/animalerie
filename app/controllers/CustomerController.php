@@ -86,13 +86,10 @@ class CustomerController
 		$passwordConfirm = (string)(Flight::request()->data->password_confirm ?? '');
 
 		if ($password !== '' || $passwordConfirm !== '') {
-			if ($password === '') {
-				$erreurs['password'] = 'Le mot de passe est obligatoire si vous souhaitez créer un compte web.';
-			} elseif (strlen($password) < 8) {
-				$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-			}
-			if ($password !== $passwordConfirm) {
-				$erreurs['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+			$erreurs += self::validerMotDePasse($password, $passwordConfirm);
+			// L'e-mail sert d'identifiant de connexion : sans lui, le compte web serait inutilisable
+			if ($donnees['email'] === '' && !isset($erreurs['email'])) {
+				$erreurs['email'] = 'Un e-mail est obligatoire pour créer un accès au site (il sert à se connecter).';
 			}
 		}
 
@@ -197,7 +194,7 @@ class CustomerController
 	public function passwordForm(string $id): void
 	{
 		$user = exigerDroit('clients.mot_de_passe');
-		$client = $this->trouverOu404($id);
+		$client = $this->exigerEmail($this->trouverOu404($id));
 
 		rendrePage('Modifier le mot de passe', rendreVue('customers/password', [
 			'client'   => $client,
@@ -213,7 +210,7 @@ class CustomerController
 	{
 		$user = exigerDroit('clients.mot_de_passe');
 		verifierCsrf();
-		$client = $this->trouverOu404($id);
+		$client = $this->exigerEmail($this->trouverOu404($id));
 
 		if (!jetonEnvoiValide()) {
 			flash('succes', 'Ce formulaire a déjà été envoyé : modification déjà prise en compte.');
@@ -223,17 +220,9 @@ class CustomerController
 		$password = (string)(Flight::request()->data->password ?? '');
 		$passwordConfirm = (string)(Flight::request()->data->password_confirm ?? '');
 
-		$erreurs = [];
-		if ($password === '') {
-			$erreurs['password'] = 'Le mot de passe est obligatoire.';
-		} elseif (strlen($password) < 8) {
-			$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-		}
-		if ($password !== $passwordConfirm) {
-			$erreurs['password_confirm'] = 'Les mots de passe ne correspondent pas.';
-		}
-
-		if (!empty($erreurs)) {
+		$erreurs = self::validerMotDePasse($password, $passwordConfirm);
+		if ($erreurs !== []) {
+			$this->app->response()->status(422);
 			rendrePage('Modifier le mot de passe', rendreVue('customers/password', [
 				'client'   => $client,
 				'erreurs'  => $erreurs,
@@ -247,6 +236,36 @@ class CustomerController
 		$this->model->mettreAJourMotDePasse((int)$id, $password);
 		flash('succes', 'Mot de passe du client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » mis à jour.');
 		rediriger('/clients/' . (int)$id);
+	}
+
+	/**
+	 * Règles du mot de passe d'un compte web client (création et modification) :
+	 * 8 à 72 caractères (72 = limite de bcrypt), confirmation identique.
+	 */
+	private static function validerMotDePasse(string $password, string $confirmation): array
+	{
+		$erreurs = [];
+		if ($password === '') {
+			$erreurs['password'] = 'Le mot de passe est obligatoire.';
+		} elseif (mb_strlen($password) < 8) {
+			$erreurs['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+		} elseif (strlen($password) > 72) {
+			$erreurs['password'] = 'Le mot de passe ne doit pas dépasser 72 caractères.';
+		}
+		if (!isset($erreurs['password']) && $password !== $confirmation) {
+			$erreurs['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+		}
+		return $erreurs;
+	}
+
+	/** Un compte web exige un e-mail (identifiant de connexion du client). */
+	private function exigerEmail(array $client): array
+	{
+		if (trim((string)$client['email']) === '') {
+			flash('erreur', 'Ce client n\'a pas d\'e-mail : ajoutez-en un (bouton « Modifier ») avant de lui donner un mot de passe.');
+			rediriger('/clients/' . (int)$client['id']);
+		}
+		return $client;
 	}
 
 	private function afficherFormulaire(?array $client, array $erreurs, array $user): void

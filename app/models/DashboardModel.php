@@ -38,6 +38,16 @@ class DashboardModel
 		$stmt->execute([$aujourdhui]);
 		$jour = $stmt->fetch(PDO::FETCH_ASSOC);
 
+		// Période choisie : CA des ventes payées + ventes en attente (en cours, à encaisser)
+		$stmt = $this->db->prepare(
+			"SELECT COALESCE(SUM(CASE WHEN statut = 'payee' THEN total END), 0) AS ca,
+			        COUNT(CASE WHEN statut = 'en_cours' THEN 1 END) AS en_attente,
+			        COALESCE(SUM(CASE WHEN statut = 'en_cours' THEN total END), 0) AS montant_attente
+			 FROM orders WHERE deleted_at IS NULL AND date(created_at) BETWEEN ? AND ?"
+		);
+		$stmt->execute([$debut, $aujourdhui]);
+		$periode = $stmt->fetch(PDO::FETCH_ASSOC);
+
 		$stmt = $this->db->prepare(
 			"SELECT p.id, p.nom, SUM(l.quantite) AS quantite
 			 FROM order_lines l
@@ -76,6 +86,9 @@ class DashboardModel
 		return [
 			'ca_jour'        => (float)$jour['ca'],
 			'nb_ventes_jour' => (int)$jour['nb'],
+			'ca_periode'     => (float)$periode['ca'],
+			'en_attente'     => (int)$periode['en_attente'],
+			'montant_attente'=> (float)$periode['montant_attente'],
 			'top_article'    => $top === false ? null : [
 				'id'       => (int)$top['id'],
 				'nom'      => $top['nom'],

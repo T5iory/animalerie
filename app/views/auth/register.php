@@ -22,11 +22,11 @@ $erreurs = $erreurs ?? [];
 		<?php if (isset($erreurs['email'])): ?><p class="erreur-champ"><?= e($erreurs['email']) ?></p><?php endif; ?>
 
 		<label for="password">Mot de passe (8 caractères minimum)</label>
-		<input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+		<input type="password" id="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
 		<?php if (isset($erreurs['password'])): ?><p class="erreur-champ"><?= e($erreurs['password']) ?></p><?php endif; ?>
 
 		<label for="confirmation">Confirmer le mot de passe</label>
-		<input type="password" id="confirmation" name="confirmation" required minlength="8" autocomplete="new-password">
+		<input type="password" id="confirmation" name="confirmation" required minlength="8" maxlength="72" autocomplete="new-password">
 		<?php if (isset($erreurs['confirmation'])): ?><p class="erreur-champ"><?= e($erreurs['confirmation']) ?></p><?php endif; ?>
 
 		<button type="submit" class="bouton">S'inscrire</button>

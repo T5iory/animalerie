@@ -1,39 +1,39 @@
 <?php
 /** @var array $client @var array $user @var array $erreurs @var string $urlListe */
-$erreurs = $erreurs ?? [];
+$erreurs ??= [];
+$nomClient = $client['prenom'] . ' ' . $client['nom'];
+$aria = fn(string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
+$erreur = fn(string $champ) => !empty($erreurs[$champ])
+	? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>'
+	: '';
 ?>
-<a class="lien" href="<?= e($urlListe) ?>">← Retour à la liste des clients</a>
-<a class="lien" href="/clients/<?= (int)$client['id'] ?>">← Retour au client</a>
+<?= filAriane(['Clients' => $urlListe, $nomClient => '/clients/' . (int)$client['id'], 'Mot de passe du site' => null]) ?>
 
 <div class="carte carte-formulaire">
-	<h2>Modifier le mot de passe de <?= e($client['prenom']) ?> <?= e($client['nom']) ?></h2>
+	<h1>Mot de passe de <?= e($nomClient) ?></h1>
+	<div class="message message-alerte">⚠ Ce mot de passe est celui que le client utilise pour se connecter sur le site (identifiant : <?= e($client['email']) ?>).</div>
+	<?php if ($erreurs !== []): ?>
+		<div class="message message-erreur" role="alert">⚠ Le mot de passe n'a pas été modifié : corrigez le(s) champ(s) signalé(s).</div>
+	<?php endif; ?>
 
-	<div class="alerte">
-		<p><strong>⚠ Attention :</strong> Cette action modifie le mot de passe que le client utilise pour se connecter sur le site web.</p>
-	</div>
-
-	<form method="POST" action="/clients/<?= (int)$client['id'] ?>/mot-de-passe">
+	<form method="POST" action="/clients/<?= (int)$client['id'] ?>/mot-de-passe" class="formulaire" novalidate>
 		<?= champCsrf() ?>
 		<?= champEnvoiUnique() ?>
 
-		<div class="form-groupe">
-			<label for="password">Nouveau mot de passe * (min. 8 caractères)</label>
-			<input type="password" id="password" name="password" required minlength="8">
-			<?php if (isset($erreurs['password'])): ?>
-				<p class="erreur"><?= e($erreurs['password']) ?></p>
-			<?php endif; ?>
+		<div class="champ">
+			<label for="password">Nouveau mot de passe * (8 à 72 caractères)</label>
+			<input type="password" id="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password" <?= $aria('password') ?>>
+			<?= $erreur('password') ?>
 		</div>
 
-		<div class="form-groupe">
+		<div class="champ">
 			<label for="password_confirm">Confirmer le mot de passe *</label>
-			<input type="password" id="password_confirm" name="password_confirm" required minlength="8">
-			<?php if (isset($erreurs['password_confirm'])): ?>
-				<p class="erreur"><?= e($erreurs['password_confirm']) ?></p>
-			<?php endif; ?>
+			<input type="password" id="password_confirm" name="password_confirm" required minlength="8" maxlength="72" autocomplete="new-password" <?= $aria('password_confirm') ?>>
+			<?= $erreur('password_confirm') ?>
 		</div>
 
 		<div class="actions-formulaire">
-			<button type="submit" class="bouton">Mettre à jour le mot de passe</button>
+			<button type="submit" class="bouton" data-chargement="Enregistrement…">Mettre à jour le mot de passe</button>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>">Annuler</a>
 		</div>
 	</form>

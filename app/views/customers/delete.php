@@ -1,6 +1,7 @@
 <?php
 /** @var array $client @var int $nbVentes @var array $user */
 ?>
+<?= filAriane(['Clients' => '/clients', $client['prenom'] . ' ' . $client['nom'] => '/clients/' . (int)$client['id'], 'Supprimer' => null]) ?>
 <div class="carte carte-alerte">
 	<h1>Confirmer la suppression</h1>
 	<p>Voulez-vous vraiment supprimer le client <strong><?= e($client['prenom'] . ' ' . $client['nom']) ?></strong> ?</p>

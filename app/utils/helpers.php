@@ -94,6 +94,8 @@ const DROITS = [
 	'clients.modifier'  => ['vendeur', 'gestionnaire', 'admin'],
 	'clients.supprimer' => ['gestionnaire', 'admin'],
 	'clients.restaurer' => ['gestionnaire', 'admin'],
+	// Suppression définitive depuis la corbeille : administrateur seul (irréversible)
+	'corbeille.purger'  => ['admin'],
 	// Mot de passe du compte web d'un client : action sensible, pas pour le vendeur
 	'clients.mot_de_passe' => ['gestionnaire', 'admin'],
 	'articles.voir'     => ['vendeur', 'gestionnaire', 'admin'],
@@ -352,6 +354,21 @@ function pagination(array $bornes, string $param = 'page', string $libelle = 'é
 		: '<span class="page page-inactive" aria-hidden="true">Suivant ›</span>';
 	$html .= '<span class="muted petit">Page ' . $page . ' / ' . $pages . ' — ' . $total . ' ' . e($libelle) . '</span>';
 	return $html . '</nav>';
+}
+
+/**
+ * Fil d'Ariane des écrans de détail et de formulaire.
+ * $etapes : [libellé => lien, …] ; la dernière étape (page courante) a un lien null.
+ */
+function filAriane(array $etapes): string
+{
+	$morceaux = [];
+	foreach ($etapes as $libelle => $lien) {
+		$morceaux[] = $lien === null
+			? '<span aria-current="page">' . e($libelle) . '</span>'
+			: '<a href="' . e($lien) . '">' . e($libelle) . '</a>';
+	}
+	return '<nav class="fil-ariane" aria-label="Fil d\'Ariane">' . implode(' <span aria-hidden="true">›</span> ', $morceaux) . '</nav>';
 }
 
 /**

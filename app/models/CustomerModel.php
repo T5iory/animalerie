@@ -152,11 +152,18 @@ class CustomerModel
 		if ($donnees['prenom'] === '' || mb_strlen($donnees['prenom']) > 100) {
 			$erreurs['prenom'] = 'Le prénom est obligatoire (100 caractères max).';
 		}
-		if ($donnees['telephone'] === '' || !preg_match('/^[0-9+\s().-]{8,20}$/', $donnees['telephone'])) {
-			$erreurs['telephone'] = 'Numéro de téléphone invalide (8 à 20 chiffres).';
+		// Caractères autorisés : chiffres, espaces, + ( ) . - ; et il faut 8 à 15 CHIFFRES réels
+		// (sinon « -------- » passait la règle de longueur sans contenir un seul chiffre).
+		$nbChiffres = preg_match_all('/\d/', $donnees['telephone']);
+		if ($donnees['telephone'] === '') {
+			$erreurs['telephone'] = 'Le téléphone est obligatoire (ex. 034 12 345 67).';
+		} elseif (!preg_match('/^[0-9+\s().-]{8,20}$/', $donnees['telephone']) || $nbChiffres < 8 || $nbChiffres > 15) {
+			$erreurs['telephone'] = 'Numéro de téléphone invalide : 8 à 15 chiffres, espaces et + ( ) . - acceptés (ex. 034 12 345 67).';
 		}
-		if ($donnees['email'] !== '' && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
-			$erreurs['email'] = 'Adresse e-mail invalide.';
+		if (mb_strlen($donnees['email']) > 255) {
+			$erreurs['email'] = 'Adresse e-mail trop longue (255 caractères max).';
+		} elseif ($donnees['email'] !== '' && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
+			$erreurs['email'] = 'Adresse e-mail invalide (exemple : prenom.nom@mail.mg).';
 		}
 		if (mb_strlen($donnees['adresse']) > 255) {
 			$erreurs['adresse'] = 'Adresse trop longue (255 caractères max).';
@@ -312,5 +319,35 @@ class CustomerModel
 			'UPDATE customers SET password_hash = ? WHERE id = ? AND deleted_at IS NULL'
 		);
 		return $stmt->execute([$passwordHash, $id]);
+	}
+
+	/**
+	 * Suppression définitive d'un client déjà dans la corbeille (administrateur).
+	 * Règle des données liées : BLOCAGE. Un client qui a des ventes n'est jamais effacé,
+	 * sinon l'historique des ventes et le chiffre d'affaires perdraient leur client.
+	 *
+	 * @return string 'ok' | 'lie' (ventes rattachées) | 'absent' (pas dans la corbeille)
+	 */
+	public function supprimerDefinitivement(int $id): string
+	{
+		if ($this->trouverSupprime($id) === null) {
+			return 'absent';
+		}
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ?');
+		$stmt->execute([$id]);
+		if ((int)$stmt->fetchColumn() > 0) {
+			return 'lie';
+		}
+		$stmt = $this->db->prepare('DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL');
+		$stmt->execute([$id]);
+		return $stmt->rowCount() === 1 ? 'ok' : 'absent';
+	}
+
+	/** Nombre de ventes d'un client, y compris s'il est dans la corbeille. */
+	public function nombreVentesTotal(int $id): int
+	{
+		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ?');
+		$stmt->execute([$id]);
+		return (int)$stmt->fetchColumn();
 	}
 }

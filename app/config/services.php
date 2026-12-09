@@ -55,13 +55,25 @@ use Tracy\Debugger;
  *   - Debugger::$email: send error notifications to email
  *
  * Example Tracy setups:
- *   Debugger::enable(); // Auto-detects environment
+ *   // Mode choisi dans config.php ('debug'). Par défaut : production.
+//  - production : aucune trace technique à l'écran ; l'erreur est écrite dans app/log/
+//    et l'utilisateur voit une page d'erreur simple, en français (app/views/erreur500.php).
+//  - développement ('debug' => true) : barre Tracy et détail des erreurs, pour le binôme seulement.
+$modeDebug = (bool)($config['debug'] ?? false);
+Debugger::enable($modeDebug ? Debugger::Development : Debugger::Production);
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'erreur500.php';
  *   Debugger::enable(Debugger::Development); // Explicitly set environment
  *   Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
+// Mode choisi dans config.php ('debug'). Par défaut : production.
+//  - production : aucune trace technique à l'écran ; l'erreur est écrite dans app/log/
+//    et l'utilisateur voit une page d'erreur simple, en français (app/views/erreur500.php).
+//  - développement ('debug' => true) : barre Tracy et détail des erreurs, pour le binôme seulement.
+$modeDebug = (bool)($config['debug'] ?? false);
+Debugger::enable($modeDebug ? Debugger::Development : Debugger::Production);
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . 'erreur500.php';
 // Debugger::enable(Debugger::Development); // Explicitly set environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory

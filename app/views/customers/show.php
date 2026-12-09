@@ -2,6 +2,7 @@
 /** @var array $client @var array $ventes @var array $user @var string $urlListe */
 $peutSupprimer = peut('clients.supprimer', $user);
 ?>
+<?= filAriane(['Clients' => $urlListe, $client['prenom'] . ' ' . $client['nom'] => null]) ?>
 <div class="barre-actions">
 	<h1><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
 	<div>
@@ -11,7 +12,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 		<?php if (peut('clients.modifier', $user)): ?>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier">Modifier</a>
 		<?php endif; ?>
-		<?php if (peut('clients.mot_de_passe', $user)): ?>
+		<?php if (peut('clients.mot_de_passe', $user) && trim((string)$client['email']) !== ''): ?>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/mot-de-passe">Mot de passe</a>
 		<?php endif; ?>
 		<?php if ($peutSupprimer): ?>
@@ -47,7 +48,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 		<?php if (empty($ventes['ventes'])): ?>
 			<p class="muted">Ce client n'a encore aucune vente.</p>
 		<?php else: ?>
-			<table class="tableau">
+			<div class="tableau-conteneur"><table class="tableau">
 				<thead>
 					<tr><th>N°</th><th>Date</th><th>Statut</th><th>Articles</th><th class="nombre">Total</th><th>Vendeur</th></tr>
 				</thead>
@@ -67,7 +68,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
-			</table>
+			</table></div>
 			<?= pagination($ventes, 'page', 'vente(s)') ?>
 		<?php endif; ?>
 	</div>

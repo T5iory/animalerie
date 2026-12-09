@@ -21,6 +21,15 @@ class OrderModel
 		'annulee'  => [],
 	];
 
+	/** Colonnes triables de la liste des ventes : liste blanche (jamais une colonne venue de l'URL). */
+	public const COLONNES_TRI = [
+		'date'   => 'o.created_at',
+		'id'     => 'o.id',
+		'client' => 'c.nom',
+		'statut' => 'o.statut',
+		'total'  => 'o.total',
+	];
+
 	private PDO $db;
 
 	public function __construct(PDO $db)
@@ -107,8 +116,10 @@ class OrderModel
 	 *
 	 * @param array{statut?:string,du?:string,au?:string,q?:string} $filtres  dates au format AAAA-MM-JJ
 	 */
-	public function lister(int $page, int $parPage, array $filtres): array
+	public function lister(int $page, int $parPage, array $filtres, string $tri = 'date', string $ordre = 'DESC'): array
 	{
+		$colonne = self::COLONNES_TRI[$tri] ?? self::COLONNES_TRI['date'];
+		$ordre = strtoupper($ordre) === 'ASC' ? 'ASC' : 'DESC';
 		$where = 'o.deleted_at IS NULL';
 		$params = [];
 		if (isset(self::TRANSITIONS[$filtres['statut'] ?? ''])) {
@@ -146,7 +157,7 @@ class OrderModel
 			"SELECT o.id, o.statut, o.total, o.created_at, o.customer_id,
 			        c.prenom || ' ' || c.nom AS client, u.nom AS vendeur
 			 $from WHERE $where
-			 ORDER BY o.created_at DESC, o.id DESC
+			 ORDER BY $colonne $ordre, o.id $ordre
 			 LIMIT ? OFFSET ?"
 		);
 		$i = 1;

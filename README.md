@@ -14,8 +14,8 @@ Répartition du binôme (détail dans `docs/todo-A.md` et `docs/todo-B.md`) :
 - Déconnexion avec destruction de la session.
 - Liste paginée des clients, détail avec ses ventes et leurs lignes (une seule requête jointe, pas de N+1), page 404.
 - Ventes : création avec plusieurs lignes, prix unitaire figé, total calculé côté serveur, **transaction PDO** (vente + lignes + baisse du stock, ou rien), refus clair si le stock est insuffisant.
-- Liste des ventes filtrée par statut, période et client, avec pagination ; détail avec ses lignes ; annulation qui remet le stock.
-- Requêtes du tableau de bord (`DashboardModel`) : mêmes règles que la liste des ventes, donc les totaux se recoupent.
+- Liste des ventes filtrée par statut, période et client, triable par colonne (n°, date, client, statut, total ; liste blanche côté serveur), avec pagination ; détail avec ses lignes ; annulation qui remet le stock.
+- Requêtes du tableau de bord (`DashboardModel`) : CA et ventes du jour, CA de la période, ventes en attente (« en cours »), article le plus vendu, CA par jour. Mêmes règles que la liste des ventes, donc les totaux se recoupent (chaque chiffre a un lien « vérifier » vers la liste filtrée).
 - Administration des comptes : changement de rôle (admin), sans pouvoir retirer le dernier administrateur.
 
 **Membre B (Sanda)** : écriture des clients, articles et filtres, profil, design, droits par rôle, données de démo.
@@ -73,6 +73,7 @@ php scripts/init_db.php
 
 - `vendor/`, `app/config/config.php` et la base `database/database.sqlite` ne sont pas suivis par Git : chacun les recrée avec ces commandes.
 - `scripts/init_db.php` recrée la base depuis `database/schema.sql` et `database/seed.sql`. L’ancienne base est d’abord copiée dans `database/database.sqlite.bak`.
+- Base déjà existante, créée avant le niveau 2 (sans la colonne `products.image`) et dont on veut garder les données : appliquer une fois `database/migration_001_niveau2.sql` (`sqlite3 database/database.sqlite < database/migration_001_niveau2.sql`, après une copie de sauvegarde). Le détail des changements est en tête du fichier.
 
 ## Lancement
 
@@ -118,7 +119,7 @@ Les comptes de l’équipe (`users`) et les comptes clients du site (`customers`
 - **Stock** : baisse à l’enregistrement d’une vente, dans la même transaction ; la baisse est conditionnelle (`stock >= quantité`), donc le stock ne devient jamais négatif, même avec deux ventes simultanées. Une annulation remet les articles en stock.
 - **Statuts** : `en cours → payée`, `en cours → annulée`, `payée → annulée`. Une vente annulée ne change plus.
 - **Commande en ligne** : créée par le client depuis le panier, statut « en cours » (payée au retrait), sans vendeur (`user_id` vide).
-- **Chiffre d’affaires** : ventes « payée » uniquement. Nombre de ventes et article le plus vendu : toutes sauf « annulée ».
+- **Chiffre d’affaires** : ventes « payée » uniquement. Nombre de ventes et article le plus vendu : toutes sauf « annulée ». Ventes en attente : statut « en cours » sur la période choisie (7, 14 ou 30 jours).
 - **Pagination** : toutes les listes affichent 10 éléments par page (`PAR_PAGE` dans `app/utils/helpers.php`), calculés par la base (`LIMIT` / `OFFSET`) ; les filtres et le tri sont conservés en changeant de page, et une page hors limites est ramenée à la dernière.
 - **Suppression** : logique (`deleted_at`) pour les clients et les articles, afin de garder l’historique des ventes ; une catégorie n’est supprimable que si aucun article n’y est rattaché.
 
@@ -132,8 +133,8 @@ app/
 ├── models/       Accès à la base SQLite
 ├── utils/        Fonctions communes, droits par rôle
 └── views/        Pages HTML
-database/         Schéma, données de démonstration, base locale
-docs/             TODO du binôme et suivi
+database/         Schéma, données de démonstration, migration, base locale
+docs/             Charte, maquettes, note de recherche, TODO du binôme
 public/           Document racine du serveur (CSS, JS, images)
 scripts/          init_db.php
 ```
