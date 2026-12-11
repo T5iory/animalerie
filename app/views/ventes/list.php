@@ -1,5 +1,5 @@
 <?php
-/** @var array $ventes @var int $total @var float $ca_payees @var int $pages @var int $page @var array $filtres @var array $user @var string $tri @var string $ordre */
+/** @var array $ventes @var int $total @var float $ca_payees @var int $pages @var int $page @var array $filtres @var string $tri @var string $ordre @var array $user */
 $filtresActifs = array_filter($filtres) !== [];
 $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(array_merge(
 	$filtres + ['tri' => $tri, 'ordre' => $ordre, 'page' => $page],
@@ -27,6 +27,10 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 	<input type="date" id="du" name="du" value="<?= e($filtres['du']) ?>">
 	<label for="au">au</label>
 	<input type="date" id="au" name="au" value="<?= e($filtres['au']) ?>">
+	<label class="case">
+		<input type="checkbox" name="retard" value="1" <?= $filtres['retard'] !== '' ? 'checked' : '' ?>>
+		En retard (plus de 48 h)
+	</label>
 	<input type="hidden" name="tri" value="<?= e($tri) ?>">
 	<input type="hidden" name="ordre" value="<?= e($ordre) ?>">
 	<button type="submit" class="bouton secondaire"><?= e(t('bouton.filtrer')) ?></button>
@@ -50,15 +54,17 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 	<p class="muted petit">Chiffre d'affaires de la sélection (ventes payées uniquement, toutes pages) : <strong><?= ariary($ca_payees) ?></strong></p>
 	<div class="carte tableau-conteneur">
 		<table class="tableau">
-			<caption class="sr-only">Liste des ventes</caption>
+			<caption class="sr-only">Liste des ventes, triée par <?= e(['date' => 'date', 'id' => 'numéro', 'client' => 'client', 'statut' => 'statut', 'total' => 'total', 'vendeur' => 'vendeur'][$tri]) ?> (<?= $ordre === 'ASC' ? 'croissant' : 'décroissant' ?>)</caption>
 			<thead>
 				<tr>
-					<th><a href="<?= e($url(['tri'=>'id','ordre'=>$tri==='id' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">N°<?= $tri==='id'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
-					<th><a href="<?= e($url(['tri'=>'date','ordre'=>$tri==='date' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Date<?= $tri==='date'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
-					<th><a href="<?= e($url(['tri'=>'client','ordre'=>$tri==='client' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Client<?= $tri==='client'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
-					<th><a href="<?= e($url(['tri'=>'statut','ordre'=>$tri==='statut' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Statut<?= $tri==='statut'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
-					<th class="nombre"><a href="<?= e($url(['tri'=>'total','ordre'=>$tri==='total' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Total<?= $tri==='total'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
-					<th><a href="<?= e($url(['tri'=>'vendeur','ordre'=>$tri==='vendeur' && $ordre==='ASC'?'DESC':'ASC','page'=>1])) ?>">Vendeur<?= $tri==='vendeur'?($ordre==='ASC'?' ▲':' ▼'):'' ?></a></th>
+					<?php foreach (['id' => 'N°', 'date' => 'Date', 'client' => 'Client', 'statut' => 'Statut', 'total' => 'Total', 'vendeur' => 'Vendeur'] as $cle => $libelle): ?>
+						<?php $nouvelOrdre = ($tri === $cle && $ordre === 'DESC') ? 'ASC' : 'DESC'; ?>
+						<th class="<?= $cle === 'total' ? 'nombre' : '' ?>" <?= $tri === $cle ? 'aria-sort="' . ($ordre === 'ASC' ? 'ascending' : 'descending') . '"' : '' ?>>
+							<a class="tri <?= $tri === $cle ? 'tri-actif' : '' ?>" href="<?= e($url(['tri' => $cle, 'ordre' => $nouvelOrdre, 'page' => 1])) ?>">
+								<?= e($libelle) ?><?= $tri === $cle ? ($ordre === 'ASC' ? ' ▲' : ' ▼') : '' ?>
+							</a>
+						</th>
+					<?php endforeach; ?>
 				</tr>
 			</thead>
 			<tbody>
