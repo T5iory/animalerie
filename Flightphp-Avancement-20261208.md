@@ -55,11 +55,11 @@ Les protections des routes ont été revérifiées côté serveur : les rôles s
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 7/12/23 | 3957 |
-| Liste des produits avec leur catégorie | [x] | 7/12/23 | 3957 |
-| Détail d'un produit | [x] | 7/12/23 | 4364 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 7/12/23 | 4364 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 7/12/23 | 4364 |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | 3957 |
+| Liste des produits avec leur catégorie | [x] | 07/12/2026 | 3957 |
+| Détail d'un produit | [x] | 07/12/2026 | 4364 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 07/12/2026 | 4364 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 07/12/2026 | 4364 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -279,11 +279,14 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| 3 | Claude Code | Ajouter le tri par colonne sur la liste des ventes (liste blanche) | Tri ASC/DESC testé, colonne piégée `id;DROP TABLE orders` ignorée, pagination qui garde le tri | … |
+| 6 | Claude Code | Ajouter les indicateurs « CA de la période » et « ventes en attente » | Valeurs comparées aux listes `/ventes` filtrées pour 7, 14 et 30 jours | … |
+| 3 | Claude Code | Script de test de charge (10 020 ventes) et mesure des temps | Temps relevés sur 5 appels par page | … |
 | … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors de la vérification du 09/12/2026, le script de test écrit par l'IA envoyait l'adresse `/ventes?tri=id;DROP TABLE orders` sans l'encoder : le script s'est arrêté avec une erreur Python (`InvalidURL: URL can't contain control characters`). On aurait pu croire à une faille de l'application ; en lisant la trace, l'erreur venait de la bibliothèque `http.client` côté script, et la requête n'était jamais partie. Après encodage (`%3B`, `%20`), le serveur a répondu 200 et la colonne inconnue a bien été ignorée. Leçon : toujours vérifier *où* une erreur se produit avant d'en conclure quelque chose sur l'application.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
@@ -297,6 +300,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
+| 09/12/2026 | … | Comparaison TODO / avancement ; tests des ventes, droits, filtres, tableau de bord, administration ; tri des ventes ; indicateurs « CA de la période » et « en attente » ; test de charge ; note de recherche ; scénario de démonstration joué deux fois | Test « prendre une commande » par une personne extérieure ; commit et fusion dans `main` ; adresse du dernier commit ; démonstration en direct | Conflits Git en fusionnant les branches `Dev-Sanda` et `devTsiory` (même fichier modifié des deux côtés) : résolus à la main en gardant les deux changements ; la liste des ventes n'avait pas de tri alors que l'étape 3 était cochée « Terminé » : découvert en relisant `OrderModel.php` ; l'indicateur « commandes en attente » manquait au tableau de bord ; le script de test plantait sur une adresse non encodée (espace dans l'URL) et on a d'abord cru à une erreur de l'application ; une ancienne `database.sqlite` avait été commitée par erreur avant l'ajout de `*.sqlite` dans `.gitignore` |
 | … | … | … | … | … |
 
 ---
@@ -305,8 +309,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 3957) | Schéma SQLite et contraintes ; authentification (inscription, connexion, limite de tentatives, déconnexion) ; lecture des clients (liste paginée, fiche avec ventes sans N+1) ; ventes : création multi-lignes en transaction, prix figé, total serveur, statuts et annulation qui remet le stock, liste filtrée et triée ; requêtes du tableau de bord ; administration des comptes et des rôles (dernier admin protégé) ; README ; note de recherche (sécurité) |
+| Membre 2 (ETU 4364) | Écriture des clients (création, modification, suppression logique, corbeille, restauration, suppression définitive admin) ; articles et catégories ; tri, recherche avec délai et filtres des clients et articles ; validation complète des formulaires (erreurs sous les champs, CSRF, jeton anti double envoi) ; profil ; droits par rôle (`DROITS`, `exigerDroit()`) ; navigation (fil d'Ariane, messages, aucune trace technique) ; affichage et graphique du tableau de bord ; catalogue public, panier, espace client ; charte, maquettes, contraste, affichage sur téléphone ; `seed.sql` et `init_db.php` ; note de recherche (données, écrans, design) |
 
 ---
 

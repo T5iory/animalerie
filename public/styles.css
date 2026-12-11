@@ -316,7 +316,7 @@ dl.details dd { margin: 0; }
 code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
 
 /* ---------- Tableau de bord ---------- */
-.grille-indicateurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e4); margin-top: var(--e3); }
+.grille-indicateurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--e4); margin-top: var(--e3); }
 .indicateur { margin-bottom: 0; border-top: 4px solid var(--accent); }
 .indicateur-libelle { font-size: var(--t-petit); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
 .indicateur-valeur { font-size: var(--t-h1); font-weight: 800; line-height: 1.2; margin: var(--e1) 0; font-variant-numeric: tabular-nums; }

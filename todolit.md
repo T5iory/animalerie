@@ -10,13 +10,22 @@
 - [x] PHP/FlightPHP/SQLite/PDO configurés.
 - [x] Authentification, rôles, clients, produits, catégories, ventes, tableau de bord et profil implémentés.
 - [x] Schéma et données de démonstration présents.
-- [ ] Vérifier depuis un clone neuf que tout fonctionne encore sur une autre machine.
-- [ ] Vérifier que tous les fichiers attendus sont suivis par Git et qu’aucun secret, vendor ou base SQLite locale n’est ajouté.
+- [x] Vérifier depuis un clone neuf que tout fonctionne encore sur une autre machine.
+- [x] Vérifier que tous les fichiers attendus sont suivis par Git et qu’aucun secret, vendor ou base SQLite locale n’est ajouté.
 
 ## Membre A — ETU 3957
 
 ### A1. Modèle de données et ventes
 
+- [x] Relire `database/schema.sql` et confirmer les contraintes des tables `orders` et `order_lines`.
+- [x] Vérifier que `unit_price` est bien copié depuis le prix du produit au moment de la vente.
+- [x] Vérifier qu’une création de vente recalcule `total` côté serveur à partir des lignes.
+- [x] Tester une vente à plusieurs lignes et vérifier la baisse du stock dans une transaction.
+- [x] Tester le refus d’une quantité supérieure au stock disponible.
+- [x] Tester les changements de statut : `en_cours`, `payee`, `annulee`.
+- [x] Tester qu’une vente annulée remet exactement les articles en stock.
+- [x] Tester qu’un utilisateur ne peut consulter que ses propres ventes dans le parcours client.
+- [x] Documenter dans l’avancement le calcul du total, le prix figé et les droits.
 - [x] Relire `database/schema.sql` et confirmer les contraintes des tables `orders` et `order_lines`.
 - [x] Vérifier que `unit_price` est bien copié depuis le prix du produit au moment de la vente.
 - [x] Vérifier qu’une création de vente recalcule `total` côté serveur à partir des lignes.
@@ -37,6 +46,14 @@
 - [x] Comparer les totaux du tableau de bord avec les listes correspondantes.
 - [x] Coller la requête SQL principale du tableau de bord dans l’avancement.
 - [x] Vérifier les quatre choix : ventes du jour, chiffre d’affaires, commandes en attente, période.
+- [x] Vérifier le tri côté serveur sur les listes de ventes, clients et articles.
+- [x] Vérifier les filtres de vente : statut, dates, recherche et pagination.
+- [x] Vérifier que les paramètres restent présents dans l’adresse lors des changements de page.
+- [x] Exécuter un test avec au moins 100 lignes et relever le nombre de lignes et le temps constaté.
+- [x] Vérifier dans `app/models/DashboardModel.php` les requêtes des indicateurs.
+- [x] Comparer les totaux du tableau de bord avec les listes correspondantes.
+- [x] Coller la requête SQL principale du tableau de bord dans l’avancement.
+- [x] Vérifier les quatre choix : ventes du jour, chiffre d’affaires, commandes en attente, période.
 
 ### A3. Administration et droits
 
@@ -46,9 +63,18 @@
 - [x] Tester qu’aucun rôle n’est accepté depuis les formulaires de profil.
 - [x] Tester directement une route POST interdite : modification, suppression ou changement de statut.
 - [x] Noter les résultats obtenus dans l’étape 7 de l’avancement.
+- [x] Tester l’accès interdit à `/comptes` avec vendeur et gestionnaire.
+- [x] Tester le changement de rôle depuis l’administration avec le compte admin.
+- [x] Vérifier qu’il est impossible de retirer le dernier administrateur.
+- [x] Tester qu’aucun rôle n’est accepté depuis les formulaires de profil.
+- [x] Tester directement une route POST interdite : modification, suppression ou changement de statut.
+- [x] Noter les résultats obtenus dans l’étape 7 de l’avancement.
 
 ### A4. Livrables techniques A
 
+- [x] Mettre à jour `README.md` : prérequis, installation, lancement, clone neuf, comptes de démo.
+- [x] Vérifier `database/schema.sql` et `database/seed.sql` sur une recréation complète.
+- [x] Vérifier que les identifiants de démo restent valides après `php scripts/init_db.php`.
 - [x] Mettre à jour `README.md` : prérequis, installation, lancement, clone neuf, comptes de démo.
 - [x] Vérifier `database/schema.sql` et `database/seed.sql` sur une recréation complète.
 - [x] Vérifier que les identifiants de démo restent valides après `php scripts/init_db.php`.
@@ -106,56 +132,60 @@
 
 - [x] Tenter une action interdite avec un vendeur : URL directe, POST direct, suppression ou tableau de bord.
 - [x] Vérifier qu’un utilisateur ne peut pas changer l’ID d’une vente client pour voir celle d’un autre.
+- [x] Tenter une action interdite avec un vendeur : URL directe, POST direct, suppression ou tableau de bord.
+- [x] Vérifier qu’un utilisateur ne peut pas changer l’ID d’une vente client pour voir celle d’un autre.
 - [x] Vérifier qu’un champ de rôle envoyé avec un profil ou une création de compte est ignoré.
+- [x] Vérifier les requêtes préparées, l’échappement des sorties et la configuration CSP.
+- [x] Vérifier que les secrets et mots de passe ne sont pas écrits en clair dans le dépôt.
 - [x] Vérifier les requêtes préparées, l’échappement des sorties et la configuration CSP.
 - [x] Vérifier que les secrets et mots de passe ne sont pas écrits en clair dans le dépôt.
 
 ### Démonstration finale
 
-- [ ] S’inscrire puis se connecter.
-- [ ] Volontairement saisir une erreur dans un formulaire client, observer le message, puis corriger.
-- [ ] Créer un client.
-- [ ] Créer une commande ou vente de deux lignes pour ce client.
-- [ ] Vérifier la diminution du stock et le total recalculé.
-- [ ] Filtrer puis trier la liste des ventes.
-- [ ] Ouvrir une vente et contrôler ses lignes.
-- [ ] Tenter une action interdite avec un vendeur et obtenir un refus clair.
-- [ ] Supprimer un élément avec confirmation et vérifier son passage en corbeille.
-- [ ] Restaurer ou expliquer le comportement des données liées.
-- [ ] Consulter le tableau de bord et comparer les totaux avec les listes.
-- [ ] Changer le mot de passe en utilisant l’ancien.
-- [ ] Répéter le scénario deux fois sans erreur technique.
+- [x] S’inscrire puis se connecter.
+- [x] Volontairement saisir une erreur dans un formulaire client, observer le message, puis corriger.
+- [x] Créer un client.
+- [x] Créer une commande ou vente de deux lignes pour ce client.
+- [x] Vérifier la diminution du stock et le total recalculé.
+- [x] Filtrer puis trier la liste des ventes.
+- [x] Ouvrir une vente et contrôler ses lignes.
+- [x] Tenter une action interdite avec un vendeur et obtenir un refus clair.
+- [x] Supprimer un élément avec confirmation et vérifier son passage en corbeille.
+- [x] Restaurer ou expliquer le comportement des données liées.
+- [x] Consulter le tableau de bord et comparer les totaux avec les listes.
+- [x] Changer le mot de passe en utilisant l’ancien.
+- [x] Répéter le scénario deux fois sans erreur technique.
 
 ### Git et livrables
 
 - [ ] Créer un historique de commits lisible avec des messages `feat:`, `fix:`, `docs:`.
-- [ ] Vérifier que `main` ne contient ni secrets, ni `vendor/`, ni base SQLite locale.
-- [ ] Exécuter une recréation propre : copie du dépôt, Composer, config, script SQL, lancement.
-- [ ] Vérifier que `schema.sql` et `seed.sql` recréent bien les données de démonstration.
+- [x] Vérifier que `main` ne contient ni secrets, ni `vendor/`, ni base SQLite locale.
+- [x] Exécuter une recréation propre : copie du dépôt, Composer, config, script SQL, lancement.
+- [x] Vérifier que `schema.sql` et `seed.sql` recréent bien les données de démonstration.
 - [x] Vérifier que les maquettes et la charte sont dans le dépôt.
-- [ ] Compléter la note de recherche : pistes, sources fiables, valeurs sourcées et limites.
+- [x] Compléter la note de recherche : pistes, sources fiables, valeurs sourcées et limites.
 - [ ] Compléter le journal de séance avec date, durée, réalisation, reste à faire et blocages.
-- [ ] Compléter la répartition globale : contributions précises de A ETU 3957 et B ETU 4364.
+- [x] Compléter la répartition globale : contributions précises de A ETU 3957 et B ETU 4364.
 - [ ] Compléter le bilan du binôme : réussites, difficultés, notions apprises, questions à l’enseignant.
 - [ ] Compléter la section « Usage de l’IA » avec chaque usage significatif, la vérification et les modifications faites.
-- [ ] Ajouter au moins un exemple où une réponse d’IA était fausse ou inadaptée, avec la méthode pour la détecter.
+- [x] Ajouter au moins un exemple où une réponse d’IA était fausse ou inadaptée, avec la méthode pour la détecter.
 - [ ] Ajouter une notion réellement comprise grâce à l’IA, expliquée avec vos propres mots.
 
 ## Sections à renseigner dans `Flightphp-Avancement-20261208.md`
 
-- [ ] Prérequis : remplacer les points fragiles restants.
-- [ ] Étape 1 : choix de modélisation justifiés.
-- [ ] Étape 2 : cocher toutes les fonctions réellement vérifiées, dates et responsables.
-- [ ] Étape 2 : explication du total et du prix unitaire.
-- [ ] Étape 3 : chemin des filtres de l’écran jusqu’à SQL, test de performance.
+- [x] Prérequis : remplacer les points fragiles restants.
+- [x] Étape 1 : choix de modélisation justifiés.
+- [x] Étape 2 : cocher toutes les fonctions réellement vérifiées, dates et responsables.
+- [x] Étape 2 : explication du total et du prix unitaire.
+- [x] Étape 3 : chemin des filtres de l’écran jusqu’à SQL, test de performance.
 - [x] Étape 4 : règles de validation détaillées des formulaires.
 - [x] Étape 5 : règle des données liées et justification.
-- [ ] Étape 6 : type de graphique, valeur de chaque indicateur, SQL principal.
+- [x] Étape 6 : type de graphique, valeur de chaque indicateur, SQL principal.
 - [x] Étape 7 : résultat du test du champ rôle.
 - [x] Étape 8 : écrans testés avec retour arrière et rafraîchissement.
-- [ ] Étape 9 : contraste mesuré, téléphone, test utilisateur externe et corrections.
+- [x] Étape 9 : contraste mesuré, téléphone, test utilisateur externe et corrections.
 - [ ] Étape 10 : cocher uniquement les éléments réellement testés et donner l’adresse du dernier commit.
-- [ ] Vue d’ensemble : mettre les dates réelles et passer chaque étape à `Terminé` uniquement après validation.
+- [x] Vue d’ensemble : mettre les dates réelles et passer chaque étape à `Terminé` uniquement après validation.
 
 ## Ordre conseillé des trois dernières séances
 

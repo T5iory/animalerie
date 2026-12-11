@@ -2,7 +2,7 @@
 /** @var array $ventes @var int $total @var float $ca_payees @var int $pages @var int $page @var array $filtres @var array $user @var string $tri @var string $ordre */
 $filtresActifs = array_filter($filtres) !== [];
 $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(array_merge(
-	$filtres + ['page' => $page],
+	$filtres + ['tri' => $tri, 'ordre' => $ordre, 'page' => $page],
 	$changements
 ), fn($v) => $v !== '' && $v !== null));
 ?>
@@ -27,6 +27,8 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 	<input type="date" id="du" name="du" value="<?= e($filtres['du']) ?>">
 	<label for="au">au</label>
 	<input type="date" id="au" name="au" value="<?= e($filtres['au']) ?>">
+	<input type="hidden" name="tri" value="<?= e($tri) ?>">
+	<input type="hidden" name="ordre" value="<?= e($ordre) ?>">
 	<button type="submit" class="bouton secondaire">Filtrer</button>
 	<?php if ($filtresActifs): ?>
 		<a class="lien" href="/ventes">Réinitialiser les filtres</a>

@@ -49,6 +49,16 @@ $periode = DashboardController::PERIODES[$jours];
 			<p class="indicateur-date muted">Aujourd'hui, hors ventes annulées · <a href="/ventes?du=<?= e(date('Y-m-d')) ?>&amp;au=<?= e(date('Y-m-d')) ?>">voir</a></p>
 		</div>
 		<div class="carte indicateur">
+			<p class="indicateur-libelle">Chiffre d'affaires de la période</p>
+			<p class="indicateur-valeur"><?= ariary($donnees['ca_periode']) ?></p>
+			<p class="indicateur-date muted">Du <?= e(dateFr($donnees['debut'])) ?> à aujourd'hui · <a href="/ventes?statut=payee&amp;du=<?= e($donnees['debut']) ?>&amp;au=<?= e(date('Y-m-d')) ?>">vérifier</a></p>
+		</div>
+		<div class="carte indicateur">
+			<p class="indicateur-libelle">Ventes en attente</p>
+			<p class="indicateur-valeur"><?= (int)$donnees['en_attente'] ?></p>
+			<p class="indicateur-date muted">« En cours », <?= ariary($donnees['montant_attente']) ?> à encaisser · <?= e($periode) ?> · <a href="/ventes?statut=en_cours&amp;du=<?= e($donnees['debut']) ?>&amp;au=<?= e(date('Y-m-d')) ?>">voir</a></p>
+		</div>
+		<div class="carte indicateur">
 			<p class="indicateur-libelle">Article le plus vendu</p>
 			<?php if (!empty($donnees['top_article'])): ?>
 				<p class="indicateur-valeur indicateur-texte"><?= e($donnees['top_article']['nom']) ?></p>
