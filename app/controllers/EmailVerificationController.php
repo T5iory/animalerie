@@ -8,8 +8,7 @@ use Flight;
 use flight\Engine;
 
 /**
- * Vérification de l'adresse e-mail (B) : renvoi du lien.
- * L'ouverture du lien (GET /verifier-email/@jeton) est traitée par A (tâches A8 et A9).
+ * Vérification de l'adresse e-mail : renvoi du lien (B), ouverture du lien (A).
  */
 class EmailVerificationController
 {
@@ -20,11 +19,31 @@ class EmailVerificationController
 		$this->app = $app;
 	}
 
+	/** GET /verifier-email/@jeton : lien reçu par e-mail (connecté ou non). */
+	public function confirmer(string $jeton): void
+	{
+		$resultat = (new EmailVerificationModel(Flight::db()))->confirmer($jeton);
+		if ($resultat['etat'] === 'ok') {
+			if ($resultat['changement']) {
+				journaliser('email_modifie', 'compte', $resultat['user_id']);
+			}
+			flash('succes', $resultat['changement']
+				? 'Nouvelle adresse confirmée : utilisez-la désormais pour vous connecter.'
+				: 'Adresse e-mail vérifiée : toutes les fonctions de votre compte sont disponibles.');
+		} else {
+			flash('erreur', [
+				'expire'  => 'Ce lien a expiré : il était valable ' . dureeLisible(VALIDITE_VERIFICATION) . '. Demandez-en un nouveau.',
+				'utilise' => 'Ce lien a déjà servi ou a été remplacé par un lien plus récent.',
+				'prise'   => 'Cette adresse est maintenant utilisée par un autre compte : votre adresse n\'a pas changé.',
+			][$resultat['etat']] ?? 'Ce lien n\'est pas valide. Vérifiez que vous l\'avez copié en entier.');
+		}
+		rediriger(utilisateurConnecte() !== null ? '/profil' : '/connexion');
+	}
+
 	public function renvoyer(): void
 	{
 		$user = exigerConnexion();
 		verifierCsrf();
-		exigerModule(EmailVerificationModel::class);
 
 		// Changement d'adresse en cours : le lien repart vers la nouvelle adresse, lue en base
 		$enAttente = (new ProfileModel(Flight::db()))->adresseEnAttente((int)$user['id']);

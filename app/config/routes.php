@@ -42,7 +42,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'formulaireReinitialisation']);
 	$router->post('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'reinitialiser']);
 
-	// ---------- Vérification de l'adresse e-mail (utilisateur connecté) ----------
+	// ---------- Vérification de l'adresse e-mail (lien : sans connexion ; renvoi : connecté) ----------
+	$router->get('/verifier-email/@jeton:[A-Za-z0-9]+', [new EmailVerificationController($app), 'confirmer']);
 	$router->post('/verifier-email/renvoyer', [new EmailVerificationController($app), 'renvoyer']);
 
 	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
