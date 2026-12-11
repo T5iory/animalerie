@@ -28,7 +28,14 @@ class OrderModel
 		'client' => 'c.nom',
 		'statut' => 'o.statut',
 		'total'  => 'o.total',
+		'vendeur' => 'u.nom',
 	];
+
+	/**
+	 * Vente en retard : « en cours » depuis plus de 48 h (table orders d'alias « o »).
+	 * 'localtime' est nécessaire : created_at est enregistré à l'heure locale.
+	 */
+	public const CONDITION_RETARD = "o.statut = 'en_cours' AND o.created_at < datetime('now','localtime','-48 hours')";
 
 	private PDO $db;
 
@@ -38,7 +45,8 @@ class OrderModel
 	}
 
 	/**
-	 * Enregistre une vente.
+	 * Enregistre une vente. Si une transaction est déjà ouverte (SubmissionTokenModel),
+	 * la vente en fait partie ; sinon, elle ouvre la sienne.
 	 *
 	 * @param array<int,int> $quantites  id article => quantité (> 0)
 	 * @param ?int           $userId     vendeur ; null pour une commande passée en ligne
@@ -54,7 +62,10 @@ class OrderModel
 			throw new VenteException('Statut de vente invalide.');
 		}
 
-		$this->db->beginTransaction();
+		$transactionIci = !$this->db->inTransaction();
+		if ($transactionIci) {
+			$this->db->beginTransaction();
+		}
 		try {
 			$stmt = $this->db->prepare('SELECT 1 FROM customers WHERE id = ? AND deleted_at IS NULL');
 			$stmt->execute([$customerId]);
@@ -103,26 +114,28 @@ class OrderModel
 				$insert->execute([$orderId, $productId, $quantite, $prix]);
 			}
 
-			$this->db->commit();
+			$this->ajouterHistorique($orderId, null, $statut, $userId);
+
+			if ($transactionIci) {
+				$this->db->commit();
+			}
 			return $orderId;
 		} catch (\Throwable $e) {
-			$this->db->rollBack();
+			if ($transactionIci) {
+				$this->db->rollBack();
+			}
 			throw $e;
 		}
 	}
 
 	/**
-	 * Liste paginée avec filtres (statut, période, client). Tout est fait par la base.
+	 * Liste paginée avec filtres (statut, période, client, retard). Tout est fait par la base.
 	 *
-	 * @param array{statut?:string,du?:string,au?:string,q?:string} $filtres  dates au format AAAA-MM-JJ
+	 * @param array{statut?:string,du?:string,au?:string,q?:string,retard?:string} $filtres  dates au format AAAA-MM-JJ
 	 */
 	public function lister(int $page, int $parPage, array $filtres, string $tri = 'date', string $ordre = 'DESC'): array
 	{
-		$colonnes = [
-			'date' => 'o.created_at', 'id' => 'o.id', 'client' => 'c.nom',
-			'statut' => 'o.statut', 'total' => 'o.total', 'vendeur' => 'u.nom',
-		];
-		$colonne = $colonnes[$tri] ?? $colonnes['date'];
+		$colonne = self::COLONNES_TRI[$tri] ?? self::COLONNES_TRI['date'];
 		$ordre = strtoupper($ordre) === 'ASC' ? 'ASC' : 'DESC';
 
 		$where = 'o.deleted_at IS NULL';
@@ -130,6 +143,9 @@ class OrderModel
 		if (isset(self::TRANSITIONS[$filtres['statut'] ?? ''])) {
 			$where .= ' AND o.statut = ?';
 			$params[] = $filtres['statut'];
+		}
+		if (!empty($filtres['retard'])) {
+			$where .= ' AND ' . self::CONDITION_RETARD;
 		}
 		if (($filtres['du'] ?? '') !== '') {
 			$where .= ' AND date(o.created_at) >= ?';
@@ -230,9 +246,10 @@ class OrderModel
 	 * Change le statut d'une vente. Une annulation remet les articles en stock,
 	 * dans la même transaction que le changement de statut.
 	 *
+	 * @param ?int $userId  auteur du changement, écrit dans l'historique
 	 * @throws VenteException transition interdite
 	 */
-	public function changerStatut(int $id, string $nouveau): void
+	public function changerStatut(int $id, string $nouveau, ?int $userId): void
 	{
 		$this->db->beginTransaction();
 		try {
@@ -255,12 +272,39 @@ class OrderModel
 				)->execute([$id, $id]);
 			}
 			$this->db->prepare('UPDATE orders SET statut = ? WHERE id = ?')->execute([$nouveau, $id]);
+			$this->ajouterHistorique($id, $actuel, $nouveau, $userId);
 
 			$this->db->commit();
 		} catch (\Throwable $e) {
 			$this->db->rollBack();
 			throw $e;
 		}
+	}
+
+	/**
+	 * Une ligne par changement de statut. Toujours appelée dans la transaction du changement :
+	 * un statut ne peut pas changer sans laisser de trace.
+	 */
+	private function ajouterHistorique(int $orderId, ?string $ancien, string $nouveau, ?int $userId): void
+	{
+		$this->db->prepare(
+			'INSERT INTO order_status_history (order_id, ancien_statut, nouveau_statut, user_id) VALUES (?, ?, ?, ?)'
+		)->execute([$orderId, $ancien, $nouveau, $userId]);
+	}
+
+	/**
+	 * Changements de statut d'une vente, du plus ancien au plus récent (une requête jointe).
+	 */
+	public function historique(int $orderId): array
+	{
+		$stmt = $this->db->prepare(
+			'SELECT h.ancien_statut, h.nouveau_statut, h.created_at, u.nom AS utilisateur
+			 FROM order_status_history h LEFT JOIN users u ON u.id = h.user_id
+			 WHERE h.order_id = ?
+			 ORDER BY h.created_at, h.id'
+		);
+		$stmt->execute([$orderId]);
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
 	/**

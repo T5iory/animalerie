@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\OrderModel;
+use app\models\SubmissionTokenModel;
 use app\models\VenteException;
 use Flight;
 use flight\Engine;
@@ -15,6 +16,9 @@ class SaleController
 {
 	/** Nombre de lignes proposées dans le formulaire de vente. */
 	private const NB_LIGNES = 5;
+
+	/** Route enregistrée avec le jeton du formulaire (protection contre les doublons). */
+	private const ROUTE_CREATION = '/ventes';
 
 	private Engine $app;
 	private OrderModel $model;
@@ -36,6 +40,7 @@ class SaleController
 			'du'     => self::date((string)($q->du ?? '')),
 			'au'     => self::date((string)($q->au ?? '')),
 			'q'      => trim((string)($q->q ?? '')),
+			'retard' => $q->retard === '1' ? '1' : '',
 		];
 		$tri   = array_key_exists((string)$q->tri, OrderModel::COLONNES_TRI) ? (string)$q->tri : 'date';
 		$ordre = strtoupper((string)($q->ordre ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
@@ -56,8 +61,7 @@ class SaleController
 		rendrePage(t('titre.vente', ['id' => (int)$id]), rendreVue('ventes/show', [
 			'vente'       => $vente,
 			'transitions' => OrderModel::TRANSITIONS[$vente['statut']] ?? [],
-			// null tant que OrderModel::historique() (tâche A13) n'est pas livrée
-			'historique'  => method_exists($this->model, 'historique') ? $this->model->historique((int)$id) : null,
+			'historique'  => $this->model->historique((int)$id),
 			'user'        => $user,
 			'urlListe'    => urlListe('ventes', '/ventes'),
 		]));
@@ -76,9 +80,19 @@ class SaleController
 		exigerDroit('ventes.creer');
 		$user = exigerEmailVerifie();
 		verifierCsrf();
-		if (!jetonEnvoiValide()) {
-			flash('succes', 'Ce formulaire a déjà été envoyé : la vente n\'a pas été enregistrée une deuxième fois.');
-			rediriger(urlListe('ventes', '/ventes'));
+
+		// Même jeton qu'un envoi déjà enregistré : on renvoie vers la vente existante
+		$jetons = new SubmissionTokenModel(Flight::db());
+		$jeton = jetonEnvoiRecu();
+		$dejaCreee = $jetons->resultat($jeton, (int)$user['id'], self::ROUTE_CREATION);
+		if ($dejaCreee !== null) {
+			flash('info', t('flash.doublon_vente', ['id' => $dejaCreee]));
+			terminerCreation('doublon', '/ventes/' . $dejaCreee);
+		}
+		if ($jeton === '' || !jetonEnvoiValide()) {
+			// Jeton inconnu (page ouverte depuis trop longtemps) : impossible d'exclure un doublon
+			flash('erreur', t('flash.formulaire_perime'));
+			terminerCreation('doublon', '/ventes/nouvelle');
 		}
 
 		$data = Flight::request()->data;
@@ -115,26 +129,34 @@ class SaleController
 
 		if ($erreurs === []) {
 			try {
+				$id = $jetons->creerUneFois($jeton, (int)$user['id'], self::ROUTE_CREATION, fn(): int =>
+					$this->model->creer($saisie['customer_id'], (int)$user['id'], $quantites, $saisie['statut']));
 				consommerJetonEnvoi();
-				$id = $this->model->creer($saisie['customer_id'], (int)$user['id'], $quantites, $saisie['statut']);
 				flash('succes', t('flash.vente_enregistree', ['id' => $id]));
-				rediriger('/ventes/' . $id);
+				terminerCreation('ok', '/ventes/' . $id);
 			} catch (VenteException $e) {
 				$erreurs['lignes'] = $e->getMessage();
 			}
 		}
 
+		if (requeteFetch()) {
+			// La page garde son jeton (non consommé) : le formulaire corrigé peut être renvoyé
+			repondreJson(['statut' => 'erreur', 'message' => t('reseau.champs'), 'erreurs' => $erreurs], 422);
+		}
 		$this->app->response()->status(422);
 		$this->afficherFormulaire($saisie, $erreurs, $user);
 	}
 
 	public function updateStatus(string $id): void
 	{
-		exigerDroit('ventes.statut');
+		$user = exigerDroit('ventes.statut');
 		verifierCsrf();
 		$statut = (string)(Flight::request()->data->statut ?? '');
 		try {
-			$this->model->changerStatut((int)$id, $statut);
+			$this->model->changerStatut((int)$id, $statut, (int)$user['id']);
+			if ($statut === 'annulee') {
+				journaliser('vente_annulee', 'vente', (int)$id);
+			}
 			flash('succes', $statut === 'annulee'
 				? t('flash.vente_annulee', ['id' => (int)$id])
 				: 'Vente n° ' . (int)$id . ' marquée « ' . (STATUTS_VENTE[$statut] ?? $statut) . ' ».');
