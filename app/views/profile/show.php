@@ -1,22 +1,22 @@
 <?php
-/** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp @var bool $emailVerifie @var ?string $emailEnAttente */
+/** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp @var bool $emailVerifie @var ?string $emailEnAttente @var ?array $preferences */
 $roles = ['vendeur' => 'Vendeur (utilisateur)', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
 $err = function (array $erreurs, string $champ): string {
 	return !empty($erreurs[$champ]) ? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>' : '';
 };
 $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
 ?>
-<h1>Mon profil</h1>
+<h1><?= e(t('menu.profil')) ?></h1>
 
 <div class="grille-2">
 	<section class="carte">
 		<h2>Mes informations</h2>
 		<?php if ($erreursInfos !== []): ?>
-			<div class="message message-erreur" role="alert">⚠ Informations non enregistrées : corrigez les champs signalés.</div>
+			<div class="message message-erreur" role="alert"><?= icone('alerte') ?> Informations non enregistrées : corrigez les champs signalés.</div>
 		<?php endif; ?>
 		<?php if ($emailEnAttente !== null): ?>
 			<div class="message message-info">
-				<p><span aria-hidden="true">ℹ</span> Confirmez la nouvelle adresse <strong><?= e($emailEnAttente) ?></strong> avec le lien envoyé. Jusque-là, <?= e($user['email']) ?> reste votre adresse de connexion.</p>
+				<p><?= icone('info') ?> Confirmez la nouvelle adresse <strong><?= e($emailEnAttente) ?></strong> avec le lien envoyé. Jusque-là, <?= e($user['email']) ?> reste votre adresse de connexion.</p>
 				<?php if ($emailVerifie): // sinon le bouton est déjà dans le bandeau ?>
 					<form method="POST" action="/verifier-email/renvoyer">
 						<?= champCsrf() ?>
@@ -44,10 +44,10 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 			</div>
 			<div class="champ">
 				<span class="label">Rôle</span>
-				<p class="valeur-fixe">🔒 <?= e($roles[$user['role']] ?? $user['role']) ?> <span class="muted petit">— modifiable uniquement par un administrateur</span></p>
+				<p class="valeur-fixe"><?= icone('cadenas') ?> <?= e($roles[$user['role']] ?? $user['role']) ?> <span class="muted petit">— modifiable uniquement par un administrateur</span></p>
 			</div>
 			<div class="actions-formulaire">
-				<button type="submit" class="bouton" data-chargement="Enregistrement…">Enregistrer mes informations</button>
+				<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>">Enregistrer mes informations</button>
 			</div>
 		</form>
 	</section>
@@ -55,7 +55,7 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 	<section class="carte">
 		<h2>Changer de mot de passe</h2>
 		<?php if ($erreursMdp !== []): ?>
-			<div class="message message-erreur" role="alert">⚠ Mot de passe non modifié : corrigez les champs signalés.</div>
+			<div class="message message-erreur" role="alert"><?= icone('alerte') ?> Mot de passe non modifié : corrigez les champs signalés.</div>
 		<?php endif; ?>
 		<?php if (!$emailVerifie): ?>
 			<p class="muted">Vérifiez d'abord votre adresse e-mail pour pouvoir changer de mot de passe.</p>
@@ -84,3 +84,28 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 		<?php endif; ?>
 	</section>
 </div>
+
+<?php if ($preferences !== null): ?>
+	<section class="carte" id="preferences">
+		<h2><?= e(t('preferences.titre')) ?></h2>
+		<form method="POST" action="/profil/preferences" class="formulaire">
+			<?= champCsrf() ?>
+			<div class="champ">
+				<label for="langue"><?= e(t('preferences.langue')) ?></label>
+				<select id="langue" name="langue">
+					<?php foreach (LANGUES as $code => $nom): ?>
+						<option value="<?= e($code) ?>" lang="<?= e($code) ?>" <?= $preferences['langue'] === $code ? 'selected' : '' ?>><?= e($nom) ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<label class="case">
+				<input type="checkbox" name="notifications" value="1" <?= (int)$preferences['notifications'] === 1 ? 'checked' : '' ?>>
+				<?= e(t('preferences.notifications')) ?>
+			</label>
+			<p class="muted petit"><?= e(t('preferences.aide')) ?></p>
+			<div class="actions-formulaire">
+				<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= e(t('preferences.enregistrer')) ?></button>
+			</div>
+		</form>
+	</section>
+<?php endif; ?>

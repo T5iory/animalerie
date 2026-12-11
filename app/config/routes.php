@@ -120,6 +120,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/profil', [new ProfileController($app), 'show']);
 	$router->post('/profil', [new ProfileController($app), 'updateInfos']);
 	$router->post('/profil/mot-de-passe', [new ProfileController($app), 'updatePassword']);
+	$router->post('/profil/preferences', [new ProfileController($app), 'updatePreferences']);
 
 	// ---------- Corbeille (restaurer : gestionnaire / admin ; supprimer définitivement : admin) ----------
 	$router->get('/corbeille', [new TrashController($app), 'index']);
