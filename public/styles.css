@@ -1113,3 +1113,9 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
    à une cellule de tableau : sinon les liens s'empilent et descendent sous la ligne. */
 .tableau td.actions { display: table-cell; margin: 0; white-space: nowrap; }
 .tableau td.actions form { display: inline; }
+
+/* ---------- Niveau 3 : bandeau de vérification, frise d'historique ---------- */
+.bandeau-verification { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); flex-wrap: wrap; }
+.bandeau-verification p { flex: 1 1 320px; }
+.message form { margin-top: var(--e2); }
+.bandeau-verification form { margin-top: 0; }

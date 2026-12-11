@@ -87,6 +87,16 @@ $nombreArticlesPanier = nombreArticlesPanier();
 	</header>
 
 	<main class="conteneur" id="contenu">
+		<?php if ($user !== null && !$user['email_verifie']): ?>
+			<div class="message message-alerte bandeau-verification" role="status">
+				<p><span aria-hidden="true">⚠</span> <strong>Vérifiez votre adresse e-mail</strong> (<?= e($user['email']) ?>). En attendant, vous ne pouvez ni enregistrer de vente ni changer de mot de passe.</p>
+				<form method="POST" action="/verifier-email/renvoyer" class="formulaire-inline">
+					<?= champCsrf() ?>
+					<button type="submit" class="bouton secondaire" data-chargement="Envoi…">Renvoyer le lien</button>
+				</form>
+			</div>
+		<?php endif; ?>
+
 		<?php foreach ($flashs as $f): ?>
 			<div class="message message-<?= e($f['type']) ?>" role="<?= $f['type'] === 'erreur' ? 'alert' : 'status' ?>">
 				<span aria-hidden="true"><?= ['erreur' => '⚠', 'alerte' => '⚠', 'info' => 'ℹ'][$f['type']] ?? '✔' ?></span>

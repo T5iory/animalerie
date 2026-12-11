@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\EmailVerificationModel;
 use app\models\ProfileModel;
 use Flight;
 use flight\Engine;
@@ -10,6 +11,7 @@ use flight\Engine;
  * Profil (B) : modifier ses informations et son mot de passe.
  * - Ancien mot de passe exigé pour changer de mot de passe ET pour changer d'e-mail
  *   (l'e-mail sert d'identifiant de connexion).
+ * - Une nouvelle adresse ne remplace l'ancienne qu'après un clic sur le lien qu'elle a reçu.
  * - Le rôle est affiché mais jamais modifiable : il n'est lu dans aucune donnée envoyée.
  */
 class ProfileController
@@ -43,10 +45,22 @@ class ProfileController
 			$erreurs['mdp_confirmation_email'] = 'Pour changer d\'e-mail, saisissez votre mot de passe actuel.';
 		}
 
+		// Nouvelle adresse : elle reste en attente, l'ancienne garde son rôle d'identifiant.
+		$confirmation = $emailChange && class_exists(EmailVerificationModel::class);
+		if ($erreurs === [] && $confirmation && !envoyerLienVerification(['nom' => $d['nom']] + $user, $d['email'])) {
+			$erreurs['email'] = 'Trop de demandes de confirmation. Réessayez dans une heure.';
+		}
+
 		if ($erreurs !== []) {
 			$this->app->response()->status(422);
 			$this->afficher($user, $d, $erreurs, []);
 			return;
+		}
+
+		if ($confirmation) {
+			$this->model->modifierInfos((int)$user['id'], ['nom' => $d['nom'], 'email' => $user['email']]);
+			flash('info', 'Confirmez la nouvelle adresse : un lien a été envoyé à ' . $d['email'] . '. D\'ici là, connectez-vous toujours avec ' . $user['email'] . '.');
+			rediriger('/profil');
 		}
 
 		$this->model->modifierInfos((int)$user['id'], $d);
@@ -61,7 +75,8 @@ class ProfileController
 
 	public function updatePassword(): void
 	{
-		$session = exigerDroit('profil.modifier');
+		exigerDroit('profil.modifier');
+		$session = exigerEmailVerifie();
 		verifierCsrf();
 		$user = $this->charger($session);
 
@@ -96,6 +111,8 @@ class ProfileController
 	{
 		rendrePage('Mon profil', rendreVue('profile/show', [
 			'user'         => $user,
+			'emailVerifie' => utilisateurConnecte()['email_verifie'] ?? false,
+			'emailEnAttente' => class_exists(EmailVerificationModel::class) ? $this->model->adresseEnAttente((int)$user['id']) : null,
 			'saisie'       => $saisie ?? ['nom' => $user['nom'], 'email' => $user['email']],
 			'erreursInfos' => $erreursInfos,
 			'erreursMdp'   => $erreursMdp,

@@ -7,6 +7,7 @@ use app\controllers\CategoryController;
 use app\controllers\CustomerAuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\EmailVerificationController;
 use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
@@ -39,6 +40,9 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/mot-de-passe-oublie', [new PasswordResetController($app), 'demander']);
 	$router->get('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'formulaireReinitialisation']);
 	$router->post('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'reinitialiser']);
+
+	// ---------- Vérification de l'adresse e-mail (utilisateur connecté) ----------
+	$router->post('/verifier-email/renvoyer', [new EmailVerificationController($app), 'renvoyer']);
 
 	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
 	$router->get('/', [new CatalogueController($app), 'index']);

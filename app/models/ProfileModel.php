@@ -61,6 +61,20 @@ class ProfileModel
 		$stmt->execute([$d['nom'], $d['email'], $id]);
 	}
 
+	/** Nouvelle adresse demandée mais pas encore confirmée (lien toujours valable), ou null. */
+	public function adresseEnAttente(int $id): ?string
+	{
+		$stmt = $this->db->prepare(
+			"SELECT nouvelle_adresse FROM email_verifications
+			 WHERE user_id = ? AND nouvelle_adresse IS NOT NULL AND used_at IS NULL
+			   AND expires_at > datetime('now','localtime')
+			 ORDER BY id DESC LIMIT 1"
+		);
+		$stmt->execute([$id]);
+		$adresse = $stmt->fetchColumn();
+		return $adresse === false ? null : (string)$adresse;
+	}
+
 	/**
 	 * Changement de mot de passe : l'ancien est toujours exigé.
 	 */

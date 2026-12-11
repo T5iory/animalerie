@@ -1,5 +1,5 @@
 <?php
-/** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp */
+/** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp @var bool $emailVerifie @var ?string $emailEnAttente */
 $roles = ['vendeur' => 'Vendeur (utilisateur)', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
 $err = function (array $erreurs, string $champ): string {
 	return !empty($erreurs[$champ]) ? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>' : '';
@@ -13,6 +13,17 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 		<h2>Mes informations</h2>
 		<?php if ($erreursInfos !== []): ?>
 			<div class="message message-erreur" role="alert">⚠ Informations non enregistrées : corrigez les champs signalés.</div>
+		<?php endif; ?>
+		<?php if ($emailEnAttente !== null): ?>
+			<div class="message message-info">
+				<p><span aria-hidden="true">ℹ</span> Confirmez la nouvelle adresse <strong><?= e($emailEnAttente) ?></strong> avec le lien envoyé. Jusque-là, <?= e($user['email']) ?> reste votre adresse de connexion.</p>
+				<?php if ($emailVerifie): // sinon le bouton est déjà dans le bandeau ?>
+					<form method="POST" action="/verifier-email/renvoyer">
+						<?= champCsrf() ?>
+						<button type="submit" class="bouton secondaire" data-chargement="Envoi…">Renvoyer le lien</button>
+					</form>
+				<?php endif; ?>
+			</div>
 		<?php endif; ?>
 		<form method="POST" action="/profil" class="formulaire" novalidate>
 			<?= champCsrf() ?>
@@ -46,6 +57,9 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 		<?php if ($erreursMdp !== []): ?>
 			<div class="message message-erreur" role="alert">⚠ Mot de passe non modifié : corrigez les champs signalés.</div>
 		<?php endif; ?>
+		<?php if (!$emailVerifie): ?>
+			<p class="muted">Vérifiez d'abord votre adresse e-mail pour pouvoir changer de mot de passe.</p>
+		<?php else: ?>
 		<form method="POST" action="/profil/mot-de-passe" class="formulaire" novalidate>
 			<?= champCsrf() ?>
 			<div class="champ">
@@ -67,5 +81,6 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 				<button type="submit" class="bouton" data-chargement="Modification…">Changer le mot de passe</button>
 			</div>
 		</form>
+		<?php endif; ?>
 	</section>
 </div>

@@ -63,14 +63,16 @@ class SaleController
 
 	public function createForm(): void
 	{
-		$user = exigerDroit('ventes.creer');
+		exigerDroit('ventes.creer');
+		$user = exigerEmailVerifie();
 		$client = (int)(Flight::request()->query->client ?? 0);
 		$this->afficherFormulaire(['customer_id' => $client, 'statut' => 'payee', 'lignes' => []], [], $user);
 	}
 
 	public function store(): void
 	{
-		$user = exigerDroit('ventes.creer');
+		exigerDroit('ventes.creer');
+		$user = exigerEmailVerifie();
 		verifierCsrf();
 		if (!jetonEnvoiValide()) {
 			flash('succes', 'Ce formulaire a déjà été envoyé : la vente n\'a pas été enregistrée une deuxième fois.');
