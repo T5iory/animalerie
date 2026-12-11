@@ -11,8 +11,6 @@ use PDO;
  */
 class ProductModel
 {
-	public const SEUIL_STOCK_BAS = 3;
-
 	/** Seuil proposé pour un nouvel article. */
 	public const SEUIL_PAR_DEFAUT = 5;
 

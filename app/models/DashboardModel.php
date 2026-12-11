@@ -71,21 +71,7 @@ class DashboardModel
 		$stmt->execute([$debut]);
 		$caParJour = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-		$stmt = $this->db->prepare(
-			'SELECT id, nom, stock FROM products
-			 WHERE deleted_at IS NULL AND stock <= ?
-			 ORDER BY stock ASC, nom ASC
-			 LIMIT ' . PAR_PAGE
-		);
-		$stmt->execute([ProductModel::SEUIL_STOCK_BAS]);
-		$stockBas = $stmt->fetchAll(PDO::FETCH_ASSOC);
-		$stmt = $this->db->prepare('SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND stock <= ?');
-		$stmt->execute([ProductModel::SEUIL_STOCK_BAS]);
-		$nbStockBas = (int)$stmt->fetchColumn();
-
-		$stmt = $this->db->prepare("SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND statut = 'en_cours'");
-		$stmt->execute();
-		$nbAttente = (int)$stmt->fetchColumn();
+		$alertes = new AlerteModel($this->db);
 
 		return [
 			'ca_jour'        => (float)$jour['ca'],
@@ -99,9 +85,9 @@ class DashboardModel
 				'quantite' => (int)$top['quantite'],
 			],
 			'ca_par_jour'    => $caParJour,
-			'stock_bas'      => $stockBas,
-			'nb_stock_bas'   => $nbStockBas,
-			'nb_attente'     => $nbAttente,
+			'stock_bas'      => $alertes->stockBas(),
+			'nb_stock_bas'   => $alertes->nombreStockBas(),
+			'nb_retards'     => $alertes->nombreRetards(),
 			'debut'          => $debut,
 		];
 	}

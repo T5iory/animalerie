@@ -67,11 +67,6 @@ $periode = t('tableau.' . $jours);
 				<p class="indicateur-date muted"><?= e(t('tableau.aucune_vente')) ?> · <?= e($periode) ?></p>
 			<?php endif; ?>
 		</div>
-		<div class="carte indicateur">
-			<p class="indicateur-libelle">Commandes en attente</p>
-			<p class="indicateur-valeur"><?= (int)$donnees['nb_attente'] ?></p>
-			<p class="indicateur-date muted">Statut « en cours » · <a href="/ventes?statut=en_cours">voir</a></p>
-		</div>
 	</div>
 
 	<div class="grille-tableau-bord">
@@ -88,14 +83,13 @@ $periode = t('tableau.' . $jours);
 			<h2><?= e(t('alerte.titre')) ?></h2>
 			<?php
 			$nbStock = (int)$donnees['nb_stock_bas'];
-			// null tant que DashboardModel ne compte pas les ventes en retard (tâche A5)
-			$nbRetards = isset($donnees['nb_retards']) ? (int)$donnees['nb_retards'] : null;
+			$nbRetards = (int)$donnees['nb_retards'];
 			?>
-			<?php if ($nbStock + (int)$nbRetards === 0): ?>
-				<p><?= icone('valide') ?> <?= e(t($nbRetards === null ? 'alerte.aucune_stock' : 'alerte.aucune')) ?></p>
+			<?php if ($nbStock + $nbRetards === 0): ?>
+				<p><?= icone('valide') ?> <?= e(t('alerte.aucune')) ?></p>
 			<?php endif; ?>
 
-			<?php if ((int)$nbRetards > 0): ?>
+			<?php if ($nbRetards > 0): ?>
 				<div class="message message-alerte">
 					<p><?= icone('horloge') ?> <strong><?= e(t('alerte.retard', ['n' => $nbRetards])) ?></strong><br><span class="petit"><?= e(t('alerte.retard_aide')) ?></span></p>
 					<a class="lien" href="/ventes?retard=1"><?= e(t('alerte.voir_liste')) ?> →</a>
