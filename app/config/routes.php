@@ -7,6 +7,7 @@ use app\controllers\CategoryController;
 use app\controllers\CustomerAuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\SaleController;
@@ -32,6 +33,12 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/deconnexion', [new AuthController($app), 'deconnecter']);
 	$router->get('/inscription', [new AuthController($app), 'formulaireInscription']);
 	$router->post('/inscription', [new AuthController($app), 'inscrire']);
+
+	// ---------- Mot de passe oublié (accessible sans connexion) ----------
+	$router->get('/mot-de-passe-oublie', [new PasswordResetController($app), 'formulaireDemande']);
+	$router->post('/mot-de-passe-oublie', [new PasswordResetController($app), 'demander']);
+	$router->get('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'formulaireReinitialisation']);
+	$router->post('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'reinitialiser']);
 
 	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
 	$router->get('/', [new CatalogueController($app), 'index']);
