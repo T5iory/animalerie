@@ -32,7 +32,7 @@ class TrashController
 			pageErreur(403, 'Votre rôle ne permet pas d\'accéder à la corbeille.');
 		}
 
-		rendrePage('Corbeille', rendreVue('trash/index', [
+		rendrePage(t('menu.corbeille'), rendreVue('trash/index', [
 			// Deux listes sur la même page : chacune a son propre numéro de page
 			'clients'  => $voitClients ? (new CustomerModel(Flight::db()))->listerSupprimes(pageDemandee('page_clients')) : null,
 			'articles' => $voitArticles ? (new ProductModel(Flight::db()))->listerSupprimes(pageDemandee('page_articles')) : null,
@@ -44,13 +44,14 @@ class TrashController
 	public function confirmPurge(string $type, string $id): void
 	{
 		exigerDroit('corbeille.purger');
-		[, $libelle, $nbVentes] = $this->charger($type, (int)$id);
+		[$element, $libelle, $nbVentes] = $this->charger($type, (int)$id);
 
-		rendrePage('Supprimer définitivement', rendreVue('trash/purge', [
+		rendrePage(t('titre.suppression_definitive'), rendreVue('trash/purge', [
 			'type'     => $type,
 			'id'       => (int)$id,
 			'libelle'  => $libelle,
 			'nbVentes' => $nbVentes,
+			'pertes'   => self::pertes($type, $element),
 		]));
 	}
 
@@ -58,7 +59,7 @@ class TrashController
 	{
 		exigerDroit('corbeille.purger');
 		verifierCsrf();
-		[, $libelle] = $this->charger($type, (int)$id);
+		[, $libelle, $nbVentes] = $this->charger($type, (int)$id);
 
 		$resultat = $type === 'clients'
 			? (new CustomerModel(Flight::db()))->supprimerDefinitivement((int)$id)
@@ -71,13 +72,35 @@ class TrashController
 			} else {
 				journaliser('article_purge', 'article', (int)$id, ['nom' => $libelle]);
 			}
-			flash('succes', '« ' . $libelle . ' » a été supprimé définitivement.');
+			flash('succes', t('flash.supprime_definitivement', ['nom' => $libelle]));
 		} elseif ($resultat === 'lie') {
-			flash('erreur', 'Suppression définitive refusée : « ' . $libelle . ' » figure dans des ventes. Il reste dans la corbeille pour conserver l\'historique.');
+			flash('erreur', t('flash.suppression_refusee', ['nom' => $libelle, 'n' => $nbVentes]));
 		} else {
-			flash('erreur', 'Cet élément n\'est plus dans la corbeille.');
+			flash('erreur', t('flash.absent_corbeille'));
 		}
 		rediriger('/corbeille');
+	}
+
+	/**
+	 * Données effacées par une suppression définitive, affichées sur la page de confirmation.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function pertes(string $type, array $element): array
+	{
+		$pertes = $type === 'clients'
+			? [
+				'Téléphone'   => (string)$element['telephone'],
+				'E-mail'      => (string)$element['email'],
+				'Adresse'     => (string)$element['adresse'],
+				'Accès web'   => empty($element['password_hash']) ? '' : 'le compte du client sur le site',
+			]
+			: [
+				'Description' => (string)$element['description'],
+				'Prix'        => ariary($element['prix']),
+				'Stock'       => (string)$element['stock'],
+			];
+		return array_filter($pertes, fn(string $valeur) => $valeur !== '');
 	}
 
 	/**

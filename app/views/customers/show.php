@@ -7,18 +7,18 @@ $peutSupprimer = peut('clients.supprimer', $user);
 	<h1><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
 	<div>
 		<?php if (peut('ventes.creer', $user)): ?>
-			<a class="bouton" href="/ventes/nouvelle?client=<?= (int)$client['id'] ?>">+ Nouvelle vente</a>
+			<a class="bouton" href="/ventes/nouvelle?client=<?= (int)$client['id'] ?>">+ <?= e(t('titre.nouvelle_vente')) ?></a>
 		<?php endif; ?>
 		<?php if (peut('clients.modifier', $user)): ?>
-			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier">Modifier</a>
+			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/modifier"><?= e(t('bouton.modifier')) ?></a>
 		<?php endif; ?>
 		<?php if (peut('clients.mot_de_passe', $user) && trim((string)$client['email']) !== ''): ?>
 			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>/mot-de-passe">Mot de passe</a>
 		<?php endif; ?>
 		<?php if ($peutSupprimer): ?>
-			<a class="bouton danger" href="/clients/<?= (int)$client['id'] ?>/supprimer">Supprimer</a>
+			<a class="bouton danger" href="/clients/<?= (int)$client['id'] ?>/supprimer"><?= e(t('bouton.supprimer')) ?></a>
 		<?php endif; ?>
-		<a class="lien" href="<?= e($urlListe) ?>">← Retour à la liste</a>
+		<a class="lien" href="<?= e($urlListe) ?>">← <?= e(t('bouton.retour_liste')) ?></a>
 	</div>
 </div>
 
@@ -35,7 +35,7 @@ $peutSupprimer = peut('clients.supprimer', $user);
 			<dt>Accès web</dt>
 			<dd>
 				<?php if (!empty($client['password_hash'])): ?>
-					<span class="etiquette etiquette-ok">✔ Oui</span>
+					<span class="etiquette etiquette-ok"><?= icone('valide') ?> Oui</span>
 				<?php else: ?>
 					<span class="etiquette">Non</span>
 				<?php endif; ?>

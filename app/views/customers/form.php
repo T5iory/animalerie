@@ -2,7 +2,7 @@
 /** @var string $action @var ?array $client @var array $erreurs @var array $user @var string $urlListe */
 $val = fn(string $champ) => e($client[$champ] ?? '');
 $estCreation = $client === null || !isset($client['id']);
-$titre = $estCreation ? 'Nouveau client' : 'Modifier le client';
+$titre = t($estCreation ? 'titre.nouveau_client' : 'titre.modifier_client');
 // Attributs d'accessibilité d'un champ en erreur (l'erreur est lue par les lecteurs d'écran)
 $aria = fn(string $champ) => !empty($erreurs[$champ]) ? 'aria-invalid="true" aria-describedby="err-' . $champ . '"' : '';
 $erreur = fn(string $champ) => !empty($erreurs[$champ])
@@ -13,10 +13,10 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 <div class="carte carte-formulaire">
 	<h1><?= e($titre) ?></h1>
 	<?php if ($erreurs !== []): ?>
-		<div class="message message-erreur" role="alert">⚠ Le client n'a pas été enregistré : corrigez le(s) <?= count($erreurs) ?> champ(s) signalé(s) ci-dessous. Votre saisie a été conservée.</div>
+		<div class="message message-erreur" role="alert"><?= icone('alerte') ?> Le client n'a pas été enregistré : corrigez le(s) <?= count($erreurs) ?> champ(s) signalé(s) ci-dessous. Votre saisie a été conservée.</div>
 	<?php endif; ?>
 
-	<form method="POST" action="<?= e($action) ?>" class="formulaire" novalidate>
+	<form method="POST" action="<?= e($action) ?>" class="formulaire" novalidate <?= $estCreation ? 'data-envoi-reseau' : '' ?>>
 		<?= champCsrf() ?>
 		<?= champEnvoiUnique() ?>
 		<p class="muted petit">Les champs marqués * sont obligatoires.</p>
@@ -53,7 +53,7 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 
 		<?php if ($estCreation): ?>
 			<div class="alerte">
-				<p><strong>ℹ Info :</strong> Vous pouvez créer un mot de passe pour permettre au client de se connecter sur le site web. Laissez vide pour créer un client sans accès web.</p>
+				<p><strong><?= icone('info') ?> Info :</strong> Vous pouvez créer un mot de passe pour permettre au client de se connecter sur le site web. Laissez vide pour créer un client sans accès web.</p>
 			</div>
 
 			<div class="champ">
@@ -70,8 +70,8 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 		<?php endif; ?>
 
 		<div class="actions-formulaire">
-			<button type="submit" class="bouton" data-chargement="Enregistrement…"><?= $estCreation ? 'Créer le client' : 'Enregistrer' ?></button>
-			<a class="bouton secondaire" href="<?= e($estCreation ? $urlListe : '/clients/' . (int)$client['id']) ?>">Annuler</a>
+			<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= $estCreation ? e(t('bouton.creer_client')) : e(t('bouton.enregistrer')) ?></button>
+			<a class="bouton secondaire" href="<?= e($estCreation ? $urlListe : '/clients/' . (int)$client['id']) ?>"><?= e(t('bouton.annuler')) ?></a>
 		</div>
 	</form>
 </div>
