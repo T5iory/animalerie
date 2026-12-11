@@ -2,7 +2,6 @@
 
 namespace app\controllers;
 
-use app\models\EmailVerificationModel;
 use app\models\PreferenceModel;
 use app\models\ProfileModel;
 use Flight;
@@ -47,7 +46,7 @@ class ProfileController
 		}
 
 		// Nouvelle adresse : elle reste en attente, l'ancienne garde son rôle d'identifiant.
-		$confirmation = $emailChange && class_exists(EmailVerificationModel::class);
+		$confirmation = $emailChange;
 		if ($erreurs === [] && $confirmation && !envoyerLienVerification(['nom' => $d['nom']] + $user, $d['email'])) {
 			$erreurs['email'] = 'Trop de demandes de confirmation. Réessayez dans une heure.';
 		}
@@ -101,7 +100,6 @@ class ProfileController
 	{
 		$user = exigerDroit('profil.modifier');
 		verifierCsrf();
-		exigerModule(PreferenceModel::class);
 
 		$data = Flight::request()->data;
 		$langue = $data->langue;
@@ -136,9 +134,9 @@ class ProfileController
 		rendrePage(t('menu.profil'), rendreVue('profile/show', [
 			'user'         => $user,
 			'emailVerifie' => utilisateurConnecte()['email_verifie'] ?? false,
-			'emailEnAttente' => class_exists(EmailVerificationModel::class) ? $this->model->adresseEnAttente((int)$user['id']) : null,
+			'emailEnAttente' => $this->model->adresseEnAttente((int)$user['id']),
 			'saisie'       => $saisie ?? ['nom' => $user['nom'], 'email' => $user['email']],
-			'preferences'  => class_exists(PreferenceModel::class) ? (new PreferenceModel(Flight::db()))->lire((int)$user['id']) : null,
+			'preferences'  => (new PreferenceModel(Flight::db()))->lire((int)$user['id']),
 			'erreursInfos' => $erreursInfos,
 			'erreursMdp'   => $erreursMdp,
 		]));

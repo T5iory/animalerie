@@ -1,5 +1,5 @@
 <?php
-/** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp @var bool $emailVerifie @var ?string $emailEnAttente @var ?array $preferences */
+/** @var array $user @var array $saisie @var array $erreursInfos @var array $erreursMdp @var bool $emailVerifie @var ?string $emailEnAttente @var array $preferences */
 $roles = ['vendeur' => 'Vendeur (utilisateur)', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
 $err = function (array $erreurs, string $champ): string {
 	return !empty($erreurs[$champ]) ? '<p class="erreur-champ" id="err-' . $champ . '">' . e($erreurs[$champ]) . '</p>' : '';
@@ -85,27 +85,25 @@ $aria = fn(array $erreurs, string $champ) => !empty($erreurs[$champ]) ? 'aria-in
 	</section>
 </div>
 
-<?php if ($preferences !== null): ?>
-	<section class="carte" id="preferences">
-		<h2><?= e(t('preferences.titre')) ?></h2>
-		<form method="POST" action="/profil/preferences" class="formulaire">
-			<?= champCsrf() ?>
-			<div class="champ">
-				<label for="langue"><?= e(t('preferences.langue')) ?></label>
-				<select id="langue" name="langue">
-					<?php foreach (LANGUES as $code => $nom): ?>
-						<option value="<?= e($code) ?>" lang="<?= e($code) ?>" <?= $preferences['langue'] === $code ? 'selected' : '' ?>><?= e($nom) ?></option>
-					<?php endforeach; ?>
-				</select>
-			</div>
-			<label class="case">
-				<input type="checkbox" name="notifications" value="1" <?= (int)$preferences['notifications'] === 1 ? 'checked' : '' ?>>
-				<?= e(t('preferences.notifications')) ?>
-			</label>
-			<p class="muted petit"><?= e(t('preferences.aide')) ?></p>
-			<div class="actions-formulaire">
-				<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= e(t('preferences.enregistrer')) ?></button>
-			</div>
-		</form>
-	</section>
-<?php endif; ?>
+<section class="carte" id="preferences">
+	<h2><?= e(t('preferences.titre')) ?></h2>
+	<form method="POST" action="/profil/preferences" class="formulaire">
+		<?= champCsrf() ?>
+		<div class="champ">
+			<label for="langue"><?= e(t('preferences.langue')) ?></label>
+			<select id="langue" name="langue">
+				<?php foreach (LANGUES as $code => $nom): ?>
+					<option value="<?= e($code) ?>" lang="<?= e($code) ?>" <?= $preferences['langue'] === $code ? 'selected' : '' ?>><?= e($nom) ?></option>
+				<?php endforeach; ?>
+			</select>
+		</div>
+		<label class="case">
+			<input type="checkbox" name="notifications" value="1" <?= (int)$preferences['notifications'] === 1 ? 'checked' : '' ?>>
+			<?= e(t('preferences.notifications')) ?>
+		</label>
+		<p class="muted petit"><?= e(t('preferences.aide')) ?></p>
+		<div class="actions-formulaire">
+			<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= e(t('preferences.enregistrer')) ?></button>
+		</div>
+	</form>
+</section>

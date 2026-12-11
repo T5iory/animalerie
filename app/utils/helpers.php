@@ -625,16 +625,6 @@ function exigerEmailVerifie(): array
 }
 
 /**
- * Le modèle $classe est-il livré ? Sinon, page « bientôt disponible » au lieu d'une erreur 500.
- */
-function exigerModule(string $classe): void
-{
-	if (!class_exists($classe)) {
-		pageErreur(503, 'Cette fonction n\'est pas encore en service.');
-	}
-}
-
-/**
  * Adresse complète d'une page, pour les e-mails. La base vient de la configuration
  * (« app.url »), JAMAIS de l'en-tête Host : un attaquant pourrait le falsifier et
  * recevoir le jeton de sa victime sur son propre site.

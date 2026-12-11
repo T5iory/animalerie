@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\PreferenceModel;
 use app\models\UserModel;
 use Flight;
 use flight\Engine;
@@ -73,9 +74,10 @@ class AuthController
 		}
 
 		// Le rôle n'est jamais lu dans le formulaire : il est imposé ici (pas d'auto-attribution)
-		$this->users->inscrire($nom, $email, password_hash($password, PASSWORD_DEFAULT));
+		$id = $this->users->inscrire($nom, $email, password_hash($password, PASSWORD_DEFAULT));
+		envoyerLienVerification(['id' => $id, 'nom' => $nom, 'email' => $email]);
 
-		flash('succes', 'Votre compte a été créé. Vous pouvez vous connecter.');
+		flash('succes', 'Votre compte a été créé. Un lien de vérification a été envoyé à ' . $email . '. Vous pouvez déjà vous connecter.');
 		rediriger('/connexion');
 	}
 
@@ -115,8 +117,13 @@ class AuthController
 		// Message générique : on ne révèle jamais si l'e-mail existe
 		if ($user === null || !$this->users->verifierMotDePasse($user, $password)) {
 			$_SESSION['login_attempts'] = (int)($_SESSION['login_attempts'] ?? 0) + 1;
+			// E-mail tenté seulement, jamais le mot de passe. Compte visé s'il existe (admin seul le voit).
+			$compteVise = $user === null ? null : (int)$user['id'];
+			$details = ['email' => mb_substr($email, 0, 100)];
+			journaliser('connexion_echouee', 'compte', $compteVise, $details);
 			if ($_SESSION['login_attempts'] >= self::MAX_TENTATIVES) {
 				$_SESSION['login_locked_until'] = $maintenant + self::DUREE_BLOCAGE;
+				journaliser('connexion_bloquee', 'compte', $compteVise, $details);
 			}
 			flash('erreur', 'E-mail ou mot de passe incorrect.');
 			rediriger('/connexion');
@@ -132,6 +139,13 @@ class AuthController
 			'email' => $user['email'],
 			'role'  => $user['role'],
 		];
+		journaliser('connexion_reussie', 'compte', (int)$user['id']);
+
+		// Préférences lues en base : on les retrouve depuis n'importe quel navigateur
+		$_SESSION['preferences'] = (new PreferenceModel(Flight::db()))->lire((int)$user['id']);
+		if ($user['email_verified_at'] !== null) {
+			envoyerAlertesDuJour($user);
+		}
 
 		flash('succes', 'Bienvenue ' . $user['nom'] . ' !');
 		rediriger(accueilEquipe());
