@@ -117,7 +117,6 @@ class OrderModel
 	 * @param array{statut?:string,du?:string,au?:string,q?:string} $filtres  dates au format AAAA-MM-JJ
 	 */
 	public function lister(int $page, int $parPage, array $filtres, string $tri = 'date', string $ordre = 'DESC'): array
-	public function lister(int $page, int $parPage, array $filtres, string $tri = 'date', string $ordre = 'DESC'): array
 	{
 		$colonnes = [
 			'date' => 'o.created_at', 'id' => 'o.id', 'client' => 'c.nom',
