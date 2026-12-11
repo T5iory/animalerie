@@ -56,6 +56,8 @@ class SaleController
 		rendrePage('Vente #' . (int)$id, rendreVue('ventes/show', [
 			'vente'       => $vente,
 			'transitions' => OrderModel::TRANSITIONS[$vente['statut']] ?? [],
+			// null tant que OrderModel::historique() (tâche A13) n'est pas livrée
+			'historique'  => method_exists($this->model, 'historique') ? $this->model->historique((int)$id) : null,
 			'user'        => $user,
 			'urlListe'    => urlListe('ventes', '/ventes'),
 		]));

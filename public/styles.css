@@ -1119,6 +1119,13 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
 .bandeau-verification p { flex: 1 1 320px; }
 .message form { margin-top: var(--e2); }
 .bandeau-verification form { margin-top: 0; }
+.frise { list-style: none; border-left: 3px solid var(--primaire); margin-left: var(--e2); }
+.frise li { position: relative; padding: 0 0 var(--e5) var(--e5); }
+.frise li:last-child { padding-bottom: 0; }
+.frise li::before {
+	content: ""; position: absolute; left: -9px; top: 6px; width: 15px; height: 15px;
+	border-radius: 50%; background: var(--carte); border: 3px solid var(--primaire);
+}
 /* Menu de l'équipe : sur ordinateur il passe à la ligne au lieu de couper les dernières entrées
    (Corbeille, Journal) ; sur téléphone il défile toujours horizontalement. */
 @media (min-width: 901px) { .menu { flex-wrap: wrap; overflow-x: visible; } }
