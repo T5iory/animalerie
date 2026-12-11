@@ -7,6 +7,9 @@ use app\controllers\CategoryController;
 use app\controllers\CustomerAuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
+use app\controllers\EmailVerificationController;
+use app\controllers\JournalController;
+use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\controllers\SaleController;
@@ -32,6 +35,15 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/deconnexion', [new AuthController($app), 'deconnecter']);
 	$router->get('/inscription', [new AuthController($app), 'formulaireInscription']);
 	$router->post('/inscription', [new AuthController($app), 'inscrire']);
+
+	// ---------- Mot de passe oublié (accessible sans connexion) ----------
+	$router->get('/mot-de-passe-oublie', [new PasswordResetController($app), 'formulaireDemande']);
+	$router->post('/mot-de-passe-oublie', [new PasswordResetController($app), 'demander']);
+	$router->get('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'formulaireReinitialisation']);
+	$router->post('/reinitialiser/@jeton:[A-Za-z0-9]+', [new PasswordResetController($app), 'reinitialiser']);
+
+	// ---------- Vérification de l'adresse e-mail (utilisateur connecté) ----------
+	$router->post('/verifier-email/renvoyer', [new EmailVerificationController($app), 'renvoyer']);
 
 	// ---------- Accueil + catalogue (public : visiteur non connecté) ----------
 	$router->get('/', [new CatalogueController($app), 'index']);
@@ -98,6 +110,9 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/comptes', [new AccountController($app), 'index']);
 	$router->post('/comptes/@id:[0-9]+/role', [new AccountController($app), 'updateRole']);
 
+	// ---------- Journal des actions sensibles (admin) ----------
+	$router->get('/admin/journal', [new JournalController($app), 'index']);
+
 	// ---------- Tableau de bord (gestionnaire) : affichage B, requêtes A ----------
 	$router->get('/tableau-de-bord', [new DashboardController($app), 'index']);
 
@@ -105,6 +120,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/profil', [new ProfileController($app), 'show']);
 	$router->post('/profil', [new ProfileController($app), 'updateInfos']);
 	$router->post('/profil/mot-de-passe', [new ProfileController($app), 'updatePassword']);
+	$router->post('/profil/preferences', [new ProfileController($app), 'updatePreferences']);
 
 	// ---------- Corbeille (restaurer : gestionnaire / admin ; supprimer définitivement : admin) ----------
 	$router->get('/corbeille', [new TrashController($app), 'index']);

@@ -19,10 +19,10 @@ Ton général : chaleureux, simple, rassurant. Le site doit donner envie (photos
 | Texte | `--texte` | `#1F2328` | texte courant | 15,80:1 sur blanc |
 | Texte secondaire | `--muted` | `#5B6168` | aides, dates, compteurs | 6,26:1 sur blanc · 5,95:1 sur le fond |
 | Fond | `--fond` | `#FAF9F6` blanc cassé | fond des pages | — |
-| Succès | `--succes` | `#1E7E34` | messages ✔, étiquette « En stock » | 4,59:1 sur son fond clair |
-| Erreur | `--danger` | `#C62828` | messages ⚠, bouton Supprimer | 5,62:1 sur blanc · 4,92:1 sur son fond clair |
+| Succès | `--succes` | `#1E7E34` | messages de succès, étiquette « En stock » | 4,59:1 sur son fond clair |
+| Erreur | `--danger` | `#C62828` | messages d'erreur, bouton Supprimer | 5,62:1 sur blanc · 4,92:1 sur son fond clair |
 | Alerte | `--alerte-texte` | `#8A6100` | « Stock bas », « Plus que N » | 5,07:1 sur son fond clair |
-| Information | `--info` | `#1565C0` | messages ℹ | 5,75:1 sur blanc |
+| Information | `--info` | `#1565C0` | messages d'information | 5,75:1 sur blanc |
 
 Les valeurs « mesurées » viennent d'un relevé fait dans le navigateur le 09/12/2026 (voir l'étape 9 de l'avancement) : 723 textes sur 17 écrans, minimum relevé **4,59:1**, aucun texte sous le seuil WCAG AA (4,5:1 ; 3:1 pour le gros texte).
 
@@ -50,7 +50,7 @@ Les valeurs « mesurées » viennent d'un relevé fait dans le navigateur le 09/
 
 - Libellé au-dessus du champ, astérisque `*` pour les champs obligatoires, rappelé en tête de formulaire.
 - Contour gris `#7D8590` (3,73:1, au-dessus du minimum de 3:1 pour un composant) ; contour de focus vert foncé.
-- En erreur : contour rouge, message **sous le champ**, précédé de « ⚠ », relié au champ (`aria-describedby`) ; résumé en haut du formulaire. La saisie est conservée.
+- En erreur : contour rouge, message **sous le champ**, précédé de l'icône d'alerte, relié au champ (`aria-describedby`) ; résumé en haut du formulaire. La saisie est conservée.
 
 ### Tableaux
 
@@ -61,8 +61,14 @@ Les valeurs « mesurées » viennent d'un relevé fait dans le navigateur le 09/
 ### Cartes et messages
 
 - Cartes blanches, coins arrondis 12 px, ombre légère.
-- Message = icône + texte + couleur : ✔ succès, ⚠ erreur ou alerte, ℹ information. Jamais la couleur seule.
+- Message = icône + texte + couleur : coche pour le succès, triangle pour l'erreur ou l'alerte, « i » pour l'information. Jamais la couleur seule.
 - Liste vide : icône, phrase qui explique pourquoi, et un bouton vers l'action utile (« Enregistrer la première vente »).
+
+## Icônes
+
+- **Aucun emoji** à l'écran : leur dessin change selon l'appareil et fait peu professionnel.
+- Icônes au trait, en SVG, toutes dans `app/utils/icones.php` et affichées par `icone('alerte')`. Elles sont écrites dans la page : rien à télécharger, elles s'affichent donc aussi hors ligne.
+- Elles prennent la couleur et la taille du texte voisin. Elles sont décoratives : le texte à côté porte toujours le sens.
 
 ## Ton des messages
 

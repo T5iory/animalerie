@@ -32,14 +32,14 @@ class ProductController
 		$filtres = [
 			'q'         => trim((string)($q->q ?? '')),
 			'categorie' => max(0, (int)($q->categorie ?? 0)),
-			'stock_bas' => (string)($q->stock_bas ?? '') === '1',
+			'stock_bas' => $q->stock === 'bas',
 		];
 		$tri   = array_key_exists((string)$q->tri, ProductModel::COLONNES_TRI) ? (string)$q->tri : 'nom';
 		$ordre = strtoupper((string)($q->ordre ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
 		$resultat = $this->model->lister(pageDemandee(), PAR_PAGE, $filtres, $tri, $ordre);
 
-		rendrePage('Articles', rendreVue('products/list', $resultat + [
+		rendrePage(t('menu.articles'), rendreVue('products/list', $resultat + [
 			'filtres'    => $filtres,
 			'tri'        => $tri,
 			'ordre'      => $ordre,
@@ -65,7 +65,11 @@ class ProductController
 	{
 		$user = exigerDroit('articles.gerer');
 		$categorie = (int)(Flight::request()->query->categorie ?? 0);
-		$this->afficherFormulaire(['disponible' => 1, 'category_id' => $categorie ?: ''], [], $user, true);
+		$article = ['disponible' => 1, 'category_id' => $categorie ?: ''];
+		if (ProductModel::seuilParArticle(Flight::db())) {
+			$article['seuil_alerte'] = ProductModel::SEUIL_PAR_DEFAUT;
+		}
+		$this->afficherFormulaire($article, [], $user, true);
 	}
 
 	public function store(): void
@@ -86,7 +90,7 @@ class ProductController
 
 		consommerJetonEnvoi();
 		$id = $this->model->creer($donnees);
-		flash('succes', 'Article « ' . $donnees['nom'] . ' » ajouté au catalogue.');
+		flash('succes', t('flash.article_cree', ['nom' => $donnees['nom']]));
 		rediriger('/articles/' . $id);
 	}
 
@@ -117,7 +121,7 @@ class ProductController
 
 		consommerJetonEnvoi();
 		$this->model->modifier((int)$id, $donnees);
-		flash('succes', 'Article « ' . $donnees['nom'] . ' » mis à jour.');
+		flash('succes', t('flash.article_modifie', ['nom' => $donnees['nom']]));
 		rediriger('/articles/' . (int)$id);
 	}
 
@@ -139,7 +143,8 @@ class ProductController
 		$article = $this->trouverOu404($id);
 
 		$this->model->supprimer((int)$id);
-		flash('succes', 'Article « ' . $article['nom'] . ' » placé dans la corbeille. L\'historique des ventes est conservé.');
+		journaliser('article_supprime', 'article', (int)$id, ['nom' => $article['nom']]);
+		flash('succes', t('flash.article_corbeille', ['nom' => $article['nom']]));
 		rediriger(urlListe('articles', '/articles'));
 	}
 
@@ -151,13 +156,14 @@ class ProductController
 		if ($article === null || !$this->model->restaurer((int)$id)) {
 			pageErreur(404, 'Cet article n\'est pas dans la corbeille.', '/corbeille', 'Retour à la corbeille');
 		}
-		flash('succes', 'Article « ' . $article['nom'] . ' » restauré.');
+		journaliser('article_restaure', 'article', (int)$id, ['nom' => $article['nom']]);
+		flash('succes', t('flash.article_restaure', ['nom' => $article['nom']]));
 		rediriger('/articles/' . (int)$id);
 	}
 
 	private function afficherFormulaire(array $article, array $erreurs, array $user, bool $estCreation): void
 	{
-		rendrePage($estCreation ? 'Nouvel article' : 'Modifier l\'article', rendreVue('products/form', [
+		rendrePage(t($estCreation ? 'titre.nouvel_article' : 'titre.modifier_article'), rendreVue('products/form', [
 			'article'     => $article,
 			'erreurs'     => $erreurs,
 			'estCreation' => $estCreation,

@@ -7,4 +7,5 @@ composer.lock
 *.sqlite
 todo.md
 app/log/
+storage/
 *.sqlite.bak

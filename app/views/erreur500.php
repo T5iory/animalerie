@@ -21,7 +21,7 @@ if (!headers_sent()) {
 <body>
 	<main class="conteneur" id="contenu">
 		<div class="carte etat-vide">
-			<p class="etat-vide-icone" aria-hidden="true">🐾</p>
+			<p><img src="/logo.svg" alt="" width="64" height="64"></p>
 			<h1>Une erreur est survenue</h1>
 			<p>L'action n'a pas pu aboutir. Vos données n'ont pas été modifiées par cette erreur.</p>
 			<p class="muted">Réessayez dans un instant. Si le problème continue, prévenez le gestionnaire du magasin.</p>

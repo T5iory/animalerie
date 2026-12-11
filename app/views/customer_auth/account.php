@@ -2,7 +2,7 @@
 /** @var array $client @var array $commandes @var int $page @var int $pages @var int $total */
 ?>
 <section class="section">
-	<h2>👤 Mon compte</h2>
+	<h2>Mon compte</h2>
 
 	<div class="compte-infos">
 		<div class="carte slide-up">
@@ -27,7 +27,7 @@
 		<h3>Mes commandes</h3>
 		<?php if (empty($commandes)): ?>
 			<div class="carte etat-vide slide-up">
-				<p class="etat-vide-icone" aria-hidden="true">📦</p>
+				<p class="etat-vide-icone" aria-hidden="true"><?= icone('colis') ?></p>
 				<p><strong>Aucune commande</strong></p>
 				<p>Vous n'avez pas encore passé de commande.</p>
 				<a class="bouton accent" href="/">Voir les articles</a>

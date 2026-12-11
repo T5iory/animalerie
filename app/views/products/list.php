@@ -9,7 +9,7 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 	[
 		'q'         => $filtres['q'],
 		'categorie' => $filtres['categorie'] ?: '',
-		'stock_bas' => $filtres['stock_bas'] ? '1' : '',
+		'stock'     => $filtres['stock_bas'] ? 'bas' : '',
 		'tri'       => $tri,
 		'ordre'     => $ordre,
 		'page'      => $page,
@@ -18,9 +18,9 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 ), fn($v) => $v !== '' && $v !== null));
 ?>
 <div class="barre-actions">
-	<h1>Articles <span class="badge"><?= (int)$total ?></span></h1>
+	<h1><?= e(t('menu.articles')) ?> <span class="badge"><?= (int)$total ?></span></h1>
 	<?php if ($peutGerer): ?>
-		<a class="bouton" href="/articles/nouveau">+ Nouvel article</a>
+		<a class="bouton" href="/articles/nouveau">+ <?= e(t('titre.nouvel_article')) ?></a>
 	<?php endif; ?>
 </div>
 
@@ -37,20 +37,20 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 	</select>
 
 	<label class="case">
-		<input type="checkbox" name="stock_bas" value="1" <?= $filtres['stock_bas'] ? 'checked' : '' ?>>
-		Stock bas (≤ <?= ProductModel::SEUIL_STOCK_BAS ?>)
+		<input type="checkbox" name="stock" value="bas" <?= $filtres['stock_bas'] ? 'checked' : '' ?>>
+		Stock bas
 	</label>
 	<input type="hidden" name="tri" value="<?= e($tri) ?>">
 	<input type="hidden" name="ordre" value="<?= e($ordre) ?>">
-	<button type="submit" class="bouton secondaire">Filtrer</button>
+	<button type="submit" class="bouton secondaire"><?= e(t('bouton.filtrer')) ?></button>
 	<?php if ($filtresActifs): ?>
-		<a class="lien" href="/articles">Réinitialiser les filtres</a>
+		<a class="lien" href="/articles"><?= e(t('bouton.reinitialiser')) ?></a>
 	<?php endif; ?>
 </form>
 
 <?php if (empty($articles)): ?>
 	<div class="carte etat-vide">
-		<p class="etat-vide-icone" aria-hidden="true">📦</p>
+		<p class="etat-vide-icone" aria-hidden="true"><?= icone('colis') ?></p>
 		<?php if ($filtresActifs): ?>
 			<p><strong>Aucun article ne correspond à ces filtres.</strong></p>
 			<p class="muted">Retirez un filtre ou changez la recherche.</p>
@@ -80,7 +80,7 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 			</thead>
 			<tbody>
 				<?php foreach ($articles as $a): ?>
-					<?php $bas = (int)$a['stock'] <= ProductModel::SEUIL_STOCK_BAS; ?>
+					<?php $bas = (int)$a['stock'] <= ProductModel::seuil($a); ?>
 					<tr>
 						<td><a href="/articles/<?= (int)$a['id'] ?>"><img class="vignette" src="<?= e(imageArticle($a)) ?>" alt="" width="48" height="48" loading="lazy"><?= e($a['nom']) ?></a></td>
 						<td><?= e($a['categorie']) ?></td>
@@ -88,20 +88,20 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 						<td class="nombre"><?= (int)$a['stock'] ?></td>
 						<td>
 							<?php if ((int)$a['stock'] === 0): ?>
-								<span class="etiquette etiquette-danger">✖ Épuisé</span>
+								<span class="etiquette etiquette-danger"><?= icone('croix') ?> Épuisé</span>
 							<?php elseif ($bas): ?>
-								<span class="etiquette etiquette-alerte">⚠ Stock bas</span>
+								<span class="etiquette etiquette-alerte"><?= icone('alerte') ?> Stock bas</span>
 							<?php elseif (!(int)$a['disponible']): ?>
 								<span class="etiquette">Retiré de la vente</span>
 							<?php else: ?>
-								<span class="etiquette etiquette-ok">✔ En stock</span>
+								<span class="etiquette etiquette-ok"><?= icone('valide') ?> En stock</span>
 							<?php endif; ?>
 						</td>
 						<td class="actions">
-							<a href="/articles/<?= (int)$a['id'] ?>">Voir</a>
+							<a href="/articles/<?= (int)$a['id'] ?>"><?= e(t('bouton.voir')) ?></a>
 							<?php if ($peutGerer): ?>
-								<a href="/articles/<?= (int)$a['id'] ?>/modifier">Modifier</a>
-								<a class="danger" href="/articles/<?= (int)$a['id'] ?>/supprimer">Supprimer</a>
+								<a href="/articles/<?= (int)$a['id'] ?>/modifier"><?= e(t('bouton.modifier')) ?></a>
+								<a class="danger" href="/articles/<?= (int)$a['id'] ?>/supprimer"><?= e(t('bouton.supprimer')) ?></a>
 							<?php endif; ?>
 						</td>
 					</tr>

@@ -2,9 +2,18 @@
 /** @var ?array $clients @var ?array $articles  (résultats paginés : elements + bornes) @var array $user */
 $purge = peut('corbeille.purger', $user);
 ?>
-<h1>Corbeille</h1>
+<h1><?= e(t('menu.corbeille')) ?></h1>
 <p class="muted">Les éléments supprimés sont masqués de l'application mais conservés en base (suppression logique). Leurs ventes restent intactes.
 <?= $purge ? 'L\'administrateur peut les supprimer définitivement s\'ils n\'ont aucune vente.' : 'Vous pouvez les restaurer.' ?></p>
+
+<?php if (($clients['total'] ?? 0) + ($articles['total'] ?? 0) === 0): ?>
+	<div class="carte etat-vide">
+		<p class="etat-vide-icone" aria-hidden="true"><?= icone('corbeille') ?></p>
+		<p><strong>La corbeille est vide.</strong></p>
+		<p class="muted">Les clients et les articles supprimés apparaîtront ici et pourront être restaurés.</p>
+	</div>
+	<?php return; ?>
+<?php endif; ?>
 
 <?php if ($clients !== null): ?>
 	<section class="carte">
@@ -24,11 +33,11 @@ $purge = peut('corbeille.purger', $user);
 								<?php if (peut('clients.restaurer', $user)): ?>
 									<form method="POST" action="/clients/<?= (int)$c['id'] ?>/restaurer" class="formulaire-inline">
 										<?= champCsrf() ?>
-										<button type="submit" class="bouton secondaire petit-bouton">↺ Restaurer</button>
+										<button type="submit" class="bouton secondaire petit-bouton"><?= icone('restaurer') ?> <?= e(t('bouton.restaurer')) ?></button>
 									</form>
 								<?php endif; ?>
 								<?php if ($purge): ?>
-									<a class="lien lien-danger" href="/corbeille/clients/<?= (int)$c['id'] ?>/supprimer-definitivement">✖ Supprimer définitivement</a>
+									<a class="lien lien-danger" href="/corbeille/clients/<?= (int)$c['id'] ?>/supprimer-definitivement"><?= icone('croix') ?> <?= e(t('bouton.supprimer_definitivement')) ?></a>
 								<?php endif; ?>
 							</td>
 						</tr>
@@ -58,11 +67,11 @@ $purge = peut('corbeille.purger', $user);
 								<?php if (peut('articles.gerer', $user)): ?>
 									<form method="POST" action="/articles/<?= (int)$a['id'] ?>/restaurer" class="formulaire-inline">
 										<?= champCsrf() ?>
-										<button type="submit" class="bouton secondaire petit-bouton">↺ Restaurer</button>
+										<button type="submit" class="bouton secondaire petit-bouton"><?= icone('restaurer') ?> <?= e(t('bouton.restaurer')) ?></button>
 									</form>
 								<?php endif; ?>
 								<?php if ($purge): ?>
-									<a class="lien lien-danger" href="/corbeille/articles/<?= (int)$a['id'] ?>/supprimer-definitivement">✖ Supprimer définitivement</a>
+									<a class="lien lien-danger" href="/corbeille/articles/<?= (int)$a['id'] ?>/supprimer-definitivement"><?= icone('croix') ?> <?= e(t('bouton.supprimer_definitivement')) ?></a>
 								<?php endif; ?>
 							</td>
 						</tr>

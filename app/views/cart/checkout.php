@@ -2,7 +2,7 @@
 /** @var array $produits @var float $total @var array $client */
 ?>
 <section class="section">
-	<h2>✅ Validation de commande</h2>
+	<h2>Validation de commande</h2>
 
 	<div class="checkout">
 		<div class="checkout-articles">
@@ -31,7 +31,7 @@
 				<?php if ($client['adresse']): ?>
 					<p><?= e($client['adresse']) ?></p>
 				<?php endif; ?>
-				<p class="muted petit">✓ Connecté en tant que client</p>
+				<p class="muted petit"><?= icone('valide') ?> Connecté en tant que client</p>
 			</div>
 			<form method="POST" action="/panier/valider" style="margin-top: var(--e4);">
 				<?= champCsrf() ?>

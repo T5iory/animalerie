@@ -2,8 +2,8 @@
 /** @var array $categories @var int $page @var int $pages @var int $total @var array $user */
 ?>
 <div class="barre-actions">
-	<h1>Catégories <span class="badge"><?= (int)$total ?></span></h1>
-	<a class="bouton" href="/categories/nouvelle">+ Nouvelle catégorie</a>
+	<h1><?= e(t('menu.categories')) ?> <span class="badge"><?= (int)$total ?></span></h1>
+	<a class="bouton" href="/categories/nouvelle">+ <?= e(t('titre.nouvelle_categorie')) ?></a>
 </div>
 
 <?php if (empty($categories)): ?>
@@ -23,11 +23,11 @@
 					<tr>
 						<td><a href="/articles?categorie=<?= (int)$c['id'] ?>"><?= e($c['nom']) ?></a></td>
 						<td class="nombre"><?= (int)$c['nb_articles'] ?></td>
-						<td class="nombre"><?= (int)$c['nb_stock_bas'] > 0 ? '⚠ ' . (int)$c['nb_stock_bas'] : '0' ?></td>
+						<td class="nombre"><?= (int)$c['nb_stock_bas'] > 0 ? icone('alerte') . ' ' . (int)$c['nb_stock_bas'] : '0' ?></td>
 						<td class="actions">
 							<a href="/articles?categorie=<?= (int)$c['id'] ?>">Voir les articles</a>
 							<a href="/categories/<?= (int)$c['id'] ?>/modifier">Renommer</a>
-							<a class="danger" href="/categories/<?= (int)$c['id'] ?>/supprimer">Supprimer</a>
+							<a class="danger" href="/categories/<?= (int)$c['id'] ?>/supprimer"><?= e(t('bouton.supprimer')) ?></a>
 						</td>
 					</tr>
 				<?php endforeach; ?>

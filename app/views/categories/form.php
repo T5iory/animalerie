@@ -2,9 +2,9 @@
 /** @var ?array $categorie @var array $erreurs @var string $nom */
 $estCreation = $categorie === null;
 ?>
-<?= filAriane(['Catégories' => '/categories', $estCreation ? 'Nouvelle catégorie' : 'Renommer' => null]) ?>
+<?= filAriane(['Catégories' => '/categories', $estCreation ? t('titre.nouvelle_categorie') : 'Renommer' => null]) ?>
 <div class="carte carte-formulaire">
-	<h1><?= $estCreation ? 'Nouvelle catégorie' : 'Renommer « ' . e($categorie['nom']) . ' »' ?></h1>
+	<h1><?= $estCreation ? e(t('titre.nouvelle_categorie')) : 'Renommer « ' . e($categorie['nom']) . ' »' ?></h1>
 	<form method="POST" action="<?= $estCreation ? '/categories' : '/categories/' . (int)$categorie['id'] ?>" class="formulaire" novalidate>
 		<?= champCsrf() ?>
 		<?= champEnvoiUnique() ?>
@@ -14,8 +14,8 @@ $estCreation = $categorie === null;
 			<?php if (!empty($erreurs['nom'])): ?><p class="erreur-champ" id="err-nom"><?= e($erreurs['nom']) ?></p><?php endif; ?>
 		</div>
 		<div class="actions-formulaire">
-			<button type="submit" class="bouton" data-chargement="Enregistrement…"><?= $estCreation ? 'Créer' : 'Enregistrer' ?></button>
-			<a class="bouton secondaire" href="/categories">Annuler</a>
+			<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= $estCreation ? 'Créer' : e(t('bouton.enregistrer')) ?></button>
+			<a class="bouton secondaire" href="/categories"><?= e(t('bouton.annuler')) ?></a>
 		</div>
 	</form>
 </div>

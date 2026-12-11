@@ -36,7 +36,7 @@ class CustomerController
 
 		$resultat = $this->model->lister($page, PAR_PAGE, $recherche, $tri, $ordre, $activite);
 
-		rendrePage('Clients', rendreVue('customers/list', [
+		rendrePage(t('menu.clients'), rendreVue('customers/list', [
 			'clients'   => $resultat['clients'],
 			'total'     => $resultat['total'],
 			'pages'     => $resultat['pages'],
@@ -109,7 +109,7 @@ class CustomerController
 			$id = $this->model->creer($donnees);
 		}
 
-		flash('succes', 'Client « ' . $donnees['prenom'] . ' ' . $donnees['nom'] . ' » créé.');
+		flash('succes', t('flash.client_cree', ['nom' => $donnees['prenom'] . ' ' . $donnees['nom']]));
 		rediriger('/clients/' . $id); // redirection après POST (Post/Redirect/Get)
 	}
 
@@ -143,7 +143,7 @@ class CustomerController
 
 		consommerJetonEnvoi();
 		$this->model->modifier((int)$id, $donnees);
-		flash('succes', 'Client « ' . $donnees['prenom'] . ' ' . $donnees['nom'] . ' » mis à jour.');
+		flash('succes', t('flash.client_modifie', ['nom' => $donnees['prenom'] . ' ' . $donnees['nom']]));
 		rediriger('/clients/' . (int)$id);
 	}
 
@@ -167,7 +167,10 @@ class CustomerController
 		$client = $this->trouverOu404($id);
 
 		$this->model->supprimer((int)$id);
-		flash('succes', 'Client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » placé dans la corbeille. Ses ventes sont conservées.');
+		// Le journal ne garde que le numéro du client : pas de donnée personnelle
+		// qui resterait après une suppression définitive.
+		journaliser('client_supprime', 'client', (int)$id);
+		flash('succes', t('flash.client_corbeille', ['nom' => $client['prenom'] . ' ' . $client['nom']]));
 		rediriger(urlListe('clients', '/clients'));
 	}
 
@@ -184,7 +187,8 @@ class CustomerController
 			flash('erreur', 'Restauration impossible : un autre client utilise déjà l\'e-mail ' . $client['email'] . '.');
 			rediriger('/corbeille');
 		}
-		flash('succes', 'Client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » restauré.');
+		journaliser('client_restaure', 'client', (int)$id);
+		flash('succes', t('flash.client_restaure', ['nom' => $client['prenom'] . ' ' . $client['nom']]));
 		rediriger('/clients/' . (int)$id);
 	}
 
@@ -234,6 +238,7 @@ class CustomerController
 
 		consommerJetonEnvoi();
 		$this->model->mettreAJourMotDePasse((int)$id, $password);
+		journaliser('mot_de_passe_client_modifie', 'client', (int)$id);
 		flash('succes', 'Mot de passe du client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » mis à jour.');
 		rediriger('/clients/' . (int)$id);
 	}
@@ -271,7 +276,7 @@ class CustomerController
 	private function afficherFormulaire(?array $client, array $erreurs, array $user): void
 	{
 		$estCreation = $client === null || !isset($client['id']);
-		rendrePage($estCreation ? 'Nouveau client' : 'Modifier le client', rendreVue('customers/form', [
+		rendrePage(t($estCreation ? 'titre.nouveau_client' : 'titre.modifier_client'), rendreVue('customers/form', [
 			'action'   => $estCreation ? '/clients' : '/clients/' . (int)$client['id'],
 			'client'   => $client,
 			'erreurs'  => $erreurs,

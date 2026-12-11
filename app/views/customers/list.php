@@ -16,9 +16,9 @@ $url = fn(array $changements) => '/clients?' . http_build_query(array_filter(arr
 ), fn($v) => $v !== '' && $v !== null));
 ?>
 <div class="barre-actions">
-	<h1>Clients <span class="badge"><?= (int)$total ?></span></h1>
+	<h1><?= e(t('menu.clients')) ?> <span class="badge"><?= (int)$total ?></span></h1>
 	<?php if (peut('clients.creer', $user)): ?>
-		<a class="bouton" href="/clients/nouveau">+ Nouveau client</a>
+		<a class="bouton" href="/clients/nouveau">+ <?= e(t('titre.nouveau_client')) ?></a>
 	<?php endif; ?>
 </div>
 
@@ -33,15 +33,15 @@ $url = fn(array $changements) => '/clients?' . http_build_query(array_filter(arr
 	</select>
 	<input type="hidden" name="tri" value="<?= e($tri) ?>">
 	<input type="hidden" name="ordre" value="<?= e($ordre) ?>">
-	<button type="submit" class="bouton secondaire">Filtrer</button>
+	<button type="submit" class="bouton secondaire"><?= e(t('bouton.filtrer')) ?></button>
 	<?php if ($filtresActifs): ?>
-		<a class="lien" href="/clients">Réinitialiser les filtres</a>
+		<a class="lien" href="/clients"><?= e(t('bouton.reinitialiser')) ?></a>
 	<?php endif; ?>
 </form>
 
 <?php if (empty($clients)): ?>
 	<div class="carte etat-vide">
-		<p class="etat-vide-icone" aria-hidden="true">🐾</p>
+		<p class="etat-vide-icone" aria-hidden="true"><?= icone('utilisateurs') ?></p>
 		<?php if ($filtresActifs): ?>
 			<p><strong>Aucun client ne correspond à ces filtres<?= $recherche !== '' ? ' (« ' . e($recherche) . ' »)' : '' ?>.</strong></p>
 			<p class="muted">Vérifiez l'orthographe ou élargissez la recherche.</p>
@@ -78,12 +78,12 @@ $url = fn(array $changements) => '/clients?' . http_build_query(array_filter(arr
 						<td><?= e($c['email']) ?></td>
 						<td><?= e(dateFr($c['created_at'])) ?></td>
 						<td class="actions">
-							<a href="/clients/<?= (int)$c['id'] ?>">Voir</a>
+							<a href="/clients/<?= (int)$c['id'] ?>"><?= e(t('bouton.voir')) ?></a>
 							<?php if (peut('clients.modifier', $user)): ?>
-								<a href="/clients/<?= (int)$c['id'] ?>/modifier">Modifier</a>
+								<a href="/clients/<?= (int)$c['id'] ?>/modifier"><?= e(t('bouton.modifier')) ?></a>
 							<?php endif; ?>
 							<?php if ($peutSupprimer): ?>
-								<a class="danger" href="/clients/<?= (int)$c['id'] ?>/supprimer">Supprimer</a>
+								<a class="danger" href="/clients/<?= (int)$c['id'] ?>/supprimer"><?= e(t('bouton.supprimer')) ?></a>
 							<?php endif; ?>
 						</td>
 					</tr>

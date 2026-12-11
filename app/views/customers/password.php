@@ -11,9 +11,9 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 
 <div class="carte carte-formulaire">
 	<h1>Mot de passe de <?= e($nomClient) ?></h1>
-	<div class="message message-alerte">⚠ Ce mot de passe est celui que le client utilise pour se connecter sur le site (identifiant : <?= e($client['email']) ?>).</div>
+	<div class="message message-alerte"><?= icone('alerte') ?> Ce mot de passe est celui que le client utilise pour se connecter sur le site (identifiant : <?= e($client['email']) ?>).</div>
 	<?php if ($erreurs !== []): ?>
-		<div class="message message-erreur" role="alert">⚠ Le mot de passe n'a pas été modifié : corrigez le(s) champ(s) signalé(s).</div>
+		<div class="message message-erreur" role="alert"><?= icone('alerte') ?> Le mot de passe n'a pas été modifié : corrigez le(s) champ(s) signalé(s).</div>
 	<?php endif; ?>
 
 	<form method="POST" action="/clients/<?= (int)$client['id'] ?>/mot-de-passe" class="formulaire" novalidate>
@@ -33,8 +33,8 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 		</div>
 
 		<div class="actions-formulaire">
-			<button type="submit" class="bouton" data-chargement="Enregistrement…">Mettre à jour le mot de passe</button>
-			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>">Annuler</a>
+			<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>">Mettre à jour le mot de passe</button>
+			<a class="bouton secondaire" href="/clients/<?= (int)$client['id'] ?>"><?= e(t('bouton.annuler')) ?></a>
 		</div>
 	</form>
 </div>

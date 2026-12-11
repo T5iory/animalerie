@@ -7,16 +7,16 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 ?>
 <?= filAriane(['Ventes' => $urlListe, 'Nouvelle vente' => null]) ?>
 <div class="carte carte-formulaire">
-	<h1>Nouvelle vente</h1>
+	<h1><?= e(t('titre.nouvelle_vente')) ?></h1>
 	<?php if ($erreurs !== []): ?>
-		<div class="message message-erreur" role="alert">⚠ La vente n'a pas été enregistrée : corrigez les points signalés. Votre saisie a été conservée.</div>
+		<div class="message message-erreur" role="alert"><?= icone('alerte') ?> La vente n'a pas été enregistrée : corrigez les points signalés. Votre saisie a été conservée.</div>
 	<?php endif; ?>
 
 	<?php if ($produits === []): ?>
 		<div class="message message-alerte">Aucun article n'est disponible à la vente (tous épuisés ou retirés).</div>
 	<?php endif; ?>
 
-	<form method="POST" action="/ventes" class="formulaire" novalidate>
+	<form method="POST" action="/ventes" class="formulaire" novalidate data-envoi-reseau>
 		<?= champCsrf() ?>
 		<?= champEnvoiUnique() ?>
 
@@ -66,8 +66,8 @@ $erreur = fn(string $champ) => !empty($erreurs[$champ])
 
 		<p class="muted petit">Le total est calculé au moment de l'enregistrement avec les prix actuels ; le stock baisse en même temps.</p>
 		<div class="actions-formulaire">
-			<button type="submit" class="bouton" data-chargement="Enregistrement…">Enregistrer la vente</button>
-			<a class="bouton secondaire" href="<?= e($urlListe) ?>">Annuler</a>
+			<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= e(t('bouton.enregistrer_vente')) ?></button>
+			<a class="bouton secondaire" href="<?= e($urlListe) ?>"><?= e(t('bouton.annuler')) ?></a>
 		</div>
 	</form>
 </div>

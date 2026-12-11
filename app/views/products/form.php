@@ -9,9 +9,9 @@ $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 ?>
 <?= filAriane($estCreation ? ['Articles' => $urlListe, 'Nouvel article' => null] : ['Articles' => $urlListe, (string)$article['nom'] => '/articles/' . (int)$article['id'], 'Modifier' => null]) ?>
 <div class="carte carte-formulaire">
-	<h1><?= $estCreation ? 'Nouvel article' : 'Modifier l\'article' ?></h1>
+	<h1><?= e(t($estCreation ? 'titre.nouvel_article' : 'titre.modifier_article')) ?></h1>
 	<?php if ($erreurs !== []): ?>
-		<div class="message message-erreur" role="alert">⚠ L'article n'a pas été enregistré : corrigez le(s) <?= count($erreurs) ?> champ(s) signalé(s). Votre saisie a été conservée.</div>
+		<div class="message message-erreur" role="alert"><?= icone('alerte') ?> L'article n'a pas été enregistré : corrigez le(s) <?= count($erreurs) ?> champ(s) signalé(s). Votre saisie a été conservée.</div>
 	<?php endif; ?>
 
 	<form method="POST" action="<?= e($action) ?>" class="formulaire" novalidate>
@@ -49,6 +49,15 @@ $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 			</div>
 		</div>
 
+		<?php if (array_key_exists('seuil_alerte', $article)): ?>
+			<div class="champ">
+				<label for="seuil_alerte">Seuil d'alerte de stock *</label>
+				<input type="number" id="seuil_alerte" name="seuil_alerte" min="0" step="1" value="<?= $val('seuil_alerte') ?>" required <?= $aria('seuil_alerte') ?>>
+				<?= $erreur('seuil_alerte') ?>
+				<p class="muted petit">L'article est signalé « stock bas » quand il en reste ce nombre ou moins. 0 : seulement quand il est épuisé.</p>
+			</div>
+		<?php endif; ?>
+
 		<div class="champ">
 			<label for="description">Description</label>
 			<textarea id="description" name="description" rows="3" maxlength="1000" <?= $aria('description') ?>><?= $val('description') ?></textarea>
@@ -61,8 +70,8 @@ $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 		</label>
 
 		<div class="actions-formulaire">
-			<button type="submit" class="bouton" data-chargement="Enregistrement…"><?= $estCreation ? 'Ajouter l\'article' : 'Enregistrer' ?></button>
-			<a class="bouton secondaire" href="<?= e($annuler) ?>">Annuler</a>
+			<button type="submit" class="bouton" data-chargement="<?= e(t('bouton.enregistrement')) ?>"><?= $estCreation ? e(t('bouton.ajouter_article')) : e(t('bouton.enregistrer')) ?></button>
+			<a class="bouton secondaire" href="<?= e($annuler) ?>"><?= e(t('bouton.annuler')) ?></a>
 		</div>
 	</form>
 </div>

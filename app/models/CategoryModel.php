@@ -27,7 +27,7 @@ class CategoryModel
 		$stmt = $this->db->prepare(
 			'SELECT c.id, c.nom,
 			        COUNT(p.id) AS nb_articles,
-			        COALESCE(SUM(CASE WHEN p.stock <= ' . ProductModel::SEUIL_STOCK_BAS . ' THEN 1 ELSE 0 END), 0) AS nb_stock_bas
+			        COALESCE(SUM(CASE WHEN ' . ProductModel::conditionStockBas($this->db) . ' THEN 1 ELSE 0 END), 0) AS nb_stock_bas
 			 FROM categories c
 			 LEFT JOIN products p ON p.category_id = c.id AND p.deleted_at IS NULL
 			 GROUP BY c.id, c.nom

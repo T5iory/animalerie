@@ -39,7 +39,7 @@ class SaleController
 		];
 		$resultat = $this->model->lister(pageDemandee(), PAR_PAGE, $filtres);
 
-		rendrePage('Ventes', rendreVue('ventes/list', $resultat + [
+		rendrePage(t('menu.ventes'), rendreVue('ventes/list', $resultat + [
 			'filtres' => $filtres, 'tri' => $tri, 'ordre' => $ordre, 'user' => $user,
 		]));
 	}
@@ -51,9 +51,11 @@ class SaleController
 		if ($vente === null) {
 			pageErreur(404, 'La vente n° ' . (int)$id . ' n\'existe pas.', urlListe('ventes', '/ventes'), 'Retour aux ventes');
 		}
-		rendrePage('Vente #' . (int)$id, rendreVue('ventes/show', [
+		rendrePage(t('titre.vente', ['id' => (int)$id]), rendreVue('ventes/show', [
 			'vente'       => $vente,
 			'transitions' => OrderModel::TRANSITIONS[$vente['statut']] ?? [],
+			// null tant que OrderModel::historique() (tâche A13) n'est pas livrée
+			'historique'  => method_exists($this->model, 'historique') ? $this->model->historique((int)$id) : null,
 			'user'        => $user,
 			'urlListe'    => urlListe('ventes', '/ventes'),
 		]));
@@ -61,14 +63,16 @@ class SaleController
 
 	public function createForm(): void
 	{
-		$user = exigerDroit('ventes.creer');
+		exigerDroit('ventes.creer');
+		$user = exigerEmailVerifie();
 		$client = (int)(Flight::request()->query->client ?? 0);
 		$this->afficherFormulaire(['customer_id' => $client, 'statut' => 'payee', 'lignes' => []], [], $user);
 	}
 
 	public function store(): void
 	{
-		$user = exigerDroit('ventes.creer');
+		exigerDroit('ventes.creer');
+		$user = exigerEmailVerifie();
 		verifierCsrf();
 		if (!jetonEnvoiValide()) {
 			flash('succes', 'Ce formulaire a déjà été envoyé : la vente n\'a pas été enregistrée une deuxième fois.');
@@ -111,7 +115,7 @@ class SaleController
 			try {
 				consommerJetonEnvoi();
 				$id = $this->model->creer($saisie['customer_id'], (int)$user['id'], $quantites, $saisie['statut']);
-				flash('succes', 'Vente n° ' . $id . ' enregistrée. Le stock a été mis à jour.');
+				flash('succes', t('flash.vente_enregistree', ['id' => $id]));
 				rediriger('/ventes/' . $id);
 			} catch (VenteException $e) {
 				$erreurs['lignes'] = $e->getMessage();
@@ -130,7 +134,7 @@ class SaleController
 		try {
 			$this->model->changerStatut((int)$id, $statut);
 			flash('succes', $statut === 'annulee'
-				? 'Vente n° ' . (int)$id . ' annulée : les articles ont été remis en stock.'
+				? t('flash.vente_annulee', ['id' => (int)$id])
 				: 'Vente n° ' . (int)$id . ' marquée « ' . (STATUTS_VENTE[$statut] ?? $statut) . ' ».');
 		} catch (VenteException $e) {
 			flash('erreur', $e->getMessage());
@@ -141,7 +145,7 @@ class SaleController
 	private function afficherFormulaire(array $saisie, array $erreurs, array $user): void
 	{
 		$db = Flight::db();
-		rendrePage('Nouvelle vente', rendreVue('ventes/form', [
+		rendrePage(t('titre.nouvelle_vente'), rendreVue('ventes/form', [
 			'saisie'   => $saisie,
 			'erreurs'  => $erreurs,
 			'nbLignes' => max(self::NB_LIGNES, count($saisie['lignes'])),
@@ -161,7 +165,7 @@ class SaleController
 	}
 
 	/** Date AAAA-MM-JJ valide, sinon chaîne vide (le filtre est ignoré). */
-	private static function date(string $valeur): string
+	public static function date(string $valeur): string
 	{
 		$d = \DateTime::createFromFormat('!Y-m-d', $valeur);
 		return ($d !== false && $d->format('Y-m-d') === $valeur) ? $valeur : '';

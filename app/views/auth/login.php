@@ -18,6 +18,7 @@
 		<button type="submit" class="bouton">Se connecter</button>
 	</form>
 
+	<p class="petit"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
 	<p class="petit">Pas encore de compte ? <a href="/inscription">S'inscrire</a></p>
 
 	<p class="muted petit">Comptes de démo : <code>mialy@patte.fr</code> / <code>hery@patte.fr</code> / <code>admin@patte.fr</code> — mot de passe : <code>motdepasse</code></p>

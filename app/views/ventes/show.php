@@ -1,10 +1,12 @@
 <?php
-/** @var array $vente @var array $transitions @var array $user @var string $urlListe */
-$libellesAction = ['payee' => 'Marquer payée', 'annulee' => 'Annuler la vente'];
+/** @var array $vente @var array $transitions @var ?array $historique @var array $user @var string $urlListe */
+$classeStatut = ['payee' => 'etiquette-ok', 'annulee' => 'etiquette-danger', 'en_cours' => 'etiquette-alerte'];
+$etiquette = fn(string $statut): string => '<span class="etiquette ' . ($classeStatut[$statut] ?? '') . '">' . e(STATUTS_VENTE[$statut] ?? $statut) . '</span>';
+$libellesAction = ['payee' => t('bouton.marquer_payee'), 'annulee' => t('bouton.annuler_vente')];
 ?>
 <?= filAriane(['Ventes' => $urlListe, 'Vente n° ' . (int)$vente['id'] => null]) ?>
 <div class="barre-actions">
-	<h1>Vente #<?= (int)$vente['id'] ?></h1>
+	<h1><?= e(t('titre.vente', ['id' => (int)$vente['id']])) ?></h1>
 	<a class="lien" href="<?= e($urlListe) ?>">← Retour aux ventes</a>
 </div>
 
@@ -54,3 +56,28 @@ $libellesAction = ['payee' => 'Marquer payée', 'annulee' => 'Annuler la vente']
 		<p class="muted petit">Prix figés au moment de la vente.</p>
 	</div>
 </div>
+
+<?php if ($historique !== null): ?>
+	<section class="carte">
+		<h2>Historique du statut</h2>
+		<?php if ($historique === []): ?>
+			<p class="muted">Aucun changement enregistré : cette vente est antérieure à la mise en place de l'historique.</p>
+		<?php else: ?>
+			<ol class="frise">
+				<?php foreach ($historique as $h): ?>
+					<li>
+						<time class="muted petit" datetime="<?= e(str_replace(' ', 'T', $h['created_at'])) ?>"><?= e(dateFr($h['created_at'], true)) ?></time>
+						<p>
+							<?php if ($h['ancien_statut'] === null): ?>
+								Vente créée : <?= $etiquette($h['nouveau_statut']) ?>
+							<?php else: ?>
+								<?= $etiquette($h['ancien_statut']) ?> <span aria-hidden="true">→</span><span class="sr-only">devient</span> <?= $etiquette($h['nouveau_statut']) ?>
+							<?php endif; ?>
+						</p>
+						<p class="petit">par <?= $h['utilisateur'] !== null ? e($h['utilisateur']) : 'le client en ligne' ?></p>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		<?php endif; ?>
+	</section>
+<?php endif; ?>

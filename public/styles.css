@@ -240,7 +240,7 @@ input:hover, select:hover, textarea:hover { border-color: var(--primaire); }
 	color: var(--danger); font-size: var(--t-petit); margin-top: var(--e1);
 	font-weight: 600; display: flex; align-items: center; gap: var(--e1);
 }
-.erreur-champ::before { content: "⚠"; }
+.erreur-champ::before { content: ""; flex: none; display: inline-block; width: 1.1em; height: 1.1em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C62828' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20L12 3zM12 10v4M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat; }
 .actions-formulaire { display: flex; gap: var(--e3); margin-top: var(--e3); flex-wrap: wrap; }
 .grille-champs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e5); }
 .case {
@@ -1014,7 +1014,7 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
 /* ---------- Bandeau de confiance ---------- */
 .atouts { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e4); margin: calc(-1 * var(--e5)) 0 var(--e7); }
 .atouts li { background: var(--carte); border: 1px solid var(--bordure); border-radius: var(--rayon); padding: var(--e4); display: flex; gap: var(--e3); align-items: center; box-shadow: var(--ombre-petite); }
-.atouts .atout-icone { font-size: 1.6rem; width: 48px; height: 48px; border-radius: 50%; background: var(--primaire-clair); display: grid; place-items: center; flex: none; }
+.atouts .atout-icone { font-size: 1.6rem; width: 48px; height: 48px; border-radius: 50%; background: var(--primaire-clair); display: grid; place-items: center; flex: none; color: var(--primaire-fonce); }
 .atouts strong { display: block; color: var(--primaire-fonce); }
 .atouts span.muted { font-size: var(--t-petit); }
 
@@ -1068,7 +1068,7 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
 .bienvenue p { margin: 0; }
 
 /* ---------- Crédits ---------- */
-.credits-liste { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--e4); }
+.credits-liste { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--e4); margin-top: var(--e5); }
 .credits-liste li { display: flex; gap: var(--e3); align-items: flex-start; font-size: var(--t-petit); }
 .credits-liste img { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; flex: none; }
 
@@ -1113,3 +1113,56 @@ code { background: #eceff1; padding: 2px 6px; border-radius: 4px; }
    à une cellule de tableau : sinon les liens s'empilent et descendent sous la ligne. */
 .tableau td.actions { display: table-cell; margin: 0; white-space: nowrap; }
 .tableau td.actions form { display: inline; }
+
+/* ---------- Niveau 3 : bandeau de vérification, frise d'historique ---------- */
+.bandeau-verification { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); flex-wrap: wrap; }
+.bandeau-verification p { flex: 1 1 320px; }
+.message form { margin-top: var(--e2); }
+.bandeau-verification form { margin-top: 0; }
+.frise { list-style: none; border-left: 3px solid var(--primaire); margin-left: var(--e2); }
+.frise li { position: relative; padding: 0 0 var(--e5) var(--e5); }
+.frise li:last-child { padding-bottom: 0; }
+.frise li::before {
+	content: ""; position: absolute; left: -9px; top: 6px; width: 15px; height: 15px;
+	border-radius: 50%; background: var(--carte); border: 3px solid var(--primaire);
+}
+
+/* ---------- Niveau 3, partie 2 : perte de connexion, alertes ---------- */
+.bandeau-hors-ligne { position: sticky; top: 0; z-index: 101; }
+.bandeau-hors-ligne p { background: var(--texte); color: #fff; text-align: center; font-weight: 600; padding: var(--e3) var(--e4); }
+.echec-envoi .bouton { margin-top: var(--e2); }
+main:focus, .echec-envoi:focus { outline: none; box-shadow: none; }
+.message .lien { color: inherit; font-weight: 600; text-decoration: underline; padding: 0; }
+
+/* ---------- Icônes SVG (app/utils/icones.php) : taille et couleur du texte voisin ---------- */
+.icone {
+	width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none;
+	fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.etat-vide-icone .icone { stroke-width: 1.5; color: var(--primaire); }
+.lien, .lien-compte { gap: 0.35em; } /* liens en flex : espace entre icône et texte */
+
+/* ---------- En-tête de l'équipe : deux étages ----------
+   En haut le logo et le compte, en dessous le menu sur toute la largeur. Les sept entrées
+   de l'administrateur tiennent ainsi sur une ligne. Sur téléphone, le menu défile. */
+.entete-equipe .entete-interieur { flex-wrap: wrap; gap: 0 var(--e4); padding: var(--e1) 0 0; }
+.entete-equipe .logo { font-size: var(--t-h3); }
+.entete-equipe .menu {
+	order: 3; flex: 0 0 100%; gap: var(--e1);
+	border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.entete-equipe .menu a {
+	border-radius: 0; border-bottom: 3px solid transparent; padding: var(--e2) var(--e4);
+}
+.entete-equipe .menu a:first-child { margin-left: calc(-1 * var(--e4)); }
+.entete-equipe .menu a:hover { background: rgba(255, 255, 255, 0.12); transform: none; }
+.entete-equipe .menu a.menu-actif {
+	background: rgba(255, 255, 255, 0.12); color: #fff; border-bottom-color: var(--accent); box-shadow: none;
+}
+.entete-equipe .menu a:focus-visible { outline-color: #fff; outline-offset: -4px; box-shadow: none; }
+@media (max-width: 900px) {
+	.entete-equipe .menu a:first-child { margin-left: 0; }
+	.entete-equipe .menu a { padding-inline: var(--e3); }
+}
+/* Sans défilement sur ordinateur : le fond du premier onglet actif n'est pas rogné */
+@media (min-width: 901px) { .entete-equipe .menu { overflow-x: visible; } }

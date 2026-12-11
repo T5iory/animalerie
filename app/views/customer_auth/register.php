@@ -5,7 +5,7 @@ $erreurs = $erreurs ?? [];
 ?>
 <section class="section">
 	<div class="carte formulaire customer-auth-form slide-up">
-		<h2>🐾 Créer votre compte</h2>
+		<h2>Créer votre compte</h2>
 		<p class="muted" style="text-align: center; margin-bottom: var(--e5);">Rejoignez Patte & Compagnie pour suivre vos commandes et profiter de nos offres</p>
 		<form method="POST" action="/client/inscription">
 			<?= champCsrf() ?>

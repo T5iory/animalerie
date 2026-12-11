@@ -3,7 +3,7 @@
 ?>
 <section class="section">
 	<div class="carte etat-succes">
-		<p class="etat-succes-icone" aria-hidden="true">✓</p>
+		<p class="etat-succes-icone" aria-hidden="true"><?= icone('valide') ?></p>
 		<h2>Commande confirmée !</h2>
 		<p>Merci pour votre commande.</p>
 		<div class="commande-info">

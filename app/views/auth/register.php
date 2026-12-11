@@ -7,7 +7,7 @@ $erreurs = $erreurs ?? [];
 	<p class="muted">Créez votre compte personnel. Le rôle « vendeur » est attribué par défaut ; un administrateur peut le changer.</p>
 
 	<?php if ($erreurs !== []): ?>
-		<div class="message message-erreur" role="alert">⚠ Le formulaire contient <?= count($erreurs) ?> erreur(s).</div>
+		<div class="message message-erreur" role="alert"><?= icone('alerte') ?> Le formulaire contient <?= count($erreurs) ?> erreur(s).</div>
 	<?php endif; ?>
 
 	<form method="POST" action="/inscription" class="formulaire" novalidate>

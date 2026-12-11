@@ -3,7 +3,7 @@
 use app\models\ProductModel;
 
 $statuts = STATUTS_VENTE;
-$bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
+$bas = (int)$article['stock'] <= ProductModel::seuil($article);
 ?>
 <?= filAriane(['Articles' => $urlListe, $article['nom'] => null]) ?>
 
@@ -11,10 +11,10 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 	<h1><?= e($article['nom']) ?></h1>
 	<div class="groupe-boutons">
 		<?php if (peut('articles.gerer', $user)): ?>
-			<a class="bouton secondaire" href="/articles/<?= (int)$article['id'] ?>/modifier">Modifier</a>
-			<a class="bouton danger" href="/articles/<?= (int)$article['id'] ?>/supprimer">Supprimer</a>
+			<a class="bouton secondaire" href="/articles/<?= (int)$article['id'] ?>/modifier"><?= e(t('bouton.modifier')) ?></a>
+			<a class="bouton danger" href="/articles/<?= (int)$article['id'] ?>/supprimer"><?= e(t('bouton.supprimer')) ?></a>
 		<?php endif; ?>
-		<a class="lien" href="<?= e($urlListe) ?>">← Retour à la liste</a>
+		<a class="lien" href="<?= e($urlListe) ?>">← <?= e(t('bouton.retour_liste')) ?></a>
 	</div>
 </div>
 
@@ -28,7 +28,8 @@ $bas = (int)$article['stock'] <= ProductModel::SEUIL_STOCK_BAS;
 			<dt>Stock</dt>
 			<dd>
 				<?= (int)$article['stock'] ?>
-				<?php if ($bas): ?><span class="etiquette etiquette-alerte">⚠ Stock bas (seuil <?= ProductModel::SEUIL_STOCK_BAS ?>)</span><?php endif; ?>
+				<?php if ($bas): ?><span class="etiquette etiquette-alerte"><?= icone('alerte') ?> Stock bas</span><?php endif; ?>
+				<span class="muted petit">· alerte à <?= ProductModel::seuil($article) ?> ou moins</span>
 			</dd>
 			<dt>En vente</dt><dd><?= (int)$article['disponible'] ? 'Oui' : 'Non (retiré de la vente)' ?></dd>
 			<dt>Description</dt><dd><?= $article['description'] !== null && $article['description'] !== '' ? e($article['description']) : '<span class="muted">—</span>' ?></dd>
