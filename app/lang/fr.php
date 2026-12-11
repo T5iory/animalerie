@@ -74,6 +74,9 @@ return [
 	'flash.absent_corbeille' => 'Cet élément n\'est plus dans la corbeille.',
 	'flash.vente_enregistree' => 'Vente n° {id} enregistrée. Le stock a été mis à jour.',
 	'flash.vente_annulee' => 'Vente n° {id} annulée : les articles ont été remis en stock.',
+	'flash.doublon_vente' => 'Cette vente était déjà enregistrée (n° {id}) : rien n\'a été créé une deuxième fois.',
+	'flash.doublon_client' => 'Ce client était déjà enregistré : rien n\'a été créé une deuxième fois.',
+	'flash.formulaire_perime' => 'Ce formulaire n\'est plus valable. Rien n\'a été enregistré par cet envoi : vérifiez la liste, puis recommencez.',
 	'flash.profil_modifie' => 'Profil mis à jour.',
 	'flash.mot_de_passe_modifie' => 'Mot de passe modifié.',
 	'flash.preferences' => 'Préférences enregistrées.',
@@ -108,7 +111,6 @@ return [
 	// Alertes du tableau de bord
 	'alerte.titre' => 'Alertes',
 	'alerte.aucune' => 'Aucune alerte : stocks suffisants, pas de vente en retard.',
-	'alerte.aucune_stock' => 'Aucune alerte de stock.',
 	'alerte.stock' => '{n} article(s) en stock bas',
 	'alerte.retard' => '{n} vente(s) en retard',
 	'alerte.retard_aide' => '« En cours » depuis plus de 48 h',

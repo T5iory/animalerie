@@ -74,6 +74,9 @@ return [
 	'flash.absent_corbeille' => 'Tsy ao amin\'ny fanariana intsony io.',
 	'flash.vente_enregistree' => 'Voatahiry ny varotra laharana {id}. Nohavaozina ny tahiry.',
 	'flash.vente_annulee' => 'Nofoanana ny varotra laharana {id} : tafaverina amin\'ny tahiry ny entana.',
+	'flash.doublon_vente' => 'Efa voatahiry io varotra io (laharana {id}) : tsy nisy noforonina fanindroany.',
+	'flash.doublon_client' => 'Efa voatahiry io mpanjifa io : tsy nisy noforonina fanindroany.',
+	'flash.formulaire_perime' => 'Tsy manan-kery intsony io taratasy fenoina io. Tsy nisy voatahiry : jereo ny lisitra, dia avereno.',
 	'flash.profil_modifie' => 'Voaova ny mombamomba anao.',
 	'flash.mot_de_passe_modifie' => 'Voaova ny teny miafina.',
 	'flash.preferences' => 'Voatahiry ny safidinao.',
@@ -108,7 +111,6 @@ return [
 	// Alertes du tableau de bord
 	'alerte.titre' => 'Fampitandremana',
 	'alerte.aucune' => 'Tsy misy fampitandremana : ampy ny tahiry, tsy misy varotra tara.',
-	'alerte.aucune_stock' => 'Tsy misy fampitandremana momba ny tahiry.',
 	'alerte.stock' => 'Entana {n} efa ho lany tahiry',
 	'alerte.retard' => 'Varotra {n} tara',
 	'alerte.retard_aide' => '« Mbola miandry » mihoatra ny 48 ora',

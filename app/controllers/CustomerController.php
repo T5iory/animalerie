@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\CustomerModel;
+use app\models\SubmissionTokenModel;
 use Flight;
 use flight\Engine;
 
@@ -13,6 +14,9 @@ use flight\Engine;
  */
 class CustomerController
 {
+	/** Route enregistrée avec le jeton du formulaire (protection contre les doublons). */
+	private const ROUTE_CREATION = '/clients';
+
 	private Engine $app;
 	private CustomerModel $model;
 
@@ -73,10 +77,18 @@ class CustomerController
 		$user = exigerDroit('clients.creer');
 		verifierCsrf();
 
-		// Double clic / renvoi du formulaire : le jeton a déjà servi, on n'enregistre pas deux fois
-		if (!jetonEnvoiValide()) {
-			flash('succes', 'Ce formulaire a déjà été envoyé : le client n\'a pas été créé une deuxième fois.');
-			rediriger(urlListe('clients', '/clients'));
+		// Même jeton qu'un envoi déjà enregistré : on renvoie vers le client existant
+		$jetons = new SubmissionTokenModel(Flight::db());
+		$jeton = jetonEnvoiRecu();
+		$dejaCree = $jetons->resultat($jeton, (int)$user['id'], self::ROUTE_CREATION);
+		if ($dejaCree !== null) {
+			flash('info', t('flash.doublon_client'));
+			terminerCreation('doublon', '/clients/' . $dejaCree);
+		}
+		if ($jeton === '' || !jetonEnvoiValide()) {
+			// Jeton inconnu (page ouverte depuis trop longtemps) : impossible d'exclure un doublon
+			flash('erreur', t('flash.formulaire_perime'));
+			terminerCreation('doublon', '/clients/nouveau');
 		}
 
 		[$donnees, $erreurs] = $this->model->valider(Flight::request()->data->getData());
@@ -94,23 +106,23 @@ class CustomerController
 		}
 
 		if ($erreurs !== []) {
+			if (requeteFetch()) {
+				repondreJson(['statut' => 'erreur', 'message' => t('reseau.champs'), 'erreurs' => $erreurs], 422);
+			}
 			// Saisie conservée : on réaffiche le formulaire avec les valeurs saisies
 			$this->app->response()->status(422);
 			$this->afficherFormulaire($donnees, $erreurs, $user);
 			return;
 		}
 
+		// Créer le client avec ou sans mot de passe
+		$id = $jetons->creerUneFois($jeton, (int)$user['id'], self::ROUTE_CREATION, fn(): int => $password !== ''
+			? $this->model->creerAvecMotDePasse($donnees, $password)
+			: $this->model->creer($donnees));
 		consommerJetonEnvoi();
 
-		// Créer le client avec ou sans mot de passe
-		if ($password !== '') {
-			$id = $this->model->creerAvecMotDePasse($donnees, $password);
-		} else {
-			$id = $this->model->creer($donnees);
-		}
-
 		flash('succes', t('flash.client_cree', ['nom' => $donnees['prenom'] . ' ' . $donnees['nom']]));
-		rediriger('/clients/' . $id); // redirection après POST (Post/Redirect/Get)
+		terminerCreation('ok', '/clients/' . $id); // redirection après POST (Post/Redirect/Get)
 	}
 
 	public function editForm(string $id): void
