@@ -234,19 +234,17 @@ class CustomerModel
 	 */
 	public function restaurer(int $id): bool
 	{
-		$client = $this->trouverSupprime($id);
-		if ($client === null) {
-			return false;
-		}
-		if (!empty($client['email'])) {
-			$stmt = $this->db->prepare('SELECT 1 FROM customers WHERE email = ? AND deleted_at IS NULL AND id != ?');
-			$stmt->execute([$client['email'], $id]);
-			if ($stmt->fetch() !== false) {
-				return false;
-			}
-		}
-		$stmt = $this->db->prepare('UPDATE customers SET deleted_at = NULL WHERE id = ?');
-		return $stmt->execute([$id]);
+		// Contrôle de l'e-mail et restauration en une seule requête : rien ne peut s'intercaler
+		$stmt = $this->db->prepare(
+			'UPDATE customers SET deleted_at = NULL
+			 WHERE id = ? AND deleted_at IS NOT NULL
+			   AND NOT EXISTS (
+			       SELECT 1 FROM customers autre
+			       WHERE autre.deleted_at IS NULL AND LOWER(autre.email) = LOWER(customers.email)
+			   )'
+		);
+		$stmt->execute([$id]);
+		return $stmt->rowCount() === 1;
 	}
 
 	/**
@@ -330,17 +328,23 @@ class CustomerModel
 	 */
 	public function supprimerDefinitivement(int $id): string
 	{
-		if ($this->trouverSupprime($id) === null) {
-			return 'absent';
+		// Contrôle et suppression dans la même transaction
+		$this->db->beginTransaction();
+		try {
+			if ($this->trouverSupprime($id) === null) {
+				$resultat = 'absent';
+			} elseif ($this->nombreVentesTotal($id) > 0) {
+				$resultat = 'lie';
+			} else {
+				$this->db->prepare('DELETE FROM customers WHERE id = ?')->execute([$id]);
+				$resultat = 'ok';
+			}
+			$this->db->commit();
+			return $resultat;
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
 		}
-		$stmt = $this->db->prepare('SELECT COUNT(*) FROM orders WHERE customer_id = ?');
-		$stmt->execute([$id]);
-		if ((int)$stmt->fetchColumn() > 0) {
-			return 'lie';
-		}
-		$stmt = $this->db->prepare('DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL');
-		$stmt->execute([$id]);
-		return $stmt->rowCount() === 1 ? 'ok' : 'absent';
 	}
 
 	/** Nombre de ventes d'un client, y compris s'il est dans la corbeille. */
