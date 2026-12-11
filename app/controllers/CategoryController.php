@@ -24,7 +24,7 @@ class CategoryController
 	public function index(): void
 	{
 		$user = exigerDroit('categories.gerer');
-		rendrePage('Catégories', rendreVue('categories/list', $this->model->listerAvecCompte(pageDemandee()) + ['user' => $user]));
+		rendrePage(t('menu.categories'), rendreVue('categories/list', $this->model->listerAvecCompte(pageDemandee()) + ['user' => $user]));
 	}
 
 	public function createForm(): void
@@ -49,7 +49,7 @@ class CategoryController
 		}
 		consommerJetonEnvoi();
 		$this->model->creer($donnees);
-		flash('succes', 'Catégorie « ' . $donnees['nom'] . ' » créée.');
+		flash('succes', t('flash.categorie_creee', ['nom' => $donnees['nom']]));
 		rediriger('/categories');
 	}
 
@@ -77,7 +77,7 @@ class CategoryController
 		}
 		consommerJetonEnvoi();
 		$this->model->modifier((int)$id, $donnees);
-		flash('succes', 'Catégorie renommée en « ' . $donnees['nom'] . ' ».');
+		flash('succes', t('flash.categorie_renommee', ['nom' => $donnees['nom']]));
 		rediriger('/categories');
 	}
 
@@ -103,13 +103,13 @@ class CategoryController
 			rediriger('/categories');
 		}
 		journaliser('categorie_supprimee', 'categorie', (int)$id, ['nom' => $categorie['nom']]);
-		flash('succes', 'Catégorie « ' . $categorie['nom'] . ' » supprimée.');
+		flash('succes', t('flash.categorie_supprimee', ['nom' => $categorie['nom']]));
 		rediriger('/categories');
 	}
 
 	private function afficherFormulaire(?array $categorie, array $erreurs, string $nom): void
 	{
-		rendrePage($categorie === null ? 'Nouvelle catégorie' : 'Modifier la catégorie', rendreVue('categories/form', [
+		rendrePage($categorie === null ? t('titre.nouvelle_categorie') : 'Modifier la catégorie', rendreVue('categories/form', [
 			'categorie' => $categorie,
 			'erreurs'   => $erreurs,
 			'nom'       => $nom,

@@ -37,13 +37,13 @@ class DashboardController
 		} catch (\Throwable $e) {
 			// Pas de détail technique à l'écran : il part dans le journal
 			error_log('Tableau de bord : ' . $e->getMessage());
-			rendrePage('Tableau de bord', rendreVue('dashboard/index', ['donnees' => null, 'jours' => $jours, 'erreur' => true]));
+			rendrePage(t('menu.tableau'), rendreVue('dashboard/index', ['donnees' => null, 'jours' => $jours, 'erreur' => true]));
 			return;
 		}
 
 		$donnees['ca_par_jour'] = self::completerJours($donnees['ca_par_jour'] ?? [], $jours);
 
-		rendrePage('Tableau de bord', rendreVue('dashboard/index', [
+		rendrePage(t('menu.tableau'), rendreVue('dashboard/index', [
 			'donnees'   => $donnees,
 			'jours'     => $jours,
 			'calculeLe' => date('d/m/Y à H:i'),
