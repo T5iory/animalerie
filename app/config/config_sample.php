@@ -60,6 +60,10 @@ $app->set('flight.content_length', false);    // Send content length header. Usu
 $nonce = bin2hex(random_bytes(16));
 $app->set('csp_nonce', $nonce);
 
+// Adresse publique du site, utilisée dans les liens des e-mails (à adapter si le port change).
+// Elle est fixée ici et jamais lue dans la requête : l'en-tête Host peut être falsifié.
+$app->set('app.url', 'http://localhost:8000');
+
 /**********************************************
  *           User Configuration               *
  **********************************************/

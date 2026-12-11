@@ -29,7 +29,19 @@ foreach (['schema.sql', 'seed.sql'] as $fichier) {
 	echo "✓ $fichier\n";
 }
 
-foreach (['users', 'customers', 'categories', 'products', 'orders', 'order_lines'] as $table) {
-	printf("  %-12s %d ligne(s)\n", $table, (int)$db->query("SELECT COUNT(*) FROM $table")->fetchColumn());
+// Données du niveau 3 : chargées seulement si schema.sql contient déjà ses tables (tâche A1)
+$tables = $db->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(PDO::FETCH_COLUMN);
+$colonnes = array_column($db->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+$niveau3 = ['audit_log', 'order_status_history'];
+if (in_array('email_verified_at', $colonnes, true) && array_diff($niveau3, $tables) === []) {
+	$db->exec((string)file_get_contents($racine . '/database/seed_niveau3.sql'));
+	echo "✓ seed_niveau3.sql\n";
+} else {
+	echo "– seed_niveau3.sql ignoré : schema.sql n'a pas encore les tables du niveau 3\n";
+	$niveau3 = [];
+}
+
+foreach (['users', 'customers', 'categories', 'products', 'orders', 'order_lines', ...$niveau3] as $table) {
+	printf("  %-20s %d ligne(s)\n", $table, (int)$db->query("SELECT COUNT(*) FROM $table")->fetchColumn());
 }
 echo "Base prête : database/database.sqlite\n";

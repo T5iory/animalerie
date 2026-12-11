@@ -48,14 +48,22 @@ function utilisateurConnecte(): ?array
 	static $verifie = false;
 	if (!$verifie) {
 		$verifie = true;
-		$stmt = Flight::db()->prepare('SELECT id, nom, email, role FROM users WHERE id = ?');
+		$stmt = Flight::db()->prepare('SELECT * FROM users WHERE id = ?');
 		$stmt->execute([(int)$_SESSION['user']['id']]);
 		$compte = $stmt->fetch(PDO::FETCH_ASSOC);
 		if ($compte === false) {
 			unset($_SESSION['user']);
 			return null;
 		}
-		$_SESSION['user'] = ['id' => (int)$compte['id']] + $compte;
+		// Champs choisis un par un : le hachage du mot de passe n'entre jamais en session.
+		$_SESSION['user'] = [
+			'id'    => (int)$compte['id'],
+			'nom'   => $compte['nom'],
+			'email' => $compte['email'],
+			'role'  => $compte['role'],
+			// Base sans la colonne (migration 002 pas encore appliquée) : rien n'est bloqué
+			'email_verifie' => !array_key_exists('email_verified_at', $compte) || $compte['email_verified_at'] !== null,
+		];
 	}
 	return $_SESSION['user'];
 }
@@ -107,6 +115,8 @@ const DROITS = [
 	'ventes.statut'     => ['gestionnaire'],
 	'tableau.voir'      => ['gestionnaire', 'admin'],
 	'comptes.gerer'     => ['admin'],
+	// Journal des actions sensibles : administrateur seul
+	'journal.voir'      => ['admin'],
 	'profil.modifier'   => ['vendeur', 'gestionnaire', 'admin'],
 ];
 
@@ -157,7 +167,7 @@ function exigerRole(array $rolesAutorises): array
  */
 function pageErreur(int $code, string $message, string $lienRetour = '/', string $libelleRetour = 'Retour à l\'accueil'): never
 {
-	$titres = [403 => 'Accès refusé', 404 => 'Page introuvable', 500 => 'Erreur'];
+	$titres = [403 => 'Accès refusé', 404 => 'Page introuvable', 500 => 'Erreur', 503 => 'Bientôt disponible'];
 	$titre = $titres[$code] ?? 'Erreur';
 	$contenu = rendreVue('erreur', [
 		'code'          => $code,
@@ -578,4 +588,141 @@ function exigerClientConnecte(): array
 		rediriger('/client/connexion?retour=' . urlencode(Flight::request()->url));
 	}
 	return $client;
+}
+
+/* ============================================================
+ * Niveau 3 — Sécurité du compte (B)
+ * ============================================================ */
+
+/** Durées de validité des liens envoyés par e-mail, en secondes. */
+const VALIDITE_REINITIALISATION = 30 * 60;
+const VALIDITE_VERIFICATION     = 24 * 3600;
+
+/** Nombre maximal de liens envoyés par heure pour un même compte. */
+const MAX_LIENS_PAR_HEURE = 3;
+
+/**
+ * Exige une adresse e-mail vérifiée. À appeler APRÈS exigerDroit() sur les routes
+ * bloquées : création de vente, changement de mot de passe.
+ */
+function exigerEmailVerifie(): array
+{
+	$user = exigerConnexion();
+	if (!$user['email_verifie']) {
+		pageErreur(403, 'Vérifiez d\'abord votre adresse e-mail : ouvrez le lien reçu à l\'inscription, ou demandez-en un nouveau.', '/profil', 'Aller à mon profil');
+	}
+	return $user;
+}
+
+/**
+ * Le modèle $classe est-il livré ? Sinon, page « bientôt disponible » au lieu d'une erreur 500.
+ */
+function exigerModule(string $classe): void
+{
+	if (!class_exists($classe)) {
+		pageErreur(503, 'Cette fonction n\'est pas encore en service.');
+	}
+}
+
+/**
+ * Adresse complète d'une page, pour les e-mails. La base vient de la configuration
+ * (« app.url »), JAMAIS de l'en-tête Host : un attaquant pourrait le falsifier et
+ * recevoir le jeton de sa victime sur son propre site.
+ */
+function urlAbsolue(string $chemin): string
+{
+	return rtrim((string)(Flight::get('app.url') ?? 'http://localhost:8000'), '/') . $chemin;
+}
+
+/** Durée lisible : 1800 → « 30 minutes », 86400 → « 24 heures ». */
+function dureeLisible(int $secondes): string
+{
+	[$nombre, $unite] = $secondes >= 3600 ? [intdiv($secondes, 3600), 'heure'] : [intdiv($secondes, 60), 'minute'];
+	return $nombre . ' ' . $unite . ($nombre > 1 ? 's' : '');
+}
+
+/**
+ * Gabarit commun des e-mails contenant un lien (texte brut).
+ *
+ * @param string $nom       destinataire
+ * @param string $demande   phrase qui explique le message (« Vous avez demandé … »)
+ * @param string $chemin    chemin interne du lien (« /reinitialiser/abc… »)
+ * @param int    $validite  durée de validité du lien, en secondes
+ */
+function gabaritEmail(string $nom, string $demande, string $chemin, int $validite): string
+{
+	// Le nom est saisi par l'utilisateur : pas de retour à la ligne dans le message
+	$nom = trim((string)preg_replace('/[[:cntrl:]]+/', ' ', $nom));
+	return implode("\n", [
+		'Bonjour ' . $nom . ',',
+		'',
+		$demande,
+		'Ouvrez ce lien pour continuer :',
+		'',
+		urlAbsolue($chemin),
+		'',
+		'Ce lien est valable ' . dureeLisible($validite) . ' et ne peut servir qu\'une seule fois.',
+		'Ignorez ce message si vous n\'êtes pas à l\'origine de la demande : rien ne sera modifié.',
+		'',
+		'L\'équipe Patte & Compagnie',
+	]) . "\n";
+}
+
+/**
+ * Crée un jeton de vérification et envoie le lien. Sert à l'inscription, au renvoi
+ * et au changement d'adresse (le lien part alors à la NOUVELLE adresse).
+ *
+ * @return bool false si la limite d'envois par heure est atteinte (rien n'est envoyé)
+ */
+function envoyerLienVerification(array $user, ?string $nouvelleAdresse = null): bool
+{
+	$model = new \app\models\EmailVerificationModel(Flight::db());
+	if ($model->demandesRecentes((int)$user['id']) >= MAX_LIENS_PAR_HEURE) {
+		return false;
+	}
+	$jeton = $model->creer((int)$user['id'], $nouvelleAdresse);
+	envoyerEmail(
+		$nouvelleAdresse ?? $user['email'],
+		'Confirmez votre adresse e-mail',
+		gabaritEmail(
+			$user['nom'],
+			$nouvelleAdresse === null
+				? 'Confirmez votre adresse e-mail pour activer toutes les fonctions de votre compte.'
+				: 'Vous avez demandé à utiliser cette adresse pour vous connecter. L\'ancienne reste active jusqu\'à la confirmation.',
+			'/verifier-email/' . $jeton,
+			VALIDITE_VERIFICATION
+		)
+	);
+	return true;
+}
+
+/**
+ * Actions du journal et leur libellé. Liste blanche unique : elle sert au filtre de
+ * /admin/journal (B) et à la requête d'AuditLogModel (A).
+ */
+const ACTIONS_JOURNAL = [
+	'connexion_reussie'           => 'Connexion réussie',
+	'connexion_echouee'           => 'Connexion échouée',
+	'connexion_bloquee'           => 'Connexion bloquée (trop de tentatives)',
+	'mot_de_passe_reinitialise'   => 'Mot de passe réinitialisé',
+	'mot_de_passe_modifie'        => 'Mot de passe modifié',
+	'mot_de_passe_client_modifie' => 'Mot de passe d\'un client modifié',
+	'email_modifie'               => 'Adresse e-mail modifiée',
+	'role_modifie'                => 'Rôle modifié',
+	'client_supprime'             => 'Client mis à la corbeille',
+	'client_restaure'             => 'Client restauré',
+	'client_purge'                => 'Client supprimé définitivement',
+	'article_supprime'            => 'Article mis à la corbeille',
+	'article_restaure'            => 'Article restauré',
+	'article_purge'               => 'Article supprimé définitivement',
+	'categorie_supprimee'         => 'Catégorie supprimée',
+	'vente_annulee'               => 'Vente annulée',
+];
+
+// PROVISOIRE : sans effet, en attendant la vraie fonction de A (tâche A3), qui la
+// remplace dès qu'elle est déclarée dans ce fichier. Supprimer ce bloc à la fusion.
+if (!function_exists('journaliser')) {
+	function journaliser(string $action, ?string $cibleType = null, ?int $cibleId = null, array $details = []): void
+	{
+	}
 }
