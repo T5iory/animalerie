@@ -1,8 +1,7 @@
 -- ============================================================
 -- Données de démonstration du niveau 3, partie 2 (préférences et alertes)
 -- ============================================================
--- Chargé après seed.sql par scripts/init_db.php, dès que schema.sql contient la table
--- user_preferences et la colonne products.seuil_alerte.
+-- Chargé après seed_niveau3.sql par scripts/init_db.php.
 -- Déjà présents dans seed.sql : 2 ventes « en cours » de plus de 48 h (n° 3 et 7),
 -- 1 client et 1 article dans la corbeille.
 -- ============================================================

@@ -1,8 +1,7 @@
 -- ============================================================
 -- Données de démonstration du niveau 3 (sécurité du compte et traçabilité)
 -- ============================================================
--- Chargé après seed.sql par scripts/init_db.php, dès que schema.sql contient les tables
--- du niveau 3. Compte NON vérifié : nouveau@patte.fr / « motdepasse ».
+-- Chargé après seed.sql par scripts/init_db.php. Compte NON vérifié : nouveau@patte.fr / « motdepasse ».
 -- ============================================================
 
 -- ---------- Adresses vérifiées : tous les comptes de démo, sauf un ----------
