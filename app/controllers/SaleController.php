@@ -165,7 +165,7 @@ class SaleController
 	}
 
 	/** Date AAAA-MM-JJ valide, sinon chaîne vide (le filtre est ignoré). */
-	private static function date(string $valeur): string
+	public static function date(string $valeur): string
 	{
 		$d = \DateTime::createFromFormat('!Y-m-d', $valeur);
 		return ($d !== false && $d->format('Y-m-d') === $valeur) ? $valeur : '';

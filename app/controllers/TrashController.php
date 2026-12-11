@@ -65,6 +65,12 @@ class TrashController
 			: (new ProductModel(Flight::db()))->supprimerDefinitivement((int)$id);
 
 		if ($resultat === 'ok') {
+			if ($type === 'clients') {
+				// Numéro seul : le nom d'un client supprimé définitivement ne doit pas rester dans le journal
+				journaliser('client_purge', 'client', (int)$id);
+			} else {
+				journaliser('article_purge', 'article', (int)$id, ['nom' => $libelle]);
+			}
 			flash('succes', '« ' . $libelle . ' » a été supprimé définitivement.');
 		} elseif ($resultat === 'lie') {
 			flash('erreur', 'Suppression définitive refusée : « ' . $libelle . ' » figure dans des ventes. Il reste dans la corbeille pour conserver l\'historique.');

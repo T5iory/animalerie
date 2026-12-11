@@ -102,6 +102,7 @@ class CategoryController
 			flash('erreur', 'Impossible de supprimer « ' . $categorie['nom'] . ' » : des articles y sont encore rattachés. Déplacez-les d\'abord dans une autre catégorie.');
 			rediriger('/categories');
 		}
+		journaliser('categorie_supprimee', 'categorie', (int)$id, ['nom' => $categorie['nom']]);
 		flash('succes', 'Catégorie « ' . $categorie['nom'] . ' » supprimée.');
 		rediriger('/categories');
 	}

@@ -88,6 +88,7 @@ class ProfileController
 		}
 
 		$this->model->modifierMotDePasse((int)$user['id'], $nouveau);
+		journaliser('mot_de_passe_modifie', 'compte', (int)$user['id']);
 		demarrerSession();
 		session_regenerate_id(true);
 		flash('succes', 'Mot de passe modifié.');

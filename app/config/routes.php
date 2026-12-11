@@ -8,6 +8,7 @@ use app\controllers\CustomerAuthController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
 use app\controllers\EmailVerificationController;
+use app\controllers\JournalController;
 use app\controllers\PasswordResetController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
@@ -108,6 +109,9 @@ $router->group('', function (Router $router) use ($app) {
 	// ---------- Administration des comptes (admin) ----------
 	$router->get('/comptes', [new AccountController($app), 'index']);
 	$router->post('/comptes/@id:[0-9]+/role', [new AccountController($app), 'updateRole']);
+
+	// ---------- Journal des actions sensibles (admin) ----------
+	$router->get('/admin/journal', [new JournalController($app), 'index']);
 
 	// ---------- Tableau de bord (gestionnaire) : affichage B, requêtes A ----------
 	$router->get('/tableau-de-bord', [new DashboardController($app), 'index']);

@@ -167,6 +167,9 @@ class CustomerController
 		$client = $this->trouverOu404($id);
 
 		$this->model->supprimer((int)$id);
+		// Le journal ne garde que le numéro du client : pas de donnée personnelle
+		// qui resterait après une suppression définitive.
+		journaliser('client_supprime', 'client', (int)$id);
 		flash('succes', 'Client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » placé dans la corbeille. Ses ventes sont conservées.');
 		rediriger(urlListe('clients', '/clients'));
 	}
@@ -184,6 +187,7 @@ class CustomerController
 			flash('erreur', 'Restauration impossible : un autre client utilise déjà l\'e-mail ' . $client['email'] . '.');
 			rediriger('/corbeille');
 		}
+		journaliser('client_restaure', 'client', (int)$id);
 		flash('succes', 'Client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » restauré.');
 		rediriger('/clients/' . (int)$id);
 	}
@@ -234,6 +238,7 @@ class CustomerController
 
 		consommerJetonEnvoi();
 		$this->model->mettreAJourMotDePasse((int)$id, $password);
+		journaliser('mot_de_passe_client_modifie', 'client', (int)$id);
 		flash('succes', 'Mot de passe du client « ' . $client['prenom'] . ' ' . $client['nom'] . ' » mis à jour.');
 		rediriger('/clients/' . (int)$id);
 	}

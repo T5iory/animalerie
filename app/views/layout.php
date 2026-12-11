@@ -12,6 +12,7 @@ if ($user !== null) {
 		['/categories', 'Catégories', 'categories.gerer'],
 		['/tableau-de-bord', 'Tableau de bord', 'tableau.voir'],
 		['/comptes', 'Comptes', 'comptes.gerer'],
+		['/admin/journal', 'Journal', 'journal.voir'],
 	];
 	foreach ($entrees as [$url, $libelle, $droit]) {
 		if (peut($droit, $user)) {

@@ -139,6 +139,7 @@ class ProductController
 		$article = $this->trouverOu404($id);
 
 		$this->model->supprimer((int)$id);
+		journaliser('article_supprime', 'article', (int)$id, ['nom' => $article['nom']]);
 		flash('succes', 'Article « ' . $article['nom'] . ' » placé dans la corbeille. L\'historique des ventes est conservé.');
 		rediriger(urlListe('articles', '/articles'));
 	}
@@ -151,6 +152,7 @@ class ProductController
 		if ($article === null || !$this->model->restaurer((int)$id)) {
 			pageErreur(404, 'Cet article n\'est pas dans la corbeille.', '/corbeille', 'Retour à la corbeille');
 		}
+		journaliser('article_restaure', 'article', (int)$id, ['nom' => $article['nom']]);
 		flash('succes', 'Article « ' . $article['nom'] . ' » restauré.');
 		rediriger('/articles/' . (int)$id);
 	}
