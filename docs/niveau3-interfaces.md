@@ -1,10 +1,11 @@
 # Niveau 3, partie 1 — Interfaces entre la partie B et la partie A
 
-La partie B (écrans, droits, routes) est écrite. Elle appelle les éléments ci-dessous, à livrer par A.
-Respecter ces noms et ces retours suffit pour que tout se branche, sans toucher au code de B.
+> **Mise à jour du 11/12/2026 :** les éléments ci-dessous sont livrés pour les deux parties. Ce document reste la description des échanges entre les deux moitiés.
+
+La partie B (écrans, droits, routes) appelle les éléments ci-dessous, écrits dans la partie A.
 Les dates sont au format de la base : `datetime('now','localtime')`.
 
-## À livrer par A
+## Fourni par A
 
 | Tâche | Élément | Retour attendu |
 |---|---|---|
@@ -19,37 +20,25 @@ Les dates sont au format de la base : `datetime('now','localtime')`.
 
 Tous les modèles reçoivent la connexion PDO au constructeur, comme les modèles existants.
 
-## À compléter par A dans un fichier de B
-
-- `PasswordResetController::demander()` (A5) et `reinitialiser()` (A6) : le contrôle CSRF et l'affichage sont faits, le traitement est marqué « À COMPLÉTER PAR A ».
-- `app/config/routes.php` : ajouter `GET /verifier-email/@jeton` (A8).
-
 ## Fourni par B, à réutiliser (`app/utils/helpers.php`)
 
 - `gabaritEmail($nom, $demande, $chemin, $validite)` : corps commun des e-mails (A5).
-- `envoyerLienVerification($user)` : crée le jeton et envoie le lien ; à appeler dans `inscrire()` (A8) avec `id`, `nom` et `email`. Retourne `false` si la limite est atteinte.
+- `envoyerLienVerification($user)` : crée le jeton et envoie le lien ; appelé dans `inscrire()` avec `id`, `nom` et `email`. Retourne `false` si la limite est atteinte.
 - `VALIDITE_REINITIALISATION` (30 min), `VALIDITE_VERIFICATION` (24 h), `MAX_LIENS_PAR_HEURE` (3).
 - `ACTIONS_JOURNAL` : liste blanche des actions (A11). Noms prévus pour A10, A6 et A9 : `connexion_reussie`, `connexion_echouee`, `connexion_bloquee`, `role_modifie`, `vente_annulee`, `mot_de_passe_reinitialise`, `email_modifie`.
-
-## En attendant la partie A
-
-L'application fonctionne sans elle : les écrans concernés affichent « Bientôt disponible », rien n'est journalisé, aucun compte n'est bloqué et le changement d'adresse reste immédiat.
-`scripts/init_db.php` charge `database/seed_niveau3.sql` dès que `schema.sql` contient les tables du niveau 3.
-
-À la fusion : supprimer la fonction `journaliser()` provisoire en bas de `helpers.php`.
 
 ---
 
 # Niveau 3, partie 2 — Interfaces entre la partie B et la partie A
 
-## À livrer par A
+## Fourni par A
 
 | Tâche | Élément | Retour attendu |
 |---|---|---|
-| A1 | `products.seuil_alerte` (entier, `NOT NULL DEFAULT 5`), `user_preferences`, `submission_tokens` | dès que la colonne existe, le champ du formulaire, le filtre et les étiquettes l'utilisent sans autre changement |
-| A4 | `DashboardModel` : remplacer `stock <= SEUIL_STOCK_BAS` par `ProductModel::conditionStockBas($db)` (alias de table `p`) dans les **deux** requêtes | même nombre que `/articles?stock=bas`. À livrer en même temps que A1, sinon les deux chiffres diffèrent |
-| A5 | clé `nb_retards` (entier) dans le tableau renvoyé par `DashboardModel::donnees()` | absente : l'alerte n'est pas affichée |
-| A6 | `/ventes?retard=1` : filtre dans `OrderModel::lister()` **et** dans `SaleController::index()` (`$filtres`), plus une case dans `ventes/list.php` | c'est le lien de l'alerte |
+| A1 | `products.seuil_alerte` (entier, `NOT NULL DEFAULT 5`), `user_preferences`, `submission_tokens` | — |
+| A4 | `ProductModel::CONDITION_STOCK_BAS`, `AlerteModel::stockBas()` et `nombreStockBas()` | même nombre que `/articles?stock=bas` |
+| A5 | `OrderModel::CONDITION_RETARD`, `AlerteModel::retards()` et `nombreRetards()` ; clé `nb_retards` de `DashboardModel::donnees()` | même nombre que `/ventes?retard=1` |
+| A6 | `/ventes?retard=1` : filtre de `OrderModel::lister()`, case dans la liste | c'est le lien de l'alerte |
 | A7 | `PreferenceModel::lire(int $userId): array` | `['langue' => 'fr', 'notifications' => 0]`, valeurs par défaut si aucune ligne |
 | A7 | `PreferenceModel::enregistrer(int $userId, string $langue, bool $notifications): void` | langues autorisées : `LANGUES` dans `helpers.php` |
 | A8 | À la connexion : `$_SESSION['preferences'] = (new PreferenceModel($db))->lire($id)` | après une modification, l'écran du profil met déjà la session à jour |
@@ -64,8 +53,8 @@ L'application fonctionne sans elle : les écrans concernés affichent « Bientô
 | Jeton déjà utilisé | 200 | `{"statut":"doublon","url":"/ventes/21"}` |
 | Saisie à corriger | 422 | `{"statut":"erreur","message":"…","erreurs":{"customer_id":"…"}}` |
 
-- En cas d'erreur de saisie, **ne pas consommer le jeton** : la page garde le même. Attention, `SaleController::store()` le consomme aujourd'hui avant `creer()`, donc aussi quand le stock est insuffisant.
-- Tant que A11 n'est pas livrée, `app.js` affiche la page HTML renvoyée par le serveur : l'envoi fonctionne déjà, sans doublon grâce au jeton de session.
+- En cas d'erreur de saisie, le jeton **n'est pas consommé** : la page garde le même et peut renvoyer le formulaire corrigé.
+- Le jeton est enregistré avec l'élément créé, dans la même transaction (`SubmissionTokenModel::creerUneFois()`).
 
 ## Fourni par B, à réutiliser
 
