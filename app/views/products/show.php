@@ -1,9 +1,7 @@
 <?php
 /** @var array $article @var array $ventes @var array $user @var string $urlListe */
-use app\models\ProductModel;
-
 $statuts = STATUTS_VENTE;
-$bas = (int)$article['stock'] <= ProductModel::seuil($article);
+$bas = (int)$article['stock'] <= (int)$article['seuil_alerte'];
 ?>
 <?= filAriane(['Articles' => $urlListe, $article['nom'] => null]) ?>
 
@@ -29,7 +27,7 @@ $bas = (int)$article['stock'] <= ProductModel::seuil($article);
 			<dd>
 				<?= (int)$article['stock'] ?>
 				<?php if ($bas): ?><span class="etiquette etiquette-alerte"><?= icone('alerte') ?> Stock bas</span><?php endif; ?>
-				<span class="muted petit">· alerte à <?= ProductModel::seuil($article) ?> ou moins</span>
+				<span class="muted petit">· alerte à <?= (int)$article['seuil_alerte'] ?> ou moins</span>
 			</dd>
 			<dt>En vente</dt><dd><?= (int)$article['disponible'] ? 'Oui' : 'Non (retiré de la vente)' ?></dd>
 			<dt>Description</dt><dd><?= $article['description'] !== null && $article['description'] !== '' ? e($article['description']) : '<span class="muted">—</span>' ?></dd>

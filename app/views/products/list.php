@@ -1,7 +1,5 @@
 <?php
 /** @var array $articles @var int $total @var int $pages @var int $page @var array $filtres @var string $tri @var string $ordre @var array $categories @var array $user */
-use app\models\ProductModel;
-
 $colonnes = ['nom' => 'Article', 'categorie' => 'Catégorie', 'prix' => 'Prix', 'stock' => 'Stock'];
 $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0 || $filtres['stock_bas'];
 $peutGerer = peut('articles.gerer', $user);
@@ -80,7 +78,7 @@ $url = fn(array $changements) => '/articles?' . http_build_query(array_filter(ar
 			</thead>
 			<tbody>
 				<?php foreach ($articles as $a): ?>
-					<?php $bas = (int)$a['stock'] <= ProductModel::seuil($a); ?>
+					<?php $bas = (int)$a['stock'] <= (int)$a['seuil_alerte']; ?>
 					<tr>
 						<td><a href="/articles/<?= (int)$a['id'] ?>"><img class="vignette" src="<?= e(imageArticle($a)) ?>" alt="" width="48" height="48" loading="lazy"><?= e($a['nom']) ?></a></td>
 						<td><?= e($a['categorie']) ?></td>

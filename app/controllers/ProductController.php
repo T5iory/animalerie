@@ -65,11 +65,9 @@ class ProductController
 	{
 		$user = exigerDroit('articles.gerer');
 		$categorie = (int)(Flight::request()->query->categorie ?? 0);
-		$article = ['disponible' => 1, 'category_id' => $categorie ?: ''];
-		if (ProductModel::seuilParArticle(Flight::db())) {
-			$article['seuil_alerte'] = ProductModel::SEUIL_PAR_DEFAUT;
-		}
-		$this->afficherFormulaire($article, [], $user, true);
+		$this->afficherFormulaire([
+			'disponible' => 1, 'category_id' => $categorie ?: '', 'seuil_alerte' => ProductModel::SEUIL_PAR_DEFAUT,
+		], [], $user, true);
 	}
 
 	public function store(): void

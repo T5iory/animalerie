@@ -11,11 +11,16 @@ use PDO;
  */
 class ProductModel
 {
-	/** Seuil unique, utilisé tant que la colonne products.seuil_alerte (tâche A1) n'existe pas. */
 	public const SEUIL_STOCK_BAS = 3;
 
 	/** Seuil proposé pour un nouvel article. */
 	public const SEUIL_PAR_DEFAUT = 5;
+
+	/**
+	 * « Stock bas » (table products d'alias « p »). Écrit une seule fois : la liste filtrée,
+	 * les catégories et l'alerte du tableau de bord comptent ainsi la même chose.
+	 */
+	public const CONDITION_STOCK_BAS = 'p.stock <= p.seuil_alerte';
 
 	/** Colonnes triables : liste blanche (on n'injecte jamais une colonne venue de l'URL). */
 	public const COLONNES_TRI = [
@@ -30,28 +35,6 @@ class ProductModel
 	public function __construct(PDO $db)
 	{
 		$this->db = $db;
-	}
-
-	/** La base a-t-elle la colonne products.seuil_alerte ? */
-	public static function seuilParArticle(PDO $db): bool
-	{
-		static $presente = null;
-		return $presente ??= $db->query("SELECT 1 FROM pragma_table_info('products') WHERE name = 'seuil_alerte'")->fetchColumn() !== false;
-	}
-
-	/**
-	 * Condition SQL « stock bas » pour une table products d'alias « p ». Écrite une seule fois :
-	 * la liste filtrée, les catégories et l'alerte du tableau de bord comptent ainsi la même chose.
-	 */
-	public static function conditionStockBas(PDO $db): string
-	{
-		return 'p.stock <= ' . (self::seuilParArticle($db) ? 'p.seuil_alerte' : self::SEUIL_STOCK_BAS);
-	}
-
-	/** Seuil d'un article déjà lu en base. */
-	public static function seuil(array $article): int
-	{
-		return (int)($article['seuil_alerte'] ?? self::SEUIL_STOCK_BAS);
 	}
 
 	/**
@@ -114,7 +97,7 @@ class ProductModel
 			$where .= ' AND p.disponible = 1';
 		}
 		if (!empty($filtres['stock_bas'])) {
-			$where .= ' AND ' . self::conditionStockBas($this->db);
+			$where .= ' AND ' . self::CONDITION_STOCK_BAS;
 		}
 		return [$where, $params];
 	}
@@ -185,6 +168,7 @@ class ProductModel
 			'description' => trim((string)($data['description'] ?? '')),
 			'prix'        => $prixSaisi,
 			'stock'       => $stockSaisi,
+			'seuil_alerte' => trim((string)($data['seuil_alerte'] ?? '')),
 			'category_id' => (string)($data['category_id'] ?? ''),
 			'disponible'  => isset($data['disponible']) && (string)$data['disponible'] === '1' ? 1 : 0,
 		];
@@ -210,11 +194,8 @@ class ProductModel
 		if (!in_array((int)$donnees['category_id'], $categoriesIds, true)) {
 			$erreurs['category_id'] = 'Choisissez une catégorie dans la liste.';
 		}
-		if (self::seuilParArticle($this->db)) {
-			$donnees['seuil_alerte'] = trim((string)($data['seuil_alerte'] ?? ''));
-			if (!preg_match('/^\d{1,6}$/', $donnees['seuil_alerte'])) {
-				$erreurs['seuil_alerte'] = 'Le seuil d\'alerte doit être un nombre entier positif ou nul (ex. 5).';
-			}
+		if (!preg_match('/^\d{1,6}$/', $donnees['seuil_alerte'])) {
+			$erreurs['seuil_alerte'] = 'Le seuil d\'alerte doit être un nombre entier positif ou nul (ex. 5).';
 		}
 
 		return [$donnees, $erreurs];
@@ -223,34 +204,24 @@ class ProductModel
 	public function creer(array $d): int
 	{
 		$stmt = $this->db->prepare(
-			'INSERT INTO products (nom, description, prix, stock, disponible, category_id) VALUES (?, ?, ?, ?, ?, ?)'
+			'INSERT INTO products (nom, description, prix, stock, seuil_alerte, disponible, category_id) VALUES (?, ?, ?, ?, ?, ?, ?)'
 		);
 		$stmt->execute([
 			$d['nom'], $d['description'] !== '' ? $d['description'] : null,
-			(int)$d['prix'], (int)$d['stock'], (int)$d['disponible'], (int)$d['category_id'],
+			(int)$d['prix'], (int)$d['stock'], (int)$d['seuil_alerte'], (int)$d['disponible'], (int)$d['category_id'],
 		]);
-		$id = (int)$this->db->lastInsertId();
-		$this->enregistrerSeuil($id, $d);
-		return $id;
-	}
-
-	private function enregistrerSeuil(int $id, array $d): void
-	{
-		if (isset($d['seuil_alerte'])) {
-			$this->db->prepare('UPDATE products SET seuil_alerte = ? WHERE id = ?')->execute([(int)$d['seuil_alerte'], $id]);
-		}
+		return (int)$this->db->lastInsertId();
 	}
 
 	public function modifier(int $id, array $d): bool
 	{
 		$stmt = $this->db->prepare(
-			'UPDATE products SET nom = ?, description = ?, prix = ?, stock = ?, disponible = ?, category_id = ?
+			'UPDATE products SET nom = ?, description = ?, prix = ?, stock = ?, seuil_alerte = ?, disponible = ?, category_id = ?
 			 WHERE id = ? AND deleted_at IS NULL'
 		);
-		$this->enregistrerSeuil($id, $d);
 		return $stmt->execute([
 			$d['nom'], $d['description'] !== '' ? $d['description'] : null,
-			(int)$d['prix'], (int)$d['stock'], (int)$d['disponible'], (int)$d['category_id'], $id,
+			(int)$d['prix'], (int)$d['stock'], (int)$d['seuil_alerte'], (int)$d['disponible'], (int)$d['category_id'], $id,
 		]);
 	}
 
@@ -292,15 +263,23 @@ class ProductModel
 	 */
 	public function supprimerDefinitivement(int $id): string
 	{
-		if ($this->trouverSupprime($id) === null) {
-			return 'absent';
+		// Contrôle et suppression dans la même transaction
+		$this->db->beginTransaction();
+		try {
+			if ($this->trouverSupprime($id) === null) {
+				$resultat = 'absent';
+			} elseif ($this->nombreLignesTotal($id) > 0) {
+				$resultat = 'lie';
+			} else {
+				$this->db->prepare('DELETE FROM products WHERE id = ?')->execute([$id]);
+				$resultat = 'ok';
+			}
+			$this->db->commit();
+			return $resultat;
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
 		}
-		if ($this->nombreLignesTotal($id) > 0) {
-			return 'lie';
-		}
-		$stmt = $this->db->prepare('DELETE FROM products WHERE id = ? AND deleted_at IS NOT NULL');
-		$stmt->execute([$id]);
-		return $stmt->rowCount() === 1 ? 'ok' : 'absent';
 	}
 
 	/** Nombre de lignes de vente qui citent l'article (ventes annulées comprises). */

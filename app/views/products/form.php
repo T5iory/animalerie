@@ -49,14 +49,12 @@ $annuler = $estCreation ? $urlListe : '/articles/' . (int)$article['id'];
 			</div>
 		</div>
 
-		<?php if (array_key_exists('seuil_alerte', $article)): ?>
-			<div class="champ">
-				<label for="seuil_alerte">Seuil d'alerte de stock *</label>
-				<input type="number" id="seuil_alerte" name="seuil_alerte" min="0" step="1" value="<?= $val('seuil_alerte') ?>" required <?= $aria('seuil_alerte') ?>>
-				<?= $erreur('seuil_alerte') ?>
-				<p class="muted petit">L'article est signalé « stock bas » quand il en reste ce nombre ou moins. 0 : seulement quand il est épuisé.</p>
-			</div>
-		<?php endif; ?>
+		<div class="champ">
+			<label for="seuil_alerte">Seuil d'alerte de stock *</label>
+			<input type="number" id="seuil_alerte" name="seuil_alerte" min="0" step="1" value="<?= $val('seuil_alerte') ?>" required <?= $aria('seuil_alerte') ?>>
+			<?= $erreur('seuil_alerte') ?>
+			<p class="muted petit">L'article est signalé « stock bas » quand il en reste ce nombre ou moins. 0 : seulement quand il est épuisé.</p>
+		</div>
 
 		<div class="champ">
 			<label for="description">Description</label>
