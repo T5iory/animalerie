@@ -61,8 +61,7 @@ function utilisateurConnecte(): ?array
 			'nom'   => $compte['nom'],
 			'email' => $compte['email'],
 			'role'  => $compte['role'],
-			// Base sans la colonne (migration 002 pas encore appliquée) : rien n'est bloqué
-			'email_verifie' => !array_key_exists('email_verified_at', $compte) || $compte['email_verified_at'] !== null,
+			'email_verifie' => $compte['email_verified_at'] !== null,
 		];
 	}
 	return $_SESSION['user'];
@@ -767,10 +766,152 @@ function t(string $cle, array $valeurs = []): string
 	return strtr($texte, $remplacements);
 }
 
-// PROVISOIRE : sans effet, en attendant la vraie fonction de A (tâche A3), qui la
-// remplace dès qu'elle est déclarée dans ce fichier. Supprimer ce bloc à la fusion.
-if (!function_exists('journaliser')) {
-	function journaliser(string $action, ?string $cibleType = null, ?int $cibleId = null, array $details = []): void
-	{
+/* ============================================================
+ * Niveau 3 — Jetons, e-mails, journal, notifications (A)
+ * ============================================================ */
+
+/**
+ * Nouveau jeton imprévisible (256 bits) : [jeton en clair pour le lien, haché pour la base].
+ *
+ * @return array{0:string, 1:string}
+ */
+function genererJeton(): array
+{
+	$clair = bin2hex(random_bytes(32));
+	return [$clair, hacherJeton($clair)];
+}
+
+function hacherJeton(string $jeton): string
+{
+	return hash('sha256', $jeton);
+}
+
+/**
+ * Envoi SIMULÉ : le message est ajouté à storage/mails.log (hors de public/, ignoré par Git
+ * car il contient des liens utilisables). Pour un envoi réel, seule cette fonction change.
+ */
+function envoyerEmail(string $destinataire, string $sujet, string $corps): void
+{
+	$dossier = __DIR__ . '/../../storage';
+	if (!is_dir($dossier) && !mkdir($dossier, 0700, true) && !is_dir($dossier)) {
+		throw new RuntimeException('Dossier storage/ impossible à créer.');
 	}
+	// Une ligne par en-tête : un retour à la ligne glissé dans une adresse ne peut pas en ajouter
+	$ligne = fn(string $texte): string => trim((string)preg_replace('/[[:cntrl:]]+/', ' ', $texte));
+	$message = str_repeat('=', 60) . "\n"
+		. 'Date : ' . date('d/m/Y H:i:s') . "\n"
+		. 'À : ' . $ligne($destinataire) . "\n"
+		. 'Sujet : ' . $ligne($sujet) . "\n\n"
+		. $corps . "\n";
+	if (file_put_contents($dossier . '/mails.log', $message, FILE_APPEND | LOCK_EX) === false) {
+		throw new RuntimeException('Écriture impossible dans storage/mails.log.');
+	}
+}
+
+/**
+ * Retire des détails du journal toute clé qui peut contenir un secret, à tous les niveaux.
+ */
+function sansSecrets(array $details): array
+{
+	$propres = [];
+	foreach ($details as $cle => $valeur) {
+		if (preg_match('/password|mot_de_passe|mdp|token|jeton|csrf/i', (string)$cle)) {
+			continue;
+		}
+		$propres[$cle] = is_array($valeur) ? sansSecrets($valeur) : $valeur;
+	}
+	return $propres;
+}
+
+/**
+ * Écrit une action sensible dans le journal : qui (session), quoi, sur quoi, d'où, quand.
+ * L'action est déjà faite quand on arrive ici : si l'écriture échoue, l'erreur part dans
+ * app/log/ au lieu d'afficher une page d'erreur trompeuse.
+ *
+ * @param string $action  clé de ACTIONS_JOURNAL
+ */
+function journaliser(string $action, ?string $cibleType = null, ?int $cibleId = null, array $details = []): void
+{
+	$details = sansSecrets($details);
+	try {
+		Flight::db()->prepare(
+			'INSERT INTO audit_log (user_id, action, cible_type, cible_id, details, ip) VALUES (?, ?, ?, ?, ?, ?)'
+		)->execute([
+			utilisateurConnecte()['id'] ?? null,
+			$action,
+			$cibleType,
+			$cibleId,
+			$details === [] ? null : json_encode($details, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+			$_SERVER['REMOTE_ADDR'] ?? null,
+		]);
+	} catch (PDOException $e) {
+		Tracy\Debugger::log($e);
+	}
+}
+
+/**
+ * E-mail d'alertes (stock bas, ventes en retard), envoyé à la connexion : une fois par jour
+ * au plus, et seulement si l'utilisateur a activé les notifications.
+ */
+function envoyerAlertesDuJour(array $user): void
+{
+	$alertes = new \app\models\AlerteModel(Flight::db());
+	$nbStock = $alertes->nombreStockBas();
+	$nbRetards = $alertes->nombreRetards();
+	if ($nbStock + $nbRetards === 0 || !(new \app\models\PreferenceModel(Flight::db()))->reserverAlerteDuJour((int)$user['id'])) {
+		return;
+	}
+	$lignes = ['Bonjour ' . $user['nom'] . ',', ''];
+	if ($nbStock > 0) {
+		$lignes[] = $nbStock . ' article(s) en stock bas :';
+		foreach ($alertes->stockBas() as $a) {
+			$lignes[] = '- ' . $a['nom'] . ' : ' . (int)$a['stock'] . ' en stock (alerte à ' . (int)$a['seuil_alerte'] . ')';
+		}
+		array_push($lignes, 'Voir la liste : ' . urlAbsolue('/articles?stock=bas'), '');
+	}
+	if ($nbRetards > 0) {
+		$lignes[] = $nbRetards . ' vente(s) « en cours » depuis plus de 48 heures :';
+		foreach ($alertes->retards() as $v) {
+			$lignes[] = '- Vente n° ' . (int)$v['id'] . ' du ' . dateFr($v['created_at']) . ', ' . $v['client'] . ', ' . ariary($v['total']);
+		}
+		array_push($lignes, 'Voir la liste : ' . urlAbsolue('/ventes?retard=1'), '');
+	}
+	$lignes[] = 'Pour ne plus recevoir ce message : ' . urlAbsolue('/profil#preferences');
+	envoyerEmail($user['email'], 'Alertes du jour', implode("\n", $lignes) . "\n");
+}
+
+/* ============================================================
+ * Niveau 3 — Réponses JSON aux formulaires envoyés par app.js (A)
+ * ============================================================ */
+
+/** La requête vient-elle de l'envoi par fetch de app.js ? */
+function requeteFetch(): bool
+{
+	return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
+}
+
+function repondreJson(array $donnees, int $code = 200): never
+{
+	Flight::jsonHalt($donnees, $code);
+	exit;
+}
+
+/**
+ * Fin d'une création : redirection normale, ou adresse en JSON pour app.js.
+ *
+ * @param string $statut  'ok' ou 'doublon' (déjà créé par un premier envoi)
+ */
+function terminerCreation(string $statut, string $url): never
+{
+	if (requeteFetch()) {
+		repondreJson(['statut' => $statut, 'url' => $url]);
+	}
+	rediriger($url);
+}
+
+/** Jeton « jeton_envoi » du formulaire, ou chaîne vide s'il n'a pas la forme attendue. */
+function jetonEnvoiRecu(): string
+{
+	$jeton = $_POST['jeton_envoi'] ?? '';
+	return is_string($jeton) && preg_match('/^[a-f0-9]{32}$/', $jeton) ? $jeton : '';
 }
