@@ -390,6 +390,17 @@ function e(null|string|int|float $valeur): string
 }
 
 /**
+ * Icône SVG (voir app/utils/icones.php). Décorative : le sens est toujours donné par le
+ * texte voisin, les lecteurs d'écran l'ignorent.
+ */
+function icone(string $nom): string
+{
+	static $traces = null;
+	$traces ??= require __DIR__ . '/icones.php';
+	return '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($traces[$nom] ?? '') . '</svg>';
+}
+
+/**
  * Montant en ariary, lisible : 25 000 Ar
  */
 function ariary(float|int|string|null $montant): string
@@ -718,6 +729,43 @@ const ACTIONS_JOURNAL = [
 	'categorie_supprimee'         => 'Catégorie supprimée',
 	'vente_annulee'               => 'Vente annulée',
 ];
+
+/* ============================================================
+ * Langue de l'interface (B)
+ * Un fichier par langue dans app/lang/ (clé => texte). Le français sert de repli.
+ * ============================================================ */
+
+/** Langues proposées : liste blanche (le code sert à construire un nom de fichier). */
+const LANGUES = ['fr' => 'Français', 'mg' => 'Malagasy'];
+
+/** Langue de l'utilisateur connecté, lue dans ses préférences (chargées de la base à la connexion). */
+function langueCourante(): string
+{
+	demarrerSession();
+	$langue = $_SESSION['preferences']['langue'] ?? 'fr';
+	return isset(LANGUES[$langue]) ? $langue : 'fr';
+}
+
+/**
+ * Texte traduit. Clé absente de la langue → texte français ; absente partout → la clé.
+ * Le résultat n'est PAS échappé : utiliser e(t('…')) dans une vue.
+ *
+ * @param array<string,string|int> $valeurs  ['nom' => 'Rabe'] remplace {nom}
+ */
+function t(string $cle, array $valeurs = []): string
+{
+	static $textes = [];
+	$langue = langueCourante();
+	foreach ([$langue, 'fr'] as $code) {
+		$textes[$code] ??= require __DIR__ . '/../lang/' . $code . '.php';
+	}
+	$texte = $textes[$langue][$cle] ?? $textes['fr'][$cle] ?? $cle;
+	$remplacements = [];
+	foreach ($valeurs as $nom => $valeur) {
+		$remplacements['{' . $nom . '}'] = (string)$valeur;
+	}
+	return strtr($texte, $remplacements);
+}
 
 // PROVISOIRE : sans effet, en attendant la vraie fonction de A (tâche A3), qui la
 // remplace dès qu'elle est déclarée dans ce fichier. Supprimer ce bloc à la fusion.
