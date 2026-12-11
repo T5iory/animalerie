@@ -7,9 +7,9 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 ), fn($v) => $v !== '' && $v !== null));
 ?>
 <div class="barre-actions">
-	<h1>Ventes <span class="badge"><?= (int)$total ?></span></h1>
+	<h1><?= e(t('menu.ventes')) ?> <span class="badge"><?= (int)$total ?></span></h1>
 	<?php if (peut('ventes.creer', $user)): ?>
-		<a class="bouton" href="/ventes/nouvelle">+ Nouvelle vente</a>
+		<a class="bouton" href="/ventes/nouvelle">+ <?= e(t('titre.nouvelle_vente')) ?></a>
 	<?php endif; ?>
 </div>
 
@@ -29,15 +29,15 @@ $url = fn(array $changements) => '/ventes?' . http_build_query(array_filter(arra
 	<input type="date" id="au" name="au" value="<?= e($filtres['au']) ?>">
 	<input type="hidden" name="tri" value="<?= e($tri) ?>">
 	<input type="hidden" name="ordre" value="<?= e($ordre) ?>">
-	<button type="submit" class="bouton secondaire">Filtrer</button>
+	<button type="submit" class="bouton secondaire"><?= e(t('bouton.filtrer')) ?></button>
 	<?php if ($filtresActifs): ?>
-		<a class="lien" href="/ventes">Réinitialiser les filtres</a>
+		<a class="lien" href="/ventes"><?= e(t('bouton.reinitialiser')) ?></a>
 	<?php endif; ?>
 </form>
 
 <?php if (empty($ventes)): ?>
 	<div class="carte etat-vide">
-		<p class="etat-vide-icone" aria-hidden="true">🧾</p>
+		<p class="etat-vide-icone" aria-hidden="true"><?= icone('recu') ?></p>
 		<?php if ($filtresActifs): ?>
 			<p><strong>Aucune vente ne correspond à ces filtres.</strong></p>
 			<a class="bouton secondaire" href="/ventes">Voir toutes les ventes</a>

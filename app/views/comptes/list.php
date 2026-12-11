@@ -2,7 +2,7 @@
 /** @var array $comptes @var int $page @var int $pages @var int $total @var array $user */
 ?>
 <div class="barre-actions">
-	<h1>Comptes de l'équipe <span class="badge"><?= (int)$total ?></span></h1>
+	<h1><?= e(t('titre.comptes')) ?> <span class="badge"><?= (int)$total ?></span></h1>
 </div>
 <p class="muted petit">Les nouveaux comptes créés par la page d'inscription ont le rôle « Vendeur ». Seul l'administrateur peut changer un rôle.</p>
 
@@ -31,7 +31,7 @@
 										<option value="<?= e($cle) ?>" <?= $c['role'] === $cle ? 'selected' : '' ?>><?= e($libelle) ?></option>
 									<?php endforeach; ?>
 								</select>
-								<button type="submit" class="bouton secondaire petit">Enregistrer</button>
+								<button type="submit" class="bouton secondaire petit"><?= e(t('bouton.enregistrer')) ?></button>
 							</form>
 						<?php endif; ?>
 					</td>

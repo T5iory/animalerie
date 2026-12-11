@@ -25,10 +25,10 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 </section>
 
 <ul class="atouts" aria-label="Nos engagements">
-	<li><span class="atout-icone" aria-hidden="true">🏪</span><div><strong>Retrait en boutique</strong><span class="muted">Commande prête en 24 h</span></div></li>
-	<li><span class="atout-icone" aria-hidden="true">💬</span><div><strong>Conseils d'experts</strong><span class="muted">Une équipe passionnée</span></div></li>
-	<li><span class="atout-icone" aria-hidden="true">🩺</span><div><strong>Animaux suivis</strong><span class="muted">Vaccinés et en bonne santé</span></div></li>
-	<li><span class="atout-icone" aria-hidden="true">💳</span><div><strong>Paiement au retrait</strong><span class="muted">Aucun paiement en ligne</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true"><?= icone('boutique') ?></span><div><strong>Retrait en boutique</strong><span class="muted">Commande prête en 24 h</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true"><?= icone('conseil') ?></span><div><strong>Conseils d'experts</strong><span class="muted">Une équipe passionnée</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true"><?= icone('sante') ?></span><div><strong>Animaux suivis</strong><span class="muted">Vaccinés et en bonne santé</span></div></li>
+	<li><span class="atout-icone" aria-hidden="true"><?= icone('carte') ?></span><div><strong>Paiement au retrait</strong><span class="muted">Aucun paiement en ligne</span></div></li>
 </ul>
 
 <section class="section" id="catalogue">
@@ -47,7 +47,7 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 			<?php $actif = (int)$c['id'] === $filtres['categorie']; $photo = $photos[$c['nom']] ?? null; ?>
 			<a class="tuile <?= $actif ? 'tuile-active' : '' ?>" href="<?= e($url(['categorie' => (int)$c['id'], 'page' => 1])) ?>" <?= $actif ? 'aria-current="true"' : '' ?>>
 				<?php if ($photo !== null): ?><img src="/images/<?= e($photo[0]) ?>.jpg" alt="<?= e($photo[1]) ?>" width="600" height="400"><?php endif; ?>
-				<span><?= $actif ? '✔ ' : '' ?><?= e($c['nom']) ?></span>
+				<span><?= $actif ? icone('valide') . ' ' : '' ?><?= e($c['nom']) ?></span>
 			</a>
 		<?php endforeach; ?>
 	</nav>
@@ -69,7 +69,7 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 
 	<?php if (empty($articles)): ?>
 		<div class="carte etat-vide">
-			<p class="etat-vide-icone" aria-hidden="true">📦</p>
+			<p class="etat-vide-icone" aria-hidden="true"><?= icone('colis') ?></p>
 			<p><strong><?= $filtresActifs ? 'Aucun article ne correspond à votre recherche.' : 'Aucun article proposé pour le moment.' ?></strong></p>
 			<?php if ($filtresActifs): ?><a class="bouton accent" href="/#catalogue">Voir tous les articles</a><?php endif; ?>
 		</div>
@@ -81,7 +81,7 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 						<img src="<?= e(imageArticle($a)) ?>" alt="" width="600" height="450" loading="lazy">
 						<span class="article-categorie"><?= e($a['categorie']) ?></span>
 						<?php if ($stock === 0): ?>
-							<span class="article-stock etiquette etiquette-danger">✖ Épuisé</span>
+							<span class="article-stock etiquette etiquette-danger"><?= icone('croix') ?> Épuisé</span>
 						<?php elseif ($stock <= 3): ?>
 							<span class="article-stock etiquette etiquette-alerte">Plus que <?= $stock ?></span>
 						<?php endif; ?>
@@ -96,7 +96,7 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['categorie'] > 0;
 									<?= champCsrf() ?>
 									<input type="hidden" name="product_id" value="<?= (int)$a['id'] ?>">
 									<input type="hidden" name="quantite" value="1">
-									<button type="submit" class="bouton accent" aria-label="Ajouter « <?= e($a['nom']) ?> » au panier">🛒 Ajouter</button>
+									<button type="submit" class="bouton accent" aria-label="Ajouter « <?= e($a['nom']) ?> » au panier"><?= icone('panier') ?> Ajouter</button>
 								</form>
 							<?php endif; ?>
 						</div>

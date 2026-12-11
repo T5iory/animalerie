@@ -6,13 +6,13 @@
 $menu = [];
 if ($user !== null) {
 	$entrees = [
-		['/clients', 'Clients', 'clients.voir'],
-		['/ventes', 'Ventes', 'ventes.voir'],
-		['/articles', 'Articles', 'articles.voir'],
-		['/categories', 'Catégories', 'categories.gerer'],
-		['/tableau-de-bord', 'Tableau de bord', 'tableau.voir'],
-		['/comptes', 'Comptes', 'comptes.gerer'],
-		['/admin/journal', 'Journal', 'journal.voir'],
+		['/clients', t('menu.clients'), 'clients.voir'],
+		['/ventes', t('menu.ventes'), 'ventes.voir'],
+		['/articles', t('menu.articles'), 'articles.voir'],
+		['/categories', t('menu.categories'), 'categories.gerer'],
+		['/tableau-de-bord', t('menu.tableau'), 'tableau.voir'],
+		['/comptes', t('menu.comptes'), 'comptes.gerer'],
+		['/admin/journal', t('menu.journal'), 'journal.voir'],
 	];
 	foreach ($entrees as [$url, $libelle, $droit]) {
 		if (peut($droit, $user)) {
@@ -20,7 +20,7 @@ if ($user !== null) {
 		}
 	}
 	if (peut('clients.restaurer', $user) || peut('articles.gerer', $user)) {
-		$menu[] = ['/corbeille', 'Corbeille'];
+		$menu[] = ['/corbeille', t('menu.corbeille')];
 	}
 }
 
@@ -30,7 +30,7 @@ $chemin = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
 $nombreArticlesPanier = nombreArticlesPanier();
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(langueCourante()) ?>">
 
 <head>
 	<meta charset="UTF-8">
@@ -42,23 +42,23 @@ $nombreArticlesPanier = nombreArticlesPanier();
 
 <body>
 	<a class="lien-evitement" href="#contenu">Aller au contenu</a>
-	<header class="entete">
+	<header class="entete <?= $user !== null ? 'entete-equipe' : '' ?>">
 		<div class="conteneur entete-interieur">
 			<a class="logo" href="/"><img src="/logo.svg" alt="" width="32" height="32"> Patte &amp; Compagnie</a>
 
 			<?php if ($user !== null): ?>
 				<!-- Équipe connectée : menu construit depuis la matrice des droits -->
-				<nav class="menu" aria-label="Menu principal">
+				<nav class="menu" aria-label="<?= e(t('menu.principal')) ?>">
 					<?php foreach ($menu as [$url, $libelle]): ?>
 						<?php $actif = $chemin === $url || str_starts_with($chemin, $url . '/'); ?>
 						<a href="<?= e($url) ?>" class="<?= $actif ? 'menu-actif' : '' ?>" <?= $actif ? 'aria-current="page"' : '' ?>><?= e($libelle) ?></a>
 					<?php endforeach; ?>
 				</nav>
 				<div class="compte">
-					<a href="/profil" class="lien-compte" title="Mon profil">👤 <?= e($user['nom']) ?>&nbsp;<span class="role">(<?= e(ROLES[$user['role']] ?? $user['role']) ?>)</span></a>
+					<a href="/profil" class="lien-compte" title="<?= e(t('menu.profil')) ?>"><?= icone('utilisateur') ?> <?= e($user['nom']) ?>&nbsp;<span class="role">(<?= e(t('role.' . $user['role'])) ?>)</span></a>
 					<form method="POST" action="/deconnexion" class="formulaire-inline">
 						<?= champCsrf() ?>
-						<button type="submit" class="lien-bouton">Déconnexion</button>
+						<button type="submit" class="lien-bouton"><?= e(t('menu.deconnexion')) ?></button>
 					</form>
 				</div>
 			<?php else: ?>
@@ -69,10 +69,10 @@ $nombreArticlesPanier = nombreArticlesPanier();
 				</nav>
 				<div class="actions-entete">
 					<a href="/panier" class="panier-pastille <?= $chemin === '/panier' ? 'menu-actif' : '' ?>">
-						🛒 Panier<?php if ($nombreArticlesPanier > 0): ?> <span class="panier-compteur" aria-label="<?= (int)$nombreArticlesPanier ?> article(s)"><?= (int)$nombreArticlesPanier ?></span><?php endif; ?>
+						<?= icone('panier') ?> Panier<?php if ($nombreArticlesPanier > 0): ?> <span class="panier-compteur" aria-label="<?= (int)$nombreArticlesPanier ?> article(s)"><?= (int)$nombreArticlesPanier ?></span><?php endif; ?>
 					</a>
 					<?php if ($client !== null): ?>
-						<a href="/client/mon-compte" class="bouton-lien">👤 <?= e($client['prenom']) ?></a>
+						<a href="/client/mon-compte" class="bouton-lien"><?= icone('utilisateur') ?> <?= e($client['prenom']) ?></a>
 						<form method="POST" action="/client/deconnexion" class="formulaire-inline">
 							<?= champCsrf() ?>
 							<button type="submit" class="lien-bouton">Déconnexion</button>
@@ -87,10 +87,23 @@ $nombreArticlesPanier = nombreArticlesPanier();
 		</div>
 	</header>
 
-	<main class="conteneur" id="contenu">
+	<!-- Perte de connexion : affiché par app.js. Les data-* sont les textes dont le script a besoin. -->
+	<div id="hors-ligne" class="bandeau-hors-ligne" role="status"
+		data-echec="<?= e(t('reseau.echec')) ?>"
+		data-erreur="<?= e(t('reseau.erreur_serveur')) ?>"
+		data-champs="<?= e(t('reseau.champs')) ?>"><p hidden><?= icone('hors-ligne') ?> <?= e(t('reseau.hors_ligne')) ?></p></div>
+
+	<template id="modele-echec">
+		<div class="message message-erreur echec-envoi" role="alert" tabindex="-1">
+			<p><?= icone('alerte') ?> <span class="echec-texte"></span></p>
+			<button type="button" class="bouton secondaire"><?= icone('restaurer') ?> <?= e(t('bouton.reessayer')) ?></button>
+		</div>
+	</template>
+
+	<main class="conteneur" id="contenu" tabindex="-1">
 		<?php if ($user !== null && !$user['email_verifie']): ?>
 			<div class="message message-alerte bandeau-verification" role="status">
-				<p><span aria-hidden="true">⚠</span> <strong>Vérifiez votre adresse e-mail</strong> (<?= e($user['email']) ?>). En attendant, vous ne pouvez ni enregistrer de vente ni changer de mot de passe.</p>
+				<p><?= icone('alerte') ?> <strong>Vérifiez votre adresse e-mail</strong> (<?= e($user['email']) ?>). En attendant, vous ne pouvez ni enregistrer de vente ni changer de mot de passe.</p>
 				<form method="POST" action="/verifier-email/renvoyer" class="formulaire-inline">
 					<?= champCsrf() ?>
 					<button type="submit" class="bouton secondaire" data-chargement="Envoi…">Renvoyer le lien</button>
@@ -100,7 +113,7 @@ $nombreArticlesPanier = nombreArticlesPanier();
 
 		<?php foreach ($flashs as $f): ?>
 			<div class="message message-<?= e($f['type']) ?>" role="<?= $f['type'] === 'erreur' ? 'alert' : 'status' ?>">
-				<span aria-hidden="true"><?= ['erreur' => '⚠', 'alerte' => '⚠', 'info' => 'ℹ'][$f['type']] ?? '✔' ?></span>
+				<span aria-hidden="true"><?= icone(['erreur' => 'alerte', 'alerte' => 'alerte', 'info' => 'info'][$f['type']] ?? 'valide') ?></span>
 				<?= e($f['message']) ?>
 			</div>
 		<?php endforeach; ?>
@@ -112,7 +125,7 @@ $nombreArticlesPanier = nombreArticlesPanier();
 		<div class="conteneur">
 			<div class="pied-grille">
 				<div>
-					<h2>🐾 Patte &amp; Compagnie</h2>
+					<h2>Patte &amp; Compagnie</h2>
 					<p>Accessoires, animaux, nourriture et soins : tout pour le bien-être de vos compagnons, avec les conseils d'une équipe passionnée.</p>
 				</div>
 				<div>

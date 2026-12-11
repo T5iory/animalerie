@@ -16,7 +16,7 @@ $details = function (?string $json): string {
 };
 ?>
 <div class="barre-actions">
-	<h1>Journal des actions <span class="badge"><?= (int)$total ?></span></h1>
+	<h1><?= e(t('titre.journal')) ?> <span class="badge"><?= (int)$total ?></span></h1>
 </div>
 <p class="muted petit">Qui a fait quoi, et quand. Les mots de passe et les jetons n'y sont jamais enregistrés.</p>
 
@@ -39,15 +39,15 @@ $details = function (?string $json): string {
 	<input type="date" id="du" name="du" value="<?= e($filtres['du']) ?>">
 	<label for="au">au</label>
 	<input type="date" id="au" name="au" value="<?= e($filtres['au']) ?>">
-	<button type="submit" class="bouton secondaire">Filtrer</button>
+	<button type="submit" class="bouton secondaire"><?= e(t('bouton.filtrer')) ?></button>
 	<?php if ($filtresActifs): ?>
-		<a class="lien" href="/admin/journal">Réinitialiser les filtres</a>
+		<a class="lien" href="/admin/journal"><?= e(t('bouton.reinitialiser')) ?></a>
 	<?php endif; ?>
 </form>
 
 <?php if ($lignes === []): ?>
 	<div class="carte etat-vide">
-		<p class="etat-vide-icone" aria-hidden="true">📋</p>
+		<p class="etat-vide-icone" aria-hidden="true"><?= icone('liste') ?></p>
 		<?php if ($filtresActifs): ?>
 			<p><strong>Aucune action ne correspond à ces filtres.</strong></p>
 			<a class="bouton secondaire" href="/admin/journal">Voir tout le journal</a>

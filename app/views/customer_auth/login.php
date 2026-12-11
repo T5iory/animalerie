@@ -3,7 +3,7 @@
 ?>
 <section class="section">
 	<div class="carte formulaire customer-auth-form slide-up">
-		<h2>🐾 Connexion client</h2>
+		<h2>Connexion client</h2>
 		<p class="muted" style="text-align: center; margin-bottom: var(--e5);">Accédez à votre compte pour suivre vos commandes</p>
 		<form method="POST" action="/client/connexion">
 			<?= champCsrf() ?>

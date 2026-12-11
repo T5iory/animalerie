@@ -28,7 +28,7 @@
 					<form method="POST" action="/panier/supprimer" class="panier-supprimer">
 						<?= champCsrf() ?>
 						<input type="hidden" name="product_id" value="<?= (int)$p['id'] ?>">
-						<button type="submit" class="bouton danger petit">✕ Supprimer</button>
+						<button type="submit" class="bouton danger petit"><?= icone('croix') ?> Supprimer</button>
 					</form>
 				</div>
 			<?php endforeach; ?>

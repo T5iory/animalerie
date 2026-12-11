@@ -34,7 +34,7 @@ class JournalController
 		];
 		$db = Flight::db();
 
-		rendrePage('Journal', rendreVue('admin/journal', (new AuditLogModel($db))->lister(pageDemandee(), PAR_PAGE, $filtres) + [
+		rendrePage(t('menu.journal'), rendreVue('admin/journal', (new AuditLogModel($db))->lister(pageDemandee(), PAR_PAGE, $filtres) + [
 			'filtres'      => $filtres,
 			'utilisateurs' => $db->query('SELECT id, nom, email FROM users ORDER BY nom, id')->fetchAll(PDO::FETCH_ASSOC),
 		]));

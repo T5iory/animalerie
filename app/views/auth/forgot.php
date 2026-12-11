@@ -6,7 +6,7 @@
 
 	<?php if ($envoye): ?>
 		<!-- Message neutre : identique que l'adresse corresponde ou non à un compte -->
-		<div class="message message-info" role="status"><span aria-hidden="true">ℹ</span> Si un compte correspond à cette adresse, un lien de réinitialisation vient de lui être envoyé.</div>
+		<div class="message message-info" role="status"><?= icone('info') ?> Si un compte correspond à cette adresse, un lien de réinitialisation vient de lui être envoyé.</div>
 		<p class="muted petit">Le lien est valable <?= e(dureeLisible(VALIDITE_REINITIALISATION)) ?> et ne sert qu'une seule fois. Rien reçu ? Vérifiez l'adresse saisie, puis refaites une demande.</p>
 		<p class="petit"><a href="/mot-de-passe-oublie">Refaire une demande</a></p>
 	<?php else: ?>

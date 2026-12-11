@@ -14,11 +14,11 @@ $champs = [
 	<h1>Nouveau mot de passe</h1>
 
 	<?php if ($etat !== 'valide'): ?>
-		<div class="message message-erreur" role="alert"><span aria-hidden="true">⚠</span> <?= e($messages[$etat] ?? $messages['inconnu']) ?></div>
+		<div class="message message-erreur" role="alert"><?= icone('alerte') ?> <?= e($messages[$etat] ?? $messages['inconnu']) ?></div>
 		<p><a class="bouton" href="/mot-de-passe-oublie">Demander un nouveau lien</a></p>
 	<?php else: ?>
 		<?php if ($erreurs !== []): ?>
-			<div class="message message-erreur" role="alert">⚠ Mot de passe non modifié : corrigez les champs signalés.</div>
+			<div class="message message-erreur" role="alert"><?= icone('alerte') ?> Mot de passe non modifié : corrigez les champs signalés.</div>
 		<?php endif; ?>
 		<form method="POST" action="/reinitialiser/<?= e($jeton) ?>" class="formulaire" novalidate>
 			<?= champCsrf() ?>
