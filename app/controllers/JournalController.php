@@ -23,7 +23,6 @@ class JournalController
 	public function index(): void
 	{
 		exigerDroit('journal.voir');
-		exigerModule(AuditLogModel::class);
 
 		$q = Flight::request()->query;
 		$filtres = [

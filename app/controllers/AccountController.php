@@ -39,10 +39,14 @@ class AccountController
 		}
 
 		$role = (string)(Flight::request()->data->role ?? '');
+		$ancienRole = $this->model->trouverParId((int)$id)['role'] ?? null;
 		$erreur = $this->model->changerRole((int)$id, $role);
 		if ($erreur !== null) {
 			flash('erreur', $erreur);
 		} else {
+			if ($ancienRole !== $role) {
+				journaliser('role_modifie', 'compte', (int)$id, ['ancien' => $ancienRole, 'nouveau' => $role]);
+			}
 			flash('succes', 'Rôle mis à jour : ' . ROLES[$role] . '.');
 		}
 		rediriger('/comptes');
