@@ -1,23 +1,23 @@
 # TODO webservices : Membre B (Sanda), ressource **Articles**
 
 Prérequis : le socle de `docs/todo-webservice-commun.md` est poussé. Ensuite, rien ici ne dépend de A.
-Branche : `api-articles`. Un commit par partie. Noter au fur et à mesure les temps, les `curl` et l'usage de l'IA.
+Branche : `etape-1-webservice-sanda`. Un commit par partie. Noter au fur et à mesure les temps, les `curl` et l'usage de l'IA.
 
 ## Partie 1 : isoler le modèle
-- [ ] Sortir la requête SQL de `CartController::contenu()` vers `ProductModel::trouverVendables(array $ids)`
-- [ ] Vérifier : `/articles` et `/panier` s'affichent comme avant, panier vide compris
-- [ ] Commit : `Requête du panier déplacée dans le modèle`
+- [x] Sortir la requête SQL de `CartController::contenu()` vers `ProductModel::trouverVendables(array $ids)`
+- [x] Vérifier : `/articles` et `/panier` s'affichent comme avant, panier vide compris
+- [x] Commit : `SQL panier dans le modele`
 
 ## Partie 2 : lecture v1
-- [ ] `api/v1/ArticleControllerV1.php` (namespace `app\api\v1`) : `lister()` et `lire()`
-- [ ] Routes `GET /articles` et `GET /articles/@id:[0-9]+` dans le groupe `/api/v1` de `routes_articles.php`
-- [ ] La v1 n'a pas de pagination : renvoyer **tous** les articles, dans un tableau nu (`lister()` du modèle pagine et renvoie aussi des totaux)
-- [ ] Vérifier : 200, `Content-Type: application/json`, JSON valide
-- [ ] Commit : `API v1 : lecture des articles`
+- [x] `api/v1/ArticleControllerV1.php` (namespace `app\api\v1`) : `lister()` et `lire()`
+- [x] Routes `GET /articles` et `GET /articles/@id:[0-9]+` dans le groupe `/api/v1` de `routes_articles.php`
+- [x] La v1 n'a pas de pagination : renvoyer **tous** les articles, dans un tableau nu (`lister()` du modèle pagine et renvoie aussi des totaux)
+- [x] Vérifier : 200, `Content-Type: application/json`, JSON valide
+- [x] Commit : `Lecture articles v1`
 
 ## Partie 3 : ressource introuvable
-- [ ] `GET /api/v1/articles/99999` → 404 JSON
-- [ ] Commit : `API v1 : article introuvable en JSON`
+- [x] `GET /api/v1/articles/99999` → 404 JSON
+- [x] Commit : `Erreur 404 articles`
 
 ## Partie 4 : écriture v1
 
@@ -27,31 +27,31 @@ Branche : `api-articles`. Un commit par partie. Noter au fur et à mesure les te
 | PUT `/articles/@id` | les mêmes champs, tous envoyés | 200 | 400, 404 |
 | DELETE `/articles/@id` | aucun | 204 | 404 |
 
-- [ ] Réutiliser `creer()`, `modifier()` et `supprimer()` (suppression logique)
-- [ ] Vérifier l'existence avec `trouver()` avant PUT et DELETE : `modifier()` et `supprimer()` renvoient `true` même si l'article n'existe pas
-- [ ] `disponible` absent vaut 0 (retiré de la vente) : l'écrire dans `API.md`
-- [ ] Corps JSON illisible → 400
-- [ ] Vérifier après chaque appel que la page `/articles` a changé
-- [ ] Commit : `API v1 : création, modification et suppression des articles`
+- [x] Réutiliser `creer()`, `modifier()` et `supprimer()` (suppression logique)
+- [x] Vérifier l'existence avec `trouver()` avant PUT et DELETE : `modifier()` et `supprimer()` renvoient `true` même si l'article n'existe pas
+- [x] `disponible` absent vaut 0 (retiré de la vente) : l'écrire dans `API.md`
+- [x] Corps JSON illisible → 400
+- [x] Vérifier après chaque appel que la page `/articles` a changé
+- [x] Commit : `Ecriture articles v1`
 
 ## Partie 5 : validation partagée
-- [ ] Réutiliser `ProductModel::valider()`, déjà appelée par le formulaire web (qui garde son code 422). Elle renvoie `[donnees, erreurs]` et attend les id de `CategoryModel::ids()`
-- [ ] Types inattendus (`"nom": []`, `"prix": {}`) → 400, pas 500 : ajouter le contrôle dans `valider()`
-- [ ] Format v1 : `{ "erreur": "champ : message" }`
-- [ ] Commit : `Validation des articles partagée entre le site et l'API`
+- [x] Réutiliser `ProductModel::valider()`, déjà appelée par le formulaire web (qui garde son code 422). Elle renvoie `[donnees, erreurs]` et attend les id de `CategoryModel::ids()`
+- [x] Types inattendus (`"nom": []`, `"prix": {}`) → 400, pas 500 : ajouter le contrôle dans `valider()`
+- [x] Format v1 : `{ "erreur": "champ : message" }`
+- [x] Commit : `Validation articles`
 
 ## Partie 6 : exercice (ma moitié)
-- [ ] Classer les changements **4, 5 et 6** dans le suivi, avec une phrase chacun
+- [x] Classer les changements **4, 5 et 6** dans le suivi, avec une phrase chacun
 - [ ] Relire les réponses de A (1, 2 et 3)
 
 ## Partie 7 : version 2
 **Avant de toucher au modèle :**
-- [ ] `tests/v1_articles.sh` : 6 appels au moins (liste, un article, 404, création, validation 400, suppression), corps et codes enregistrés comme référence
-- [ ] Masquer `created_at` dans la réponse de création, car il change à chaque lancement
+- [x] `tests/v1_articles.sh` : 6 appels au moins (liste, un article, 404, création, validation 400, suppression), corps et codes enregistrés comme référence
+- [x] Masquer `created_at` dans la réponse de création, car il change à chaque lancement
 
 **Ensuite :**
-- [ ] `ArticlePresenterV1` : renvoie l'article tel quel, branché dans le contrôleur v1
-- [ ] `ArticlePresenterV2` et `ArticleControllerV2` : les six changements
+- [x] `ArticlePresenterV1` : renvoie l'article tel quel, branché dans le contrôleur v1
+- [x] `ArticlePresenterV2` et `ArticleControllerV2` : les six changements
 
 | # | v1 | v2 |
 |---|---|---|
@@ -62,29 +62,29 @@ Branche : `api-articles`. Un commit par partie. Noter au fur et à mesure les te
 | 5 | aucun filtre | `?disponible=1` ou `0` (un article n'a pas de statut) |
 | 6 | message simple | `code`, `message`, `champs` |
 
-- [ ] Routes v2 : GET liste, GET un, POST, PUT, DELETE
-- [ ] Filtre : `en_vente` couvre déjà `disponible=1` ; ajouter le cas `0` dans `construireFiltres()` sans changer les appels existants
-- [ ] `limite` bornée entre 1 et 100 (`limite=0` provoque une division par zéro dans `lister()`)
-- [ ] `?disponible=abc` → 400
-- [ ] `tests/v2_articles.sh`
-- [ ] `diff` de la v1 avec la référence : aucune différence
-- [ ] Questions du suivi, partie 7 : nouvelle règle de validation, et changement possible en v1 sans la casser
-- [ ] Commit : `API v2 : articles`
+- [x] Routes v2 : GET liste, GET un, POST, PUT, DELETE
+- [x] Filtre : `en_vente` couvre déjà `disponible=1` ; ajouter le cas `0` dans `construireFiltres()` sans changer les appels existants
+- [x] `limite` bornée entre 1 et 100 (`limite=0` provoque une division par zéro dans `lister()`)
+- [x] `?disponible=abc` → 400
+- [x] `tests/v2_articles.sh`
+- [x] `diff` de la v1 avec la référence : aucune différence
+- [x] Questions du suivi, partie 7 : nouvelle règle de validation, et changement possible en v1 sans la casser
+- [x] Commit : `Articles v2`
 
 ## Partie 8 : dépréciation
-- [ ] `[new DeprecationMiddleware()]` en 3e argument de mon groupe `/api/v1`
-- [ ] En-têtes présents sur `/api/v1/articles`, absents sur `/api/v2/articles` ; corps v1 inchangé
-- [ ] Commit : `Dépréciation de la v1 des articles`
+- [x] `[new DeprecationMiddleware()]` en 3e argument de mon groupe `/api/v1`
+- [x] En-têtes présents sur `/api/v1/articles`, absents sur `/api/v2/articles` ; corps v1 inchangé
+- [x] Commit : `Depreciation articles v1`
 
 ## Partie 9 : documentation
-- [ ] Section **Articles** de `docs/API.md` : routes v1 et v2, codes de retour, un `curl` et sa réponse par route
-- [ ] Commit : `Documentation de l'API des articles`
+- [x] Section **Articles** de `docs/API.md` : routes v1 et v2, codes de retour, un `curl` et sa réponse par route
+- [x] Commit : `Doc API articles`
 
 ## Partie 10 : facultatif
 - [ ] `docs/openapi.yaml` minimal pour les articles
 
 ## Fini quand
-- [ ] Mes deux scripts de test passent
-- [ ] Aucun SQL dans `CartController`, `ProductController`, mes contrôleurs d'API et mes routes
-- [ ] Mes preuves `curl` sont prêtes pour le suivi
-- [ ] `api-articles` est poussée
+- [x] Mes deux scripts de test passent
+- [x] Aucun SQL dans `CartController`, `ProductController`, mes contrôleurs d'API et mes routes
+- [x] Mes preuves `curl` sont prêtes pour le suivi
+- [ ] `etape-1-webservice-sanda` est poussée
