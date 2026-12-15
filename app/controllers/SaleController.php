@@ -7,7 +7,6 @@ use app\models\SubmissionTokenModel;
 use app\models\VenteException;
 use Flight;
 use flight\Engine;
-use PDO;
 
 /**
  * Ventes saisies en boutique (A, niveau 2) : liste filtrée, détail, création, statut.
@@ -101,36 +100,30 @@ class SaleController
 			'statut'      => in_array($data->statut, ['en_cours', 'payee'], true) ? (string)$data->statut : 'payee',
 			'lignes'      => [],
 		];
-		$erreurs = [];
 
-		// Lignes : on additionne si le même article est choisi deux fois
+		// Les lignes laissées vides dans le formulaire sont ignorées
 		$produits = (array)($data->produit ?? []);
 		$quantitesSaisies = (array)($data->quantite ?? []);
-		$quantites = [];
+		$lignes = [];
 		foreach ($produits as $i => $productId) {
-			$productId = (int)$productId;
-			$brut = trim((string)($quantitesSaisies[$i] ?? ''));
-			if ($productId <= 0) {
+			if ((int)$productId <= 0) {
 				continue;
 			}
-			$saisie['lignes'][] = ['produit' => $productId, 'quantite' => $brut];
-			if (!preg_match('/^[1-9]\d{0,3}$/', $brut)) {
-				$erreurs['lignes'] = 'Chaque quantité doit être un nombre entier supérieur à 0.';
-				continue;
-			}
-			$quantites[$productId] = ($quantites[$productId] ?? 0) + (int)$brut;
+			$quantite = trim((string)($quantitesSaisies[$i] ?? ''));
+			$saisie['lignes'][] = ['produit' => (int)$productId, 'quantite' => $quantite];
+			$lignes[] = ['product_id' => (int)$productId, 'quantite' => $quantite];
 		}
-		if ($saisie['customer_id'] <= 0) {
-			$erreurs['customer_id'] = 'Choisissez le client.';
-		}
-		if ($quantites === [] && !isset($erreurs['lignes'])) {
-			$erreurs['lignes'] = 'Ajoutez au moins un article.';
-		}
+
+		[$donnees, $erreurs] = $this->model->valider([
+			'customer_id' => $saisie['customer_id'],
+			'statut'      => $saisie['statut'],
+			'lignes'      => $lignes,
+		]);
 
 		if ($erreurs === []) {
 			try {
 				$id = $jetons->creerUneFois($jeton, (int)$user['id'], self::ROUTE_CREATION, fn(): int =>
-					$this->model->creer($saisie['customer_id'], (int)$user['id'], $quantites, $saisie['statut']));
+					$this->model->creer($donnees['customer_id'], (int)$user['id'], $donnees['quantites'], $donnees['statut']));
 				consommerJetonEnvoi();
 				flash('succes', t('flash.vente_enregistree', ['id' => $id]));
 				terminerCreation('ok', '/ventes/' . $id);
@@ -168,21 +161,13 @@ class SaleController
 
 	private function afficherFormulaire(array $saisie, array $erreurs, array $user): void
 	{
-		$db = Flight::db();
 		rendrePage(t('titre.nouvelle_vente'), rendreVue('ventes/form', [
 			'saisie'   => $saisie,
 			'erreurs'  => $erreurs,
 			'nbLignes' => max(self::NB_LIGNES, count($saisie['lignes'])),
-			'clients'  => $db->query(
-				"SELECT id, prenom || ' ' || nom AS libelle, telephone FROM customers WHERE deleted_at IS NULL ORDER BY nom, prenom"
-			)->fetchAll(PDO::FETCH_ASSOC),
+			'clients'  => $this->model->clientsPourVente(),
 			// Seuls les articles vendables sont proposés (en vente et en stock)
-			'produits' => $db->query(
-				'SELECT p.id, p.nom, p.prix, p.stock, c.nom AS categorie FROM products p
-				 JOIN categories c ON c.id = p.category_id
-				 WHERE p.deleted_at IS NULL AND p.disponible = 1 AND p.stock > 0
-				 ORDER BY c.nom, p.nom'
-			)->fetchAll(PDO::FETCH_ASSOC),
+			'produits' => $this->model->articlesVendables(),
 			'urlListe' => urlListe('ventes', '/ventes'),
 			'user'     => $user,
 		]));

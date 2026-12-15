@@ -265,11 +265,7 @@ class OrderModel
 			}
 
 			if ($nouveau === 'annulee') {
-				$this->db->prepare(
-					'UPDATE products SET stock = stock + (
-					     SELECT SUM(l.quantite) FROM order_lines l WHERE l.order_id = ? AND l.product_id = products.id)
-					 WHERE id IN (SELECT product_id FROM order_lines WHERE order_id = ?)'
-				)->execute([$id, $id]);
+				$this->remettreStock($id);
 			}
 			$this->db->prepare('UPDATE orders SET statut = ? WHERE id = ?')->execute([$nouveau, $id]);
 			$this->ajouterHistorique($id, $actuel, $nouveau, $userId);
@@ -279,6 +275,114 @@ class OrderModel
 			$this->db->rollBack();
 			throw $e;
 		}
+	}
+
+	/** Remet en stock les articles d'une vente. Toujours appelée dans une transaction. */
+	private function remettreStock(int $id): void
+	{
+		$this->db->prepare(
+			'UPDATE products SET stock = stock + (
+			     SELECT SUM(l.quantite) FROM order_lines l WHERE l.order_id = ? AND l.product_id = products.id)
+			 WHERE id IN (SELECT product_id FROM order_lines WHERE order_id = ?)'
+		)->execute([$id, $id]);
+	}
+
+	/**
+	 * Suppression logique. Le stock est remis, sauf si la vente est déjà annulée
+	 * (l'annulation l'a déjà remis).
+	 */
+	public function supprimer(int $id): bool
+	{
+		$this->db->beginTransaction();
+		try {
+			$vente = $this->trouver($id);
+			if ($vente === null) {
+				$this->db->rollBack();
+				return false;
+			}
+			if ($vente['statut'] !== 'annulee') {
+				$this->remettreStock($id);
+			}
+			$this->db->prepare("UPDATE orders SET deleted_at = datetime('now','localtime') WHERE id = ?")->execute([$id]);
+			$this->db->commit();
+			return true;
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Validation commune au formulaire web et à l'API. Retourne [donnees, erreurs].
+	 * Reçoit customer_id, statut et lignes : [['product_id' => 1, 'quantite' => 2], ...]
+	 */
+	public function valider(array $data): array
+	{
+		$erreurs = [];
+		$client = $data['customer_id'] ?? 0;
+		$statut = $data['statut'] ?? '';
+		$lignes = $data['lignes'] ?? [];
+
+		if (is_array($client) || !$this->clientExiste((int)$client)) {
+			$client = 0;
+			$erreurs['customer_id'] = 'Choisissez un client existant.';
+		}
+		if ($statut !== 'en_cours' && $statut !== 'payee') {
+			$erreurs['statut'] = 'Statut attendu : en_cours ou payee.';
+		}
+
+		// id article => quantité ; un article choisi deux fois est additionné
+		$quantites = [];
+		if (!is_array($lignes) || $lignes === []) {
+			$lignes = [];
+			$erreurs['lignes'] = 'Ajoutez au moins un article.';
+		}
+		foreach ($lignes as $ligne) {
+			$article = $ligne['product_id'] ?? 0;
+			$quantite = $ligne['quantite'] ?? 0;
+			if (is_array($article) || (int)$article < 1) {
+				$erreurs['lignes'] = 'Chaque ligne doit avoir un article.';
+			} elseif (is_array($quantite) || !$this->quantiteValide((string)$quantite)) {
+				$erreurs['lignes'] = 'Chaque quantité doit être un nombre entier supérieur à 0 (9999 au plus).';
+			} else {
+				$quantites[(int)$article] = ($quantites[(int)$article] ?? 0) + (int)$quantite;
+			}
+		}
+
+		return [['customer_id' => (int)$client, 'statut' => $statut, 'quantites' => $quantites], $erreurs];
+	}
+
+	/** Entier de 1 à 9999. « 1.5 » ou « 2abc » changent quand on les convertit : refusés. */
+	private function quantiteValide(string $quantite): bool
+	{
+		$nombre = (int)$quantite;
+		return (string)$nombre === $quantite && $nombre >= 1 && $nombre <= 9999;
+	}
+
+	private function clientExiste(int $id): bool
+	{
+		$stmt = $this->db->prepare('SELECT 1 FROM customers WHERE id = ? AND deleted_at IS NULL');
+		$stmt->execute([$id]);
+		return $stmt->fetchColumn() !== false;
+	}
+
+	/** Clients proposés dans le formulaire de vente. */
+	public function clientsPourVente(): array
+	{
+		return $this->db->query(
+			"SELECT id, prenom || ' ' || nom AS libelle, telephone FROM customers WHERE deleted_at IS NULL ORDER BY nom, prenom"
+		)->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	/** Articles proposés dans le formulaire : en vente et en stock. */
+	public function articlesVendables(): array
+	{
+		return $this->db->query(
+			'SELECT p.id, p.nom, p.prix, p.stock, c.nom AS categorie FROM products p
+			 JOIN categories c ON c.id = p.category_id
+			 WHERE p.deleted_at IS NULL AND p.disponible = 1 AND p.stock > 0
+			 ORDER BY c.nom, p.nom'
+		)->fetchAll(PDO::FETCH_ASSOC);
 	}
 
 	/**

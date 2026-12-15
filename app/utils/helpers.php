@@ -717,6 +717,7 @@ const ACTIONS_JOURNAL = [
 	'article_purge'               => 'Article supprimé définitivement',
 	'categorie_supprimee'         => 'Catégorie supprimée',
 	'vente_annulee'               => 'Vente annulée',
+	'vente_supprimee'             => 'Vente supprimée',
 ];
 
 /* ============================================================
