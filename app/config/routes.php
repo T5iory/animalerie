@@ -151,6 +151,9 @@ $router->group('', function (Router $router) use ($app) {
 
 }, [SecurityHeadersMiddleware::class]);
 
+// API REST (JSON)
+require __DIR__ . '/../api/routes.php';
+
 // Page 404 pour toute adresse inexistante
 $notFound = function () {
 	Flight::response()->status(404);
