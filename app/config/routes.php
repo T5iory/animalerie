@@ -24,6 +24,8 @@ use flight\net\Router;
  * @var Engine $app
  */
 
+$ds = DIRECTORY_SEPARATOR;
+
 require_once __DIR__ . $ds . '..' . $ds . 'utils' . $ds . 'helpers.php';
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
