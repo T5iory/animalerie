@@ -36,7 +36,7 @@ class ProductModel
 	}
 
 	/**
-	 * @param array{q?:string,categorie?:int,stock_bas?:bool,en_vente?:bool} $filtres
+	 * @param array{q?:string,categorie?:int,stock_bas?:bool,en_vente?:bool,disponible?:int} $filtres
 	 */
 	public function lister(int $page, int $parPage, array $filtres, string $tri = 'nom', string $ordre = 'ASC'): array
 	{
@@ -93,6 +93,11 @@ class ProductModel
 		// Catalogue public : on masque les articles retirés de la vente
 		if (!empty($filtres['en_vente'])) {
 			$where .= ' AND p.disponible = 1';
+		}
+		// API v2 : 1 = en vente, 0 = retirés de la vente
+		if (isset($filtres['disponible'])) {
+			$where .= ' AND p.disponible = ?';
+			$params[] = (int)$filtres['disponible'];
 		}
 		if (!empty($filtres['stock_bas'])) {
 			$where .= ' AND ' . self::CONDITION_STOCK_BAS;
@@ -172,10 +177,19 @@ class ProductModel
 	}
 
 	/**
-	 * Validation côté serveur. Retourne [donnees, erreurs] ; un message précis par champ.
+	 * Validation côté serveur, commune au formulaire web et à l'API. Retourne [donnees, erreurs] ; un message précis par champ.
 	 */
 	public function valider(array $data, array $categoriesIds): array
 	{
+		// Un tableau ou un objet à la place d'un texte : refusé champ par champ
+		$malFormes = [];
+		foreach (['nom', 'description', 'prix', 'stock', 'seuil_alerte', 'category_id', 'disponible'] as $champ) {
+			if (is_array($data[$champ] ?? null)) {
+				$malFormes[$champ] = 'Une valeur simple est attendue, pas une liste ni un objet.';
+				unset($data[$champ]);
+			}
+		}
+
 		$erreurs = [];
 		$prixSaisi  = str_replace([' ', "\u{202F}", "\u{00A0}"], '', trim((string)($data['prix'] ?? '')));
 		$stockSaisi = trim((string)($data['stock'] ?? ''));
@@ -215,7 +229,8 @@ class ProductModel
 			$erreurs['seuil_alerte'] = 'Le seuil d\'alerte doit être un nombre entier positif ou nul (ex. 5).';
 		}
 
-		return [$donnees, $erreurs];
+		// $malFormes d'abord : son message remplace « obligatoire »
+		return [$donnees, $malFormes + $erreurs];
 	}
 
 	public function creer(array $d): int
