@@ -1,0 +1,2 @@
+{"erreur":{"code":"INTROUVABLE","message":"Article introuvable","champs":{}}}
+404

@@ -1,0 +1,2 @@
+{"data":[{"id":23,"nom":"Harnais","description":null,"prix":{"valeur":18000,"devise":"MGA"},"stock":3,"seuil_alerte":2,"disponible":0,"category_id":2,"categorie":"Accessoires","image":null,"date_creation":"DATE"}],"meta":{"page":1,"limite":10,"total":1}}
+200

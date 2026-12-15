@@ -1,0 +1,2 @@
+{"data":[{"id":13,"nom":"Antiparasitaire chat","description":"Traitement antiparasitaire","prix":{"valeur":11000,"devise":"MGA"},"stock":7,"seuil_alerte":5,"disponible":1,"category_id":3,"categorie":"Soins","image":"antiparasitaire-chat.jpg","date_creation":"DATE"}],"meta":{"page":1,"limite":1,"total":21}}
+200
