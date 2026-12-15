@@ -10,4 +10,7 @@ Flight::group('/api/v1', function () {
 	Flight::route('POST /articles', [ArticleControllerV1::class, 'creer']);
 	Flight::route('PUT /articles/@id:[0-9]+', [ArticleControllerV1::class, 'modifier']);
 	Flight::route('DELETE /articles/@id:[0-9]+', [ArticleControllerV1::class, 'supprimer']);
+	// Autre verbe : 405
+	Flight::route('/articles', [ArticleControllerV1::class, 'verbeInterdit']);
+	Flight::route('/articles/@id:[0-9]+', [ArticleControllerV1::class, 'verbeInterdit']);
 });
