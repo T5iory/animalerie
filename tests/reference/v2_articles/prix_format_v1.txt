@@ -1,0 +1,2 @@
+{"erreur":{"code":"VALIDATION","message":"Données invalides","champs":{"prix":"Objet attendu : {\"valeur\": 15000, \"devise\": \"MGA\"}."}}}
+400

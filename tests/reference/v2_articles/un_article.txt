@@ -1,0 +1,2 @@
+{"data":{"id":1,"nom":"Croquettes chien 3kg","description":"Croquettes pour chien adulte","prix":{"valeur":25000,"devise":"MGA"},"stock":12,"seuil_alerte":5,"disponible":1,"category_id":1,"categorie":"Nourriture","image":"croquettes-chien.jpg","date_creation":"DATE"}}
+200

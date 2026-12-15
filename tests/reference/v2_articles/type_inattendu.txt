@@ -1,0 +1,2 @@
+{"erreur":{"code":"VALIDATION","message":"Données invalides","champs":{"nom":"Une valeur simple est attendue, pas une liste ni un objet.","prix":"Objet attendu : {\"valeur\": 15000, \"devise\": \"MGA\"}.","stock":"Le stock est obligatoire (0 si l'article est épuisé).","category_id":"Choisissez une catégorie dans la liste.","seuil_alerte":"Le seuil d'alerte doit être un nombre entier positif ou nul (ex. 5)."}}}
+400

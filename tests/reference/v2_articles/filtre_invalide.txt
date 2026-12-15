@@ -1,0 +1,2 @@
+{"erreur":{"code":"VALIDATION","message":"Données invalides","champs":{"disponible":"Valeurs acceptées : 0 ou 1."}}}
+400
