@@ -2,6 +2,7 @@
 
 // Routes API des articles (membre B) : groupes /api/v1 et /api/v2.
 
+use app\api\DeprecationMiddleware;
 use app\api\v1\ArticleControllerV1;
 use app\api\v2\ArticleControllerV2;
 
@@ -14,7 +15,7 @@ Flight::group('/api/v1', function () {
 	// Autre verbe : 405
 	Flight::route('/articles', [ArticleControllerV1::class, 'verbeInterdit']);
 	Flight::route('/articles/@id:[0-9]+', [ArticleControllerV1::class, 'verbeInterdit']);
-});
+}, [new DeprecationMiddleware('/api/v2/articles')]);
 
 Flight::group('/api/v2', function () {
 	Flight::route('GET /articles', [ArticleControllerV2::class, 'lister']);
