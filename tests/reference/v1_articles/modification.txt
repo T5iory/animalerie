@@ -1,0 +1,2 @@
+{"id":23,"nom":"Harnais","description":null,"prix":18000,"stock":3,"seuil_alerte":2,"disponible":0,"category_id":2,"image":null,"created_at":"DATE","deleted_at":null,"categorie":"Accessoires"}
+200
