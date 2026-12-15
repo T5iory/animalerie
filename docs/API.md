@@ -8,6 +8,74 @@ Adresse de base : `http://localhost:8000/api/v1` ou `http://localhost:8000/api/v
 
 ## Ventes
 
+### Routes
+
+| Verbe | Adresse (v1 et v2) | Description | Codes |
+|---|---|---|---|
+| GET | `/ventes` | Liste, la plus récente d'abord. v1 : toutes. v2 : paginée et filtrable | 200 (v2 : 400 si filtre invalide) |
+| GET | `/ventes/{id}` | Une vente avec ses lignes | 200, 404 |
+| POST | `/ventes` | Créer ; le stock des articles baisse | 201 + `Location`, 400 |
+| PUT | `/ventes/{id}` | Changer **le statut seulement** : lignes et prix sont figés | 200, 400, 404 |
+| DELETE | `/ventes/{id}` | Supprimer ; le stock est remis (sauf vente déjà annulée) | 204 sans corps, 404 |
+
+Un autre verbe sur ces adresses donne 405.
+
+### Champs à envoyer
+
+| Verbe | Champ | Règle |
+|---|---|---|
+| POST | `customer_id` | client existant |
+| POST | `statut` | `en_cours` ou `payee` |
+| POST | `lignes` | au moins une : `[{"product_id": 1, "quantite": 2}]`, quantité de 1 à 9999 |
+| PUT | `statut` | `en_cours` → `payee` ou `annulee` ; `payee` → `annulee` ; tout autre changement donne 400 |
+
+Le total et les prix sont calculés par le serveur. Un stock insuffisant donne 400 et rien n'est enregistré. `vendeur` vaut `null` pour une vente créée par l'API.
+
+### Paramètres de la liste (v2)
+
+`page` (1 par défaut), `limite` (10 par défaut, de 1 à 100), `statut` (`en_cours`, `payee` ou `annulee`).
+
+### Exemples
+
+```bash
+curl -i http://localhost:8000/api/v1/ventes
+# 200
+# [{"id":20,"statut":"annulee","total":37000,"created_at":"2026-12-15 12:44:32","customer_id":10,"client":"Nomena Rasolofo","vendeur":"Visiteur Test"}, ...]
+
+curl -i http://localhost:8000/api/v1/ventes/99999
+# 404
+# {"erreur":"Vente introuvable"}
+
+curl -i -X POST http://localhost:8000/api/v1/ventes \
+  -H "Content-Type: application/json" \
+  -d '{"customer_id":1,"statut":"en_cours","lignes":[{"product_id":1,"quantite":3}]}'
+# 201, Location: /api/v1/ventes/21 ; la vente avec ses lignes
+
+curl -i -X PUT http://localhost:8000/api/v1/ventes/21 \
+  -H "Content-Type: application/json" -d '{"statut":"payee"}'
+# 200, la vente avec "statut":"payee"
+
+curl -i -X DELETE http://localhost:8000/api/v1/ventes/21
+# 204, sans corps
+
+curl -i "http://localhost:8000/api/v2/ventes?page=1&limite=1&statut=payee"
+# 200
+# {"data":[{"id":19,"customer_id":9,"client":"Voahangy Randriamihaja","total":{"valeur":49000,"devise":"MGA"},"statut":"payee","vendeur":"Mialy Rabe","date_vente":"2026-12-15 12:44:32"}],"meta":{"page":1,"limite":1,"total":...}}
+```
+
+En v2, GET (une vente), POST, PUT et DELETE s'appellent de la même façon sous `/api/v2/ventes` ; la vente est renvoyée dans `{"data": {...}}`. Les codes d'erreur v2 sont ceux décrits pour les articles.
+
+### Ce qui change pour les ventes entre v1 et v2
+
+| Changement | v1 | v2 |
+|---|---|---|
+| Enveloppe | `[...]` ou `{...}` | `{"data": ..., "meta": ...}` (`meta` sur la liste seulement) |
+| Date | `created_at` | `date_vente` |
+| `total` et `prix_unitaire` | `15000` | `{"valeur": 15000, "devise": "MGA"}` |
+| Pagination | aucune | `page`, `limite` |
+| Filtre | aucun | `statut` |
+| Erreur | `{"erreur": "..."}` | `{"erreur": {"code", "message", "champs"}}` |
+
 ## Articles
 
 ### Routes
