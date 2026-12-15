@@ -7,4 +7,7 @@ use app\api\v1\ArticleControllerV1;
 Flight::group('/api/v1', function () {
 	Flight::route('GET /articles', [ArticleControllerV1::class, 'lister']);
 	Flight::route('GET /articles/@id:[0-9]+', [ArticleControllerV1::class, 'lire']);
+	Flight::route('POST /articles', [ArticleControllerV1::class, 'creer']);
+	Flight::route('PUT /articles/@id:[0-9]+', [ArticleControllerV1::class, 'modifier']);
+	Flight::route('DELETE /articles/@id:[0-9]+', [ArticleControllerV1::class, 'supprimer']);
 });
