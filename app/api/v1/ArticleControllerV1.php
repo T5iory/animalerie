@@ -26,6 +26,19 @@ class ArticleControllerV1
 
 	public function lire(string $id): void
 	{
-		Reponse::ok($this->model->trouver((int)$id));
+		$article = $this->trouverOu404((int)$id);
+		if ($article !== null) {
+			Reponse::ok($article);
+		}
+	}
+
+	/** Article, ou null après avoir répondu 404. */
+	private function trouverOu404(int $id): ?array
+	{
+		$article = $this->model->trouver($id);
+		if ($article === null) {
+			Reponse::erreurV1('Article introuvable', 404);
+		}
+		return $article;
 	}
 }
