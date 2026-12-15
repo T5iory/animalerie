@@ -111,6 +111,25 @@ class ProductModel
 		return $row === false ? null : $row;
 	}
 
+	/**
+	 * Articles en vente parmi les id donnés (panier). Un id supprimé, retiré ou inconnu est ignoré.
+	 *
+	 * @param int[] $ids
+	 */
+	public function trouverVendables(array $ids): array
+	{
+		if ($ids === []) {
+			return [];
+		}
+		$stmt = $this->db->prepare(
+			'SELECT p.*, c.nom AS categorie FROM products p JOIN categories c ON c.id = p.category_id
+			 WHERE p.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')
+			   AND p.deleted_at IS NULL AND p.disponible = 1'
+		);
+		$stmt->execute(array_values($ids));
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function trouverSupprime(int $id): ?array
 	{
 		$stmt = $this->db->prepare('SELECT * FROM products WHERE id = ? AND deleted_at IS NOT NULL');

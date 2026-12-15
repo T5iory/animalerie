@@ -7,7 +7,6 @@ use app\models\ProductModel;
 use app\models\VenteException;
 use Flight;
 use flight\Engine;
-use PDO;
 
 /**
  * Panier du site (visiteur) et commande en ligne (client connecté).
@@ -158,16 +157,10 @@ class CartController
 			return [[], 0.0];
 		}
 		$ids = array_map('intval', array_keys($panier));
-		$stmt = Flight::db()->prepare(
-			'SELECT p.*, c.nom AS categorie FROM products p JOIN categories c ON c.id = p.category_id
-			 WHERE p.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')
-			   AND p.deleted_at IS NULL AND p.disponible = 1'
-		);
-		$stmt->execute($ids);
 
 		$lignes = [];
 		$total = 0.0;
-		foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $p) {
+		foreach ($this->produits->trouverVendables($ids) as $p) {
 			$p['quantite_panier'] = (int)$panier[$p['id']];
 			$p['sous_total'] = (float)$p['prix'] * $p['quantite_panier'];
 			$total += $p['sous_total'];
